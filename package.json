@@ -1,0 +1,14 @@
+{
+  "name": "syncro-software-web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sitio de SYNCRO SOFTWARE (construmaster.co): inicio, servicios, nosotros, Construmaster, Catastro y Syncro Software",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "license": "UNLICENSED"
+}
