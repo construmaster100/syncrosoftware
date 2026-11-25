@@ -1,27 +1,15 @@
-// Sitio de SYNCRO SOFTWARE (construmaster.co): servidor Node.js sin dependencias.
-// Cada página de paginas/ se arma dentro de plantilla.html, que tiene la navegación común: así todas las páginas
-// comparten el mismo menú y los enlaces entre ellas no se desfasan. Los archivos de public/ se sirven tal cual.
-// GoDaddy (y cualquier hosting Node) arranca con "npm start" y entrega el puerto en la variable PORT.
+// Sitio de SYNCRO SOFTWARE (construmaster.co): servidor Node.js sin dependencias (para un hosting Node.js).
+// Las páginas y la plantilla común están en sitio.js; los archivos de public/ se sirven tal cual.
+// Arranca con "npm start" y usa el puerto de la variable PORT. Para el Web hosting (cPanel): construir.js + publicar.py.
 'use strict';
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { RAIZ, PAGINAS, NO_EXISTE, armar } = require('./sitio');
 
 const PUERTO = Number(process.env.PORT) || 3000;
-const RAIZ = __dirname;
 const PUBLICO = path.join(RAIZ, 'public');
-
-// ruta del sitio, archivo en paginas/, texto del menú y título de la pestaña
-const PAGINAS = [
-  { ruta: '/', archivo: 'inicio', menu: 'Inicio', titulo: 'SYNCRO SOFTWARE' },
-  { ruta: '/servicios', archivo: 'servicios', menu: 'Servicios', titulo: 'Servicios' },
-  { ruta: '/nosotros', archivo: 'nosotros', menu: 'Nosotros', titulo: 'Nosotros' },
-  { ruta: '/construmaster', archivo: 'construmaster', menu: 'Construmaster', titulo: 'Construmaster' },
-  { ruta: '/catastro', archivo: 'catastro', menu: 'Catastro', titulo: 'Catastro' },
-  { ruta: '/syncro-software', archivo: 'syncro-software', menu: 'Syncro Software', titulo: 'Syncro Software' },
-];
-const NO_EXISTE = { ruta: null, archivo: '404', menu: '', titulo: 'Página no encontrada' };
 
 const TIPOS = {
   '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml',
@@ -29,20 +17,6 @@ const TIPOS = {
   '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf',
   '.woff2': 'font/woff2',
 };
-
-function leer(archivo) {
-  return fs.readFileSync(path.join(RAIZ, archivo), 'utf8');
-}
-
-function armar(pagina) {
-  const menu = PAGINAS.map((p) =>
-    `<a href="${p.ruta}"${p === pagina ? ' aria-current="page"' : ''}>${p.menu}</a>`).join('\n        ');
-  return leer('plantilla.html')
-    .replace('{{titulo}}', pagina.titulo === 'SYNCRO SOFTWARE' ? pagina.titulo : `${pagina.titulo} · SYNCRO SOFTWARE`)
-    .replace('{{menu}}', menu)
-    .replace('{{contenido}}', leer(path.join('paginas', `${pagina.archivo}.html`)))
-    .replace('{{anio}}', String(new Date().getFullYear()));
-}
 
 function responder(res, codigo, tipo, cuerpo, extra) {
   res.writeHead(codigo, Object.assign({
