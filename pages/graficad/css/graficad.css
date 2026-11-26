@@ -2,6 +2,12 @@
    Colores tomados del logo: verde de arriba #0c8e62, verde de abajo #026043. */
 .graficad { --verde: #0c8e62; --verde-oscuro: #026043; background: #f2f8f5; }
 
+/* pestañas de arriba: solo para editar (doble clic); en construmaster.co el servidor las quita */
+.graficad .pestanas { background: #01452f; }
+.graficad .pestanas a { color: #a8d8c2; }
+.graficad .pestanas a:hover { background: var(--verde-oscuro); color: #fff; }
+.graficad .pestanas a[aria-current] { background: var(--verde); color: #fff; }
+
 .g-portada { background: linear-gradient(180deg, var(--verde) 0%, #067a54 60%, var(--verde-oscuro) 100%); color: #fff;
              text-align: center; padding: 44px 0 40px; }
 .g-portada h1 { margin: 0; }

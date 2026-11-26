@@ -12,7 +12,7 @@ main { flex: 1; }
 a { color: inherit; }
 .contenedor { width: min(1100px, 100% - 32px); margin-inline: auto; }
 
-/* pestañas entre las tres páginas: CONSTRUMASTER, SYNCRO SOFTWARE y GRAFICAD */
+/* pestañas entre las cuatro páginas: solo para editar (doble clic); en construmaster.co el servidor las quita */
 .pestanas { background: #0a1726; }
 .pestanas__fila { display: flex; gap: 4px; padding-top: 6px; overflow-x: auto; }
 .pestanas a { padding: 7px 16px; border-radius: 8px 8px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .06em;

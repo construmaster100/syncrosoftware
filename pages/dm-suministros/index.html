@@ -9,8 +9,17 @@
 </head>
 <body>
 <!-- DM SUMINISTROS con el formato del modelo KRAKEN (logo cuadrado, banner, barra de navegación, barra lateral y
-     tarjetas). Sin pestañas de las otras páginas: se llega a CONSTRUMASTER solo por Servicios.
+     tarjetas). En el sitio no hay pestañas arriba: se llega a CONSTRUMASTER solo por Servicios.
      Banner: guarde una imagen como img/banner.jpg y aparece sola en lugar del nombre. -->
+<!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
+<nav class="pestanas" aria-label="Páginas">
+  <div class="pestanas__fila">
+    <a href="../../index.html">CONSTRUMASTER</a>
+    <a href="../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="../graficad/index.html">GRAFICAD</a>
+    <a href="index.html" aria-current="true">DM SUMINISTROS</a>
+  </div>
+</nav>
 <header class="site-header">
   <a class="site-logo" href="index.html" title="Inicio"><img src="img/logo/dm-web.jpg" alt="DM Suministros · Mundo Gamer"></a>
   <div class="site-banner" role="img" aria-label="Banner de DM Suministros">

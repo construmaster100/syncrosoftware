@@ -13,9 +13,15 @@ const TIPOS = {
   '.gif': 'image/gif', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf',
 };
 
+// Las pestañas de arriba (<nav class="pestanas">) son solo para editar: se ven al abrir el archivo con doble clic.
+// Al usuario de construmaster.co se le entregan las páginas sin ellas.
+function sinPestanas(html) {
+  return html.replace(/(<!-- PESTAÑAS[\s\S]*?-->\s*)?<nav class="pestanas"[\s\S]*?<\/nav>\s*/g, '');
+}
+
 function noEncontrado(res) {
   res.writeHead(404, { 'Content-Type': TIPOS['.html'] });
-  res.end(fs.readFileSync(path.join(__dirname, '404.html')));
+  res.end(sinPestanas(fs.readFileSync(path.join(__dirname, '404.html'), 'utf8')));
 }
 
 http.createServer((req, res) => {
@@ -37,6 +43,13 @@ http.createServer((req, res) => {
   const visible = TIPOS[ext] && !ruta.split('/').some((p) => p.startsWith('.'))   // nada de .git ni ocultos
     && (ext !== '.js' || ruta.startsWith('/js/'));                         // server.js no se entrega
   if (!visible || !fs.existsSync(archivo) || !fs.statSync(archivo).isFile()) return noEncontrado(res);
+
+  // páginas: se entregan sin las pestañas de arriba
+  if (ext === '.html') {
+    const html = Buffer.from(sinPestanas(fs.readFileSync(archivo, 'utf8')));
+    res.writeHead(200, { 'Content-Type': TIPOS[ext], 'Content-Length': html.length });
+    return res.end(req.method === 'HEAD' ? undefined : html);
+  }
 
   // los videos se piden por partes (Range) para poder adelantarlos
   const tam = fs.statSync(archivo).size;

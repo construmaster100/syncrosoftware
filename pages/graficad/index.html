@@ -9,9 +9,18 @@
 <link rel="stylesheet" href="css/graficad.css">
 </head>
 <body class="graficad">
-<!-- GRAFICAD: página limpia, con la identidad de su logo (verde y blanco). Sin pestañas arriba ni botón de volver.
-     La única salida es el servicio "Ingeniería y construcción", que lleva a CONSTRUMASTER.
+<!-- GRAFICAD: página limpia, con la identidad de su logo (verde y blanco). En el sitio no hay pestañas arriba ni
+     botón de volver: la única salida es el botón CONSTRUIR, que lleva a CONSTRUMASTER.
      Logo: img/logo/ (el original y graficad-web.jpg, la versión liviana que usa la página). -->
+<!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
+<nav class="pestanas" aria-label="Páginas">
+  <div class="contenedor pestanas__fila">
+    <a href="../../index.html">CONSTRUMASTER</a>
+    <a href="../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="index.html" aria-current="true">GRAFICAD</a>
+    <a href="../dm-suministros/index.html">DM SUMINISTROS</a>
+  </div>
+</nav>
 <main>
 <section class="g-portada">
   <div class="contenedor">
