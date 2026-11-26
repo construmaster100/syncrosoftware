@@ -1,63 +1,58 @@
-// Sitio de SYNCRO SOFTWARE (construmaster.co): servidor Node.js sin dependencias (para un hosting Node.js).
-// Las páginas y la plantilla común están en sitio.js; los archivos de public/ se sirven tal cual.
-// Arranca con "npm start" y usa el puerto de la variable PORT. Para el Web hosting (cPanel): construir.js + publicar.py.
+// Sitio construmaster.co: entrega los archivos de esta carpeta (index.html, pages/, css/, js/, img/).
+// GoDaddy lo arranca con "npm start" y le da el puerto en PORT. Las páginas se editan directamente en los .html.
 'use strict';
 
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
-const { RAIZ, PAGINAS, NO_EXISTE, armar } = require('./sitio');
 
 const PUERTO = Number(process.env.PORT) || 3000;
-const PUBLICO = path.join(RAIZ, 'public');
-
 const TIPOS = {
-  '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
-  '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.pdf': 'application/pdf',
-  '.woff2': 'font/woff2',
+  '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
+  '.gif': 'image/gif', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.pdf': 'application/pdf',
 };
 
-function responder(res, codigo, tipo, cuerpo, extra) {
-  res.writeHead(codigo, Object.assign({
-    'Content-Type': tipo,
-    'X-Content-Type-Options': 'nosniff',
-    'Referrer-Policy': 'same-origin',
-  }, extra || {}));
-  res.end(cuerpo);
+function noEncontrado(res) {
+  res.writeHead(404, { 'Content-Type': TIPOS['.html'] });
+  res.end(fs.readFileSync(path.join(__dirname, '404.html')));
 }
 
-const servidor = http.createServer((req, res) => {
+http.createServer((req, res) => {
   let ruta;
   try {
     ruta = decodeURIComponent(new URL(req.url, 'http://local').pathname);
   } catch (e) {
-    return responder(res, 400, 'text/plain; charset=utf-8', 'Solicitud inválida');
+    return noEncontrado(res);
   }
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return responder(res, 405, 'text/plain; charset=utf-8', 'Método no permitido', { Allow: 'GET, HEAD' });
+  if (ruta.endsWith('/')) ruta += 'index.html';                           // / -> /index.html
+  const archivo = path.join(__dirname, path.normalize(ruta));
+  if (!archivo.startsWith(__dirname + path.sep)) return noEncontrado(res);
+  // carpeta sin "/" final (/pages/graficad): se redirige a /pages/graficad/ para que sus enlaces funcionen
+  if (!path.extname(archivo) && fs.existsSync(path.join(archivo, 'index.html'))) {
+    res.writeHead(301, { Location: ruta + '/' });
+    return res.end();
   }
-  if (ruta === '/salud') {                       // para comprobar que el despliegue está vivo
-    return responder(res, 200, 'application/json', JSON.stringify({ ok: true, sitio: 'SYNCRO SOFTWARE' }),
-                     { 'Cache-Control': 'no-store' });
-  }
-  if (ruta.length > 1 && ruta.endsWith('/')) {   // /servicios/ -> /servicios
-    return responder(res, 301, 'text/plain; charset=utf-8', '', { Location: ruta.replace(/\/+$/, '') || '/' });
-  }
-  const pagina = PAGINAS.find((p) => p.ruta === ruta);
-  if (pagina) {
-    return responder(res, 200, 'text/html; charset=utf-8', req.method === 'HEAD' ? '' : armar(pagina),
-                     { 'Cache-Control': 'no-cache' });
-  }
-  const archivo = path.normalize(path.join(PUBLICO, ruta));
-  const tipo = TIPOS[path.extname(archivo).toLowerCase()];
-  if (tipo && archivo.startsWith(PUBLICO + path.sep) && fs.existsSync(archivo) && fs.statSync(archivo).isFile()) {
-    return responder(res, 200, tipo, req.method === 'HEAD' ? '' : fs.readFileSync(archivo),
-                     { 'Cache-Control': 'public, max-age=3600' });
-  }
-  return responder(res, 404, 'text/html; charset=utf-8', armar(NO_EXISTE));
-});
+  const ext = path.extname(archivo).toLowerCase();
+  const visible = TIPOS[ext] && !ruta.split('/').some((p) => p.startsWith('.'))   // nada de .git ni ocultos
+    && (ext !== '.js' || ruta.startsWith('/js/'));                         // server.js no se entrega
+  if (!visible || !fs.existsSync(archivo) || !fs.statSync(archivo).isFile()) return noEncontrado(res);
 
-servidor.listen(PUERTO, () => {
-  console.log(`SYNCRO SOFTWARE en http://localhost:${PUERTO}`);
-});
+  // los videos se piden por partes (Range) para poder adelantarlos
+  const tam = fs.statSync(archivo).size;
+  const rango = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (rango && (rango[1] || rango[2])) {
+    const inicio = rango[1] ? Number(rango[1]) : Math.max(0, tam - Number(rango[2]));
+    const fin = rango[1] && rango[2] ? Math.min(Number(rango[2]), tam - 1) : tam - 1;
+    if (inicio > fin || inicio >= tam) {
+      res.writeHead(416, { 'Content-Range': `bytes */${tam}` });
+      return res.end();
+    }
+    res.writeHead(206, { 'Content-Type': TIPOS[ext], 'Content-Range': `bytes ${inicio}-${fin}/${tam}`,
+                         'Accept-Ranges': 'bytes', 'Content-Length': fin - inicio + 1 });
+    return fs.createReadStream(archivo, { start: inicio, end: fin }).pipe(res);
+  }
+  res.writeHead(200, { 'Content-Type': TIPOS[ext], 'Accept-Ranges': 'bytes', 'Content-Length': tam });
+  if (req.method === 'HEAD') return res.end();
+  fs.createReadStream(archivo).pipe(res);
+}).listen(PUERTO);

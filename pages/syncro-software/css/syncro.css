@@ -1,0 +1,12 @@
+/* SYNCRO SOFTWARE: identidad del logo (azul marino, dorado y blanco).
+   Colores tomados del logo: azul #010f5b, dorado #fec703. Cambia las variables de css/estilos.css para esta página. */
+.syncro { --azul: #010f5b; --azul-2: #0b1d7c; --acento: #fec703; --fondo: #f3f4fa; --linea: #dde0ee; }
+
+.syncro .marca img { display: block; width: auto; height: 54px; }
+.syncro .portada { background: linear-gradient(135deg, var(--azul) 0%, var(--azul-2) 100%); }
+/* raya dorada bajo el título, como la del logo, con sus tres trazos al final */
+.syncro .portada h1::after { content: ""; display: block; width: min(420px, 80%); height: 6px; margin-top: 10px;
+  background: linear-gradient(90deg, var(--acento) 0 80%, transparent 80% 83%, var(--acento) 83% 88%,
+                                     transparent 88% 91%, var(--acento) 91% 96%, transparent 96%); }
+.syncro .menu__grupo > summary:hover, .syncro .menu__grupo[open] > summary { background: var(--azul-2); }
+.syncro .pie { background: var(--azul); }

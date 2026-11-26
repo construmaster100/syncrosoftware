@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planos · CONSTRUMASTER</title>
+<link rel="icon" href="img/logo/cm-favicon.png" type="image/png">
+<link rel="stylesheet" href="../../css/estilos.css">
+<link rel="stylesheet" href="css/construmaster.css">
+</head>
+<body class="construmaster">
+<nav class="pestanas" aria-label="Páginas">
+  <div class="contenedor pestanas__fila">
+    <a href="../../index.html" aria-current="true">CONSTRUMASTER</a>
+    <a href="../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="../graficad/index.html">GRAFICAD</a>
+    <a href="../dm-suministros/index.html">DM SUMINISTROS</a>
+  </div>
+</nav>
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a class="marca" href="../../index.html" aria-label="CONSTRUMASTER, inicio">
+      <img src="img/logo/cm-icono.png" alt="" width="212" height="110">
+      <span>CONSTRU<b>MASTER</b></span>
+    </a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="../../index.html">Inicio</a>
+      <a href="planos.html" aria-current="page">Planos</a>
+      <a href="presupuesto.html">Presupuesto</a>
+      <details class="menu__grupo">
+        <summary>Servicios</summary>
+        <div class="menu__sub">
+          <a href="../syncro-software/index.html">SYNCRO SOFTWARE</a>
+          <a href="../graficad/index.html">GRAFICAD</a>
+          <a href="../dm-suministros/index.html">DM SUMINISTROS</a>
+        </div>
+      </details>
+      <details class="menu__grupo">
+        <summary>Ingresar</summary>
+        <div class="menu__sub">
+          <a href="registrarse.html">Registrarse</a>
+          <a href="ingresar.html">Ingresar</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="contenedor seccion">
+  <p class="etiqueta">Planos</p>
+  <h1>Planos</h1>
+  <!-- Cada parte: el nombre va entre <h2> y </h2>, y el texto entre <p> y </p>. -->
+
+  <!-- CONVERSIÓN Y DIGITACIÓN -->
+  <div class="destacado">
+    <h2>Conversión y digitación de planos</h2>
+    <p>Conversión y digitación de planos en ArchiCAD y AutoCAD.</p>
+  </div>
+
+  <!-- SOFTWARE DE PLANOS -->
+  <div class="destacado">
+    <h2>Software de planos</h2>
+    <p>Contenido en preparación.</p>
+  </div>
+
+  <!-- SUBIR FOTOGRAFÍA DEL PLANO -->
+  <div class="destacado">
+    <h2>Subir fotografía del plano</h2>
+    <p>Suba una fotografía de su plano. Para validarlo como plano se revisa que tenga fondo blanco.
+       La revisión se hace en su equipo: la foto no se envía a ninguna parte.</p>
+    <label class="subir">
+      <input id="foto" type="file" accept="image/*">
+      <span>Elegir fotografía</span>
+    </label>
+    <div class="subir__vista" id="vista" hidden><img id="vista-img" alt="Fotografía del plano"></div>
+    <p class="subir__resultado" id="resultado" role="status"></p>
+    <button type="button" class="boton" id="enviar" disabled>Enviar a registro</button>
+    <p class="subir__nota" id="nota" hidden>El envío a registro está en preparación.</p>
+  </div>
+</section>
+</main>
+<footer class="pie">
+  <div class="contenedor pie__fila">
+    <span>© 2026 CONSTRUMASTER · construmaster.co</span>
+  </div>
+</footer>
+<script src="../../js/planos.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DM Suministros · suministros de tecnología</title>
+<link rel="icon" href="img/logo/dm-web.jpg" type="image/jpeg">
+<link rel="stylesheet" href="css/dm.css">
+</head>
+<body>
+<!-- DM SUMINISTROS con el formato del modelo KRAKEN (logo cuadrado, banner, barra de navegación, barra lateral y
+     tarjetas). Sin pestañas de las otras páginas: se llega a CONSTRUMASTER solo por Servicios.
+     Banner: guarde una imagen como img/banner.jpg y aparece sola en lugar del nombre. -->
+<header class="site-header">
+  <a class="site-logo" href="index.html" title="Inicio"><img src="img/logo/dm-web.jpg" alt="DM Suministros · Mundo Gamer"></a>
+  <div class="site-banner" role="img" aria-label="Banner de DM Suministros">
+    <div class="banner-texto"><strong>DM SUMINISTROS</strong><span>Suministros de tecnología</span></div>
+    <img class="banner-img" src="img/banner.jpg" alt="" onerror="this.remove()">
+  </div>
+</header>
+<nav class="topnav" aria-label="Secciones">
+  <div class="topnav-links">
+    <a href="index.html" class="active" aria-current="page">Inicio</a>
+    <a href="#sec-portatiles"><span class="ico" style="--c:#2a78d6"></span>Portátiles</a>
+    <a href="#sec-accesorios"><span class="ico" style="--c:#8db8ec"></span>Accesorios</a>
+    <a href="#sec-computadoras"><span class="ico" style="--c:#f0aa24"></span>Computadoras</a>
+    <a href="#sec-consolas"><span class="ico" style="--c:#9564d5"></span>Consolas</a>
+    <a href="#sec-electronica"><span class="ico" style="--c:#20a67a"></span>Electrónica</a>
+    <a href="#sec-gamer"><span class="ico" style="--c:#d413f7"></span>Línea gamer</a>
+    <a href="#sec-ps4"><span class="ico" style="--c:#2d5be3"></span>PS4</a>
+    <a href="#sec-xbox"><span class="ico" style="--c:#2ea043"></span>Xbox</a>
+    <a href="#sec-servicios">Mantenimiento y software</a>
+    <a href="#sec-mundo-gamer"><span class="ico" style="--c:#a60eec"></span>Mundo gamer</a>
+  </div>
+  <details class="nav-grupo">
+    <summary>Servicios</summary>
+    <div class="nav-sub">
+      <a href="../../index.html">CONSTRUMASTER</a>
+    </div>
+  </details>
+</nav>
+<div class="layout">
+<aside class="sidebar">
+  <h2>Productos</h2>
+  <ul class="side-list">
+    <li><a href="#sec-portatiles"><span class="ico" style="--c:#2a78d6"></span>Portátiles</a></li>
+    <li><a href="#sec-accesorios"><span class="ico" style="--c:#8db8ec"></span>Accesorios para portátiles</a></li>
+    <li><a href="#sec-computadoras"><span class="ico" style="--c:#f0aa24"></span>Computadoras</a></li>
+    <li><a href="#sec-consolas"><span class="ico" style="--c:#9564d5"></span>Consolas</a></li>
+    <li><a href="#sec-electronica"><span class="ico" style="--c:#20a67a"></span>Electrónica</a></li>
+    <li><a href="#sec-gamer"><span class="ico" style="--c:#d413f7"></span>Línea gamer</a></li>
+    <li><a href="#sec-ps4"><span class="ico" style="--c:#2d5be3"></span>PS4</a></li>
+    <li><a href="#sec-xbox"><span class="ico" style="--c:#2ea043"></span>Xbox</a></li>
+  </ul>
+  <h2>Servicios</h2>
+  <ul class="side-list">
+    <li><a href="#sec-mantenimiento"><span class="ico" style="--c:#ef604e"></span>Mantenimiento</a></li>
+    <li><a href="#sec-software"><span class="ico" style="--c:#2a78d6"></span>Software y programas</a></li>
+    <li><a href="#sec-mundo-gamer"><span class="ico" style="--c:#a60eec"></span>Mundo gamer</a></li>
+  </ul>
+  <div class="side-foot">DM Suministros · suministros de tecnología.</div>
+</aside>
+<main>
+<h1>DM Suministros · suministros de tecnología</h1>
+<p class="subtitle">Portátiles, accesorios para portátiles, computadoras, consolas, electrónica, línea gamer, PS4 y Xbox. Mantenimiento, software y programas de computadora, mundo gamer.</p>
+
+<!-- PRODUCTOS: una tarjeta por producto. Para ponerle foto, dentro de <div class="card-img"></div> escriba
+     <img src="img/productos/NOMBRE.jpg" alt="">  (las fotos van en la carpeta img/productos/) -->
+<section class="st-section" id="sec-productos">
+  <div class="st-head"><h2>Productos</h2></div>
+  <div class="dm-grid">
+    <article class="dm-card" id="sec-portatiles" style="--c:#2a78d6"><div class="card-img"></div><h3><span class="ico"></span>Portátiles</h3></article>
+    <article class="dm-card" id="sec-accesorios" style="--c:#8db8ec"><div class="card-img"></div><h3><span class="ico"></span>Accesorios para portátiles</h3></article>
+    <article class="dm-card" id="sec-computadoras" style="--c:#f0aa24"><div class="card-img"></div><h3><span class="ico"></span>Computadoras</h3></article>
+    <article class="dm-card" id="sec-consolas" style="--c:#9564d5"><div class="card-img"></div><h3><span class="ico"></span>Consolas</h3></article>
+    <article class="dm-card" id="sec-electronica" style="--c:#20a67a"><div class="card-img"></div><h3><span class="ico"></span>Electrónica</h3></article>
+    <article class="dm-card" id="sec-gamer" style="--c:#d413f7"><div class="card-img"></div><h3><span class="ico"></span>Línea gamer</h3></article>
+    <article class="dm-card" id="sec-ps4" style="--c:#2d5be3"><div class="card-img"></div><h3><span class="ico"></span>PS4</h3></article>
+    <article class="dm-card" id="sec-xbox" style="--c:#2ea043"><div class="card-img"></div><h3><span class="ico"></span>Xbox</h3></article>
+  </div>
+</section>
+
+<!-- SERVICIOS: una tarjeta por servicio -->
+<section class="st-section" id="sec-servicios">
+  <div class="st-head"><h2>Servicios</h2></div>
+  <div class="dm-grid">
+    <article class="dm-card" id="sec-mantenimiento" style="--c:#ef604e"><div class="card-img"></div><h3><span class="ico"></span>Mantenimiento</h3></article>
+    <article class="dm-card" id="sec-software" style="--c:#2a78d6"><div class="card-img"></div><h3><span class="ico"></span>Software y programas de computadora</h3></article>
+    <article class="dm-card" id="sec-mundo-gamer" style="--c:#a60eec"><div class="card-img"></div><h3><span class="ico"></span>Mundo gamer</h3></article>
+  </div>
+</section>
+
+<p class="updated">© 2026 DM Suministros · construmaster.co</p>
+</main>
+</div>
+</body>
+</html>

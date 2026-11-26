@@ -1,0 +1,34 @@
+/* CONSTRUMASTER: identidad del logo "CM" sobre plano técnico (blanco, gris acero, negro y rojo).
+   Colores tomados del logo: rojo de la raya #f90505; letras casi negras. Cambia las variables de css/estilos.css. */
+.construmaster { --azul: #17181b; --azul-2: #2b2d33; --acento: #e50914; --fondo: #f4f5f6; --linea: #e0e2e5; --suave: #5a5f66; }
+
+/* pestañas de arriba (solo CONSTRUMASTER las tiene) */
+.construmaster .pestanas { background: var(--azul); }
+.construmaster .pestanas a { color: #a9adb4; }
+.construmaster .pestanas a:hover { background: var(--azul-2); color: #fff; }
+.construmaster .pestanas a[aria-current] { background: #fff; color: var(--azul); }
+
+/* barra blanca, como el fondo del logo, con la raya roja abajo */
+.construmaster .cabecera { background: #fff; color: var(--azul); border-bottom: 2px solid var(--acento); }
+.construmaster .marca img { display: block; width: auto; height: 40px; }
+.construmaster .marca span { font-weight: 800; letter-spacing: .12em; }
+.construmaster .marca b { color: inherit; font-weight: 800; }
+.construmaster .menu a, .construmaster .menu__grupo > summary { color: #33363c; }
+.construmaster .menu a:hover, .construmaster .menu__grupo > summary:hover,
+.construmaster .menu__grupo[open] > summary { background: #f0f1f3; color: #000; }
+.construmaster .menu a[aria-current="page"], .construmaster .menu__grupo > summary.actual,
+.construmaster .menu .menu__sub a[aria-current="page"] { background: var(--acento); color: #fff; }
+.construmaster .menu .menu__sub a { color: var(--azul); }
+
+/* inicio: el carrusel arriba y debajo la frase con la raya roja y su punto, como la del logo */
+.cm-inicio { padding-top: 28px; }
+.cm-lema { margin: 26px 0 0; text-align: center; font-size: 19px; color: #3c4048; }
+.cm-raya { position: relative; width: min(420px, 80%); height: 3px; margin: 18px auto 0;
+           background: linear-gradient(90deg, transparent, var(--acento)); }
+.cm-raya::after { content: ""; position: absolute; right: -5px; top: -4px; width: 11px; height: 11px; border-radius: 50%;
+                  background: var(--acento); box-shadow: 0 0 10px 2px rgba(249, 5, 5, .6); }
+
+.construmaster .boton { color: #fff; }
+.construmaster .boton:disabled { color: var(--suave); }
+.construmaster .subir:hover span, .construmaster .subir input:focus-visible + span { background: #fdeeee; }
+.construmaster .pie { background: var(--azul); color: #b5b9c0; }

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONSTRUMASTER</title>
+<link rel="icon" href="pages/construmaster/img/logo/cm-favicon.png" type="image/png">
+<link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="pages/construmaster/css/construmaster.css">
+</head>
+<body class="construmaster">
+<nav class="pestanas" aria-label="Páginas">
+  <div class="contenedor pestanas__fila">
+    <a href="index.html" aria-current="true">CONSTRUMASTER</a>
+    <a href="pages/syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="pages/graficad/index.html">GRAFICAD</a>
+    <a href="pages/dm-suministros/index.html">DM SUMINISTROS</a>
+  </div>
+</nav>
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a class="marca" href="index.html" aria-label="CONSTRUMASTER, inicio">
+      <img src="pages/construmaster/img/logo/cm-icono.png" alt="" width="212" height="110">
+      <span>CONSTRU<b>MASTER</b></span>
+    </a>
+    <nav class="menu" aria-label="Secciones">
+      <a href="index.html" aria-current="page">Inicio</a>
+      <a href="pages/construmaster/planos.html">Planos</a>
+      <a href="pages/construmaster/presupuesto.html">Presupuesto</a>
+      <details class="menu__grupo">
+        <summary>Servicios</summary>
+        <div class="menu__sub">
+          <a href="pages/syncro-software/index.html">SYNCRO SOFTWARE</a>
+          <a href="pages/graficad/index.html">GRAFICAD</a>
+          <a href="pages/dm-suministros/index.html">DM SUMINISTROS</a>
+        </div>
+      </details>
+      <details class="menu__grupo">
+        <summary>Ingresar</summary>
+        <div class="menu__sub">
+          <a href="pages/construmaster/registrarse.html">Registrarse</a>
+          <a href="pages/construmaster/ingresar.html">Ingresar</a>
+        </div>
+      </details>
+    </nav>
+  </div>
+</header>
+<main>
+<h1 class="oculto">CONSTRUMASTER</h1>
+<section class="contenedor seccion cm-inicio">
+  <p class="etiqueta">Proyectos</p>
+  <!-- CARRUSELES: cada carpeta dentro de img/ es un carrusel (img/TECNO -> carrusel "TECNO").
+       Para un carrusel nuevo, copie este bloque desde <h2 class="carrusel__titulo"> hasta el </div> del carrusel,
+       cambie el título y ponga una línea <li class="carrusel__item"><img ...></li> por cada imagen de la carpeta.
+       Video: <li class="carrusel__item"><video src="img/CARPETA/NOMBRE.mp4" controls muted playsinline></video></li> -->
+
+  <!-- CARRUSEL TECNO: imágenes de img/TECNO/ -->
+  <h2 class="carrusel__titulo">TECNO</h2>
+  <div class="carrusel" data-carrusel>
+    <ul class="carrusel__pista">
+      <li class="carrusel__item"><img src="img/TECNO/WhatsApp%20Image%202026-10-29%20at%207.55.49%20PM.jpeg" alt="TECNO, imagen 1" width="1600" height="900"></li>
+      <li class="carrusel__item"><img src="img/TECNO/WhatsApp%20Image%202026-10-29%20at%209.30.40%20PM.jpeg" alt="TECNO, imagen 2" width="1600" height="900" loading="lazy"></li>
+      <li class="carrusel__item"><img src="img/TECNO/WhatsApp%20Image%202026-10-29%20at%209.50.09%20PM.jpeg" alt="TECNO, imagen 3" width="1600" height="900" loading="lazy"></li>
+      <li class="carrusel__item"><img src="img/TECNO/WhatsApp%20Image%202026-10-30%20at%2011.44.28%20AM.jpeg" alt="TECNO, imagen 4" width="1272" height="660" loading="lazy"></li>
+      <li class="carrusel__item"><img src="img/TECNO/WhatsApp%20Image%202026-10-30%20at%2011.48.45%20AM.jpeg" alt="TECNO, imagen 5" width="1282" height="678" loading="lazy"></li>
+      <li class="carrusel__item"><img src="img/TECNO/WhatsApp%20Image%202026-10-30%20at%2011.55.06%20AM.jpeg" alt="TECNO, imagen 6" width="1600" height="900" loading="lazy"></li>
+      <li class="carrusel__item"><img src="img/TECNO/WhatsApp%20Image%202026-10-30%20at%2011.55.47%20AM.jpeg" alt="TECNO, imagen 7" width="1574" height="885" loading="lazy"></li>
+      <li class="carrusel__item"><img src="img/TECNO/WhatsApp%20Image%202026-10-30%20at%2011.55.56%20AM.jpeg" alt="TECNO, imagen 8" width="1600" height="900" loading="lazy"></li>
+    </ul>
+    <button type="button" class="carrusel__boton carrusel__boton--ant" aria-label="Anterior">‹</button>
+    <button type="button" class="carrusel__boton carrusel__boton--sig" aria-label="Siguiente">›</button>
+    <div class="carrusel__puntos"></div>
+  </div>
+
+  <p class="cm-lema">Arquitectura, planos, modelado 3D, presupuesto y prefabricados.</p>
+  <div class="cm-raya"></div>
+</section>
+
+<section class="contenedor seccion seccion--siguiente">
+  <p class="etiqueta">Divisiones</p>
+  <!-- Cada división: el nombre va entre <h2> y </h2>, y el texto entre <p> y </p>. -->
+
+  <!-- CONSTRUMASTER -->
+  <div class="destacado">
+    <h2>Construmaster</h2>
+    <p>Es el nombre del dominio, enfocado en software para el diseño y la construcción en arquitectura e ingeniería, y cálculo de cantidades.</p>
+  </div>
+
+  <!-- PROYECTOS DE VIVIENDA -->
+  <div class="destacado">
+    <h2>Proyectos de vivienda</h2>
+    <p>Como proyectos personales he logrado exhibir varios proyectos de vivienda con buenos videos e imágenes de buena calidad, como parte de una oficina de diseño dedicada a la elaboración de planos, videos e imágenes.</p>
+  </div>
+</section>
+</main>
+<footer class="pie">
+  <div class="contenedor pie__fila">
+    <span>© 2026 CONSTRUMASTER · construmaster.co</span>
+  </div>
+</footer>
+<script src="js/carrusel.js"></script>
+</body>
+</html>
