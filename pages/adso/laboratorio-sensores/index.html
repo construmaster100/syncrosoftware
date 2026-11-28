@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Guía paso a paso para montar y probar 21 módulos de sensores con Arduino.">
+  <title>Laboratorio de Sensores | Arduino</title>
+  <link rel="stylesheet" href="styles.css?v=5">
+  <!-- Copia del Laboratorio de Sensores para la página ADSO. Los scripts están en
+       /js/laboratorio-sensores/ porque server.js solo entrega archivos .js que estén dentro de /js/. -->
+  <style>nav a.volver{display:inline;color:#fff;font-weight:600;white-space:nowrap}</style>
+</head>
+<body>
+<header class="hero">
+  <nav><a class="volver" href="../index.html">← ADSO</a><span class="brand">LAB<span>·</span>SENSORES</span><a href="#inventario">Inventario</a><a href="#fotos">Módulos</a><a href="#montaje">Montaje</a><a href="#pruebas">Pruebas</a></nav>
+  <div class="hero-content">
+    <p class="eyebrow">GUÍA DE IMPLEMENTACIÓN · ARDUINO</p>
+    <h1>Laboratorio de<br><em>sensores electrónicos</em></h1>
+    <p>Guía práctica para identificar, conectar, programar y verificar los módulos del inventario.</p>
+    <a class="button" href="#pasos">Iniciar procedimiento <span>→</span></a>
+  </div>
+  <a class="hero-mosaic" id="hero-mosaic" href="#fotos" aria-label="Ver las fichas de los módulos"></a>
+  <div class="hero-meta"><span>21 módulos identificados + cable de conexión</span><span>Montaje por etapas</span><span>Documentación técnica</span></div>
+</header>
+
+<main>
+<section class="intro">
+  <div><p class="eyebrow">01 / ALCANCE</p><h2>Objetivo del proyecto</h2></div>
+  <p>Construir una estación de pruebas para conectar los módulos de sensores de forma individual, comprobar sus señales y posteriormente integrarlos en un sistema de monitoreo. La guía toma Arduino UNO R3 como plataforma inicial de referencia; confirma la placa disponible antes de cablear.</p>
+</section>
+
+<section id="materiales" class="section">
+  <p class="eyebrow">02 / PREPARACIÓN</p><h2>Materiales necesarios</h2>
+  <div class="cards">
+    <article class="card"><b>01</b><h3>Arduino UNO R3</h3><p>Placa de desarrollo y adquisición de señales. Una unidad.</p></article>
+    <article class="card"><b>02</b><h3>Protoboard</h3><p>Una placa de 830 puntos para conexiones sin soldadura.</p></article>
+    <article class="card"><b>03</b><h3>Cables Dupont</h3><p>Juegos macho-macho y macho-hembra. El cable del inventario también puede utilizarse según sus terminales.</p></article>
+    <article class="card"><b>04</b><h3>Cable USB</h3><p>Compatible con la placa, para programación y alimentación durante las pruebas.</p></article>
+    <article class="card"><b>05</b><h3>Multímetro</h3><p>Verificación de tensión, polaridad y continuidad.</p></article>
+    <article class="card"><b>06</b><h3>Componentes auxiliares</h3><p>Resistencias surtidas, LED y pulsadores para prácticas complementarias.</p></article>
+  </div>
+  <p class="notice"><strong>Precaución eléctrica:</strong> no conectes todos los módulos simultáneamente al inicio. Verifica el voltaje de operación y la distribución de pines de cada placa. El BMP280 suele trabajar con lógica de 3,3 V; confirma la versión exacta de tu módulo.</p>
+</section>
+
+<section id="inventario" class="section dark">
+  <p class="eyebrow">03 / INVENTARIO</p><h2>21 módulos identificados + cable de conexión</h2>
+  <p class="muted">Nombres transcritos de la lámina de identificación. Los modelos no impresos en la lámina se describen por su función. El cable Dupont es un accesorio y no forma parte de los 21 sensores.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>N.º / elemento</th><th>Referencia</th><th>Módulo</th><th>Uso principal</th></tr></thead>
+    <tbody>
+      <tr><td>01</td><td>DHT11</td><td>Temperatura y humedad</td><td>Variables ambientales</td></tr>
+      <tr><td>02</td><td>SR501</td><td>Sensor infrarrojo PIR</td><td>Detección de movimiento</td></tr>
+      <tr><td>03</td><td>GY-BMP280</td><td>Sensor de presión</td><td>Presión atmosférica y temperatura</td></tr>
+      <tr><td>04</td><td>LM393</td><td>Sensor fotosensible</td><td>Detección de luz</td></tr>
+      <tr><td>05</td><td>—</td><td>Humedad del suelo</td><td>Humedad del sustrato</td></tr>
+      <tr><td>06</td><td>KY-008</td><td>Láser rojo</td><td>Emisión de haz láser</td></tr>
+      <tr><td>07</td><td>TTP223B</td><td>Sensor táctil</td><td>Detección capacitiva de contacto</td></tr>
+      <tr><td>08</td><td>—</td><td>Nivel de agua</td><td>Detección de nivel/presencia de agua</td></tr>
+      <tr><td>09</td><td>—</td><td>Sensor de voltaje</td><td>Medición de tensión mediante divisor</td></tr>
+      <tr><td>10</td><td>—</td><td>Sensor de velocidad</td><td>Detección de giro o interrupciones</td></tr>
+      <tr><td>11</td><td>KY-024</td><td>Hall lineal magnético</td><td>Campo magnético</td></tr>
+      <tr><td>12</td><td>—</td><td>Cable Dupont</td><td>Conexión; accesorio, no sensor</td></tr>
+      <tr><td>13</td><td>HC-SR04</td><td>Ultrasónico</td><td>Medición de distancia</td></tr>
+      <tr><td>14</td><td>SW-420</td><td>Vibración</td><td>Vibraciones y golpes</td></tr>
+      <tr><td>15</td><td>TCRT5000</td><td>Seguimiento infrarrojo</td><td>Reflexión y seguimiento de línea</td></tr>
+      <tr><td>16</td><td>KY-037</td><td>Micrófono</td><td>Detección de sonido</td></tr>
+      <tr><td>17</td><td>KY-018</td><td>Fotosensible</td><td>Intensidad luminosa</td></tr>
+      <tr><td>18</td><td>—</td><td>Sensor de evitación de obstáculos</td><td>Detección de obstáculos por infrarrojo</td></tr>
+      <tr><td>19</td><td>—</td><td>Sensor de lluvia</td><td>Detección de gotas/agua</td></tr>
+      <tr><td>20</td><td>—</td><td>Sensor de inclinación</td><td>Detección de cambio de orientación</td></tr>
+      <tr><td>21</td><td>KY-022</td><td>Receptor infrarrojo</td><td>Recepción de control remoto IR</td></tr>
+      <tr><td>22</td><td>KY-003</td><td>Hall magnético</td><td>Detección de campo magnético</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">Nota: la lámina identifica algunos módulos solo por su función. Antes de definir pines o voltajes, revisa la serigrafía y la referencia física de cada placa.</p>
+  <figure class="lamina">
+    <button type="button" id="lamina" aria-label="Ampliar la lámina de identificación"><img src="img/lamina-identificacion.jpg" alt="Lámina de identificación del kit: 21 módulos de sensores y el cable Dupont, con su nombre impreso" width="1600" height="649" loading="lazy"></button>
+    <figcaption>Lámina de identificación incluida en el kit · selecciona para ampliar</figcaption>
+  </figure>
+</section>
+
+<section id="fotos" class="section">
+  <p class="eyebrow">04 / FICHAS DE MÓDULOS</p><h2>Descripción, fotografías y plano de cada módulo</h2>
+  <p class="lead">Qué mide cada placa, cómo funciona y qué señal entrega, con sus fotografías y un plano ampliado a lo ancho de la pantalla por ambas caras de la placa: cada elemento lleva un número con su forma poligonal, medidas y material, y los textos en chino de la serigrafía aparecen ubicados y traducidos.</p>
+  <p class="small muted">La cara A sigue la orientación de la primera fotografía; la cara B es la misma placa volteada sobre su eje vertical, con sus soldaduras, huellas vacías y serigrafías. Los pines se nombran según la serigrafía visible. Las medidas son aproximadas (±1–2 mm): dimensiones habituales de cada tipo de módulo, contrastadas en las fotos con el paso de 2,54 mm de los pines como escala. Verifícalas con calibrador antes de diseñar soportes o cajas. Las especificaciones son valores típicos; confírmalos en la hoja de datos de tu versión.</p>
+  <nav id="indice" class="indice" aria-label="Ir a un módulo"></nav>
+  <div id="gallery" class="gallery"></div>
+  <p class="small muted">Los sensores de humedad del suelo y de lluvia incluyen cada uno una placa comparadora LM393. Ambas placas son equivalentes; verifica la asignación con tu kit.</p>
+</section>
+
+<section id="pasos" class="section">
+  <p class="eyebrow">05 / PROCEDIMIENTO</p><h2>Montaje paso a paso</h2>
+  <div class="steps">
+    <article><span>01</span><div><h3>Clasificar e inspeccionar</h3><p>Separa los 21 módulos, identifica sus etiquetas y revisa soldaduras, terminales y posibles daños. Fotografía cada cara donde se vean los pines y la referencia; las del kit actual están en las <a href="#fotos">fichas de módulos</a>.</p></div></article>
+    <article><span>02</span><div><h3>Consultar especificaciones</h3><p>Para cada módulo, confirma tensión de alimentación, consumo, tipo de salida, distribución de pines y protocolo (analógico, digital, I²C o señal temporizada). No deduzcas el pinout solo por el color del cable.</p></div></article>
+    <article><span>03</span><div><h3>Preparar la estación</h3><p>Coloca Arduino y protoboard sobre una superficie aislante. Con la placa desconectada, lleva GND y la alimentación correcta a los rieles de la protoboard. No unas rieles de 3,3 V y 5 V.</p></div></article>
+    <article><span>04</span><div><h3>Conectar un solo módulo</h3><p>Conecta primero GND, después VCC al voltaje especificado y finalmente la señal al pin indicado por el programa. Comprueba dos veces la polaridad antes de conectar USB.</p></div></article>
+    <article><span>05</span><div><h3>Programar una prueba individual</h3><p>Carga un ejemplo mínimo para leer el sensor. Registra el pin utilizado, el tipo de señal, la lectura en reposo y la lectura al aplicar un estímulo controlado.</p></div></article>
+    <article><span>06</span><div><h3>Verificar y documentar</h3><p>Abre el Monitor Serie, compara las lecturas y registra si el módulo responde. Si no responde, desconecta y revisa alimentación, GND, pinout y configuración del programa.</p></div></article>
+    <article><span>07</span><div><h3>Repetir con los demás módulos</h3><p>Desconecta la alimentación antes de cambiar el sensor. Repite el procedimiento y conserva una ficha de prueba por módulo.</p></div></article>
+    <article><span>08</span><div><h3>Integrar el sistema</h3><p>Solo después de validar cada módulo por separado, asigna pines definitivos y comprueba el presupuesto de corriente, los conflictos de pines y los protocolos compartidos.</p></div></article>
+  </div>
+</section>
+
+<section id="montaje" class="section accent">
+  <p class="eyebrow">06 / CRITERIOS DE CONEXIÓN</p><h2>Reglas antes de energizar</h2>
+  <div class="rules">
+    <p><strong>Alimentación:</strong> nunca asumas que todos los módulos aceptan 5 V. Verifica cada ficha técnica.</p>
+    <p><strong>Tierra común:</strong> los módulos y Arduino deben compartir GND cuando intercambien señales, salvo que exista aislamiento eléctrico diseñado.</p>
+    <p><strong>Entradas analógicas:</strong> no excedas el rango permitido por la placa. En Arduino UNO, normalmente 0–5 V en A0–A5.</p>
+    <p><strong>I²C:</strong> el BMP280 puede utilizar SDA/SCL; confirma si tu módulo incorpora regulador y adaptación de nivel lógico.</p>
+    <p><strong>Láser KY-008:</strong> no apuntes a los ojos ni observes directamente el haz.</p>
+    <p><strong>Agua:</strong> mantén Arduino, USB y protoboard alejados de derrames al probar sensores de lluvia, nivel o humedad.</p>
+  </div>
+</section>
+
+<section id="pruebas" class="section">
+  <p class="eyebrow">07 / CONTROL DE AVANCE</p><h2>Registro de pruebas</h2>
+  <p>Marca cada módulo después de completar su prueba individual. El estado se conserva en este navegador.</p>
+  <div class="progress"><div id="progress-bar"></div></div><p id="progress-text" class="small">0 de 21 módulos probados</p>
+  <div id="checklist" class="checklist"></div>
+  <button class="button secondary" id="reset">Reiniciar registro</button>
+</section>
+</main>
+<dialog id="viewer" class="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-head"><p id="viewer-title"></p><button type="button" id="viewer-close" aria-label="Cerrar">×</button></div>
+  <figure><img id="viewer-img" alt=""><figcaption id="viewer-caption"></figcaption></figure>
+  <div class="viewer-nav"><button type="button" id="viewer-prev" aria-label="Vista anterior">←</button><div id="viewer-thumbs" class="viewer-thumbs"></div><button type="button" id="viewer-next" aria-label="Vista siguiente">→</button></div>
+</dialog>
+<footer><span>LAB·SENSORES / GUÍA DE MONTAJE</span><span>Documento base editable · HTML/CSS/JS</span></footer>
+<script src="../../../js/laboratorio-sensores/planos.js?v=5"></script>
+<script src="../../../js/laboratorio-sensores/script.js?v=5"></script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADSO · Tecnólogo SENA en Análisis y Desarrollo de Software</title>
+<link rel="stylesheet" href="css/adso.css">
+</head>
+<body>
+<!-- ADSO con el aspecto del Portafolio del aprendiz (AVA evaluación): menú lateral, franja cian, barra verde y contenido
+     sobre vidrio azulado. Banner: guarde una imagen como img/banner.jpg y aparece sola en lugar del nombre. -->
+<!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
+<nav class="pestanas" aria-label="Páginas">
+  <div class="pestanas__fila">
+    <a href="../../index.html">CONSTRUMASTER</a>
+    <a href="../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="../graficad/index.html">GRAFICAD</a>
+    <a href="../dm-suministros/index.html">DM SUMINISTROS</a>
+    <a href="index.html" aria-current="true">ADSO</a>
+  </div>
+</nav>
+<div class="app">
+<aside class="sidebar">
+  <div class="sidebar-marca"><a class="perfil-foto" href="index.html" title="Inicio">ADSO</a></div>
+  <div class="sidebar-role">
+    <img class="sidebar-avatar" src="img/iconos/usuario.jpg" alt="">
+    <div>
+      <p class="sidebar-nombre">Aprendiz</p>
+      <p class="sidebar-rol">ADSO · Tecnólogo</p>
+    </div>
+  </div>
+  <ul class="sidebar-menu">
+    <li>
+      <details open>
+        <summary class="menu-btn"><span><img class="icon-img" src="img/iconos/manual.jpg" alt="">Programa curricular</span><span class="arrow">❯</span></summary>
+        <ul class="submenu">
+          <li><span>Fase 1 · Análisis</span></li>
+          <li><span>Fase 2 · Planeación</span></li>
+          <li><span>Fase 3 · Ejecución</span></li>
+        </ul>
+      </details>
+    </li>
+    <li>
+      <details open>
+        <summary class="menu-btn"><span><img class="icon-img" src="img/iconos/portafolio.jpg" alt="">Portafolio del aprendiz</span><span class="arrow">❯</span></summary>
+        <!-- contenido de AVA evaluación (AVA evaluacion/pages/Portafolio del aprendiz). No se copia al sitio: los enlaces
+             van a la carpeta donde está; cuando tenga alojamiento, se cambia "../../../AVA%20evaluacion/..." por esa ruta. -->
+        <ul class="submenu">
+          <li><a href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Portafolio%20Online/index.html">Portafolio Online</a></li>
+          <li><a class="sub-item" href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Portafolio%20Online/index.html#vista-curricular">1.1 Información curricular</a></li>
+          <li><a class="sub-item" href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Portafolio%20Online/index.html#vista-programa">1.2 Estructura del programa de formación</a></li>
+          <li><a class="sub-item" href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Portafolio%20Online/index.html#vista-avance">2. Resultados de aprendizaje</a></li>
+          <li><a class="sub-item" href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Portafolio%20Online/index.html#vista-guias">3. Guías de aprendizaje</a></li>
+          <li><a class="sub-item" href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Portafolio%20Online/index.html#vista-lch">4. Listas de chequeo</a></li>
+          <li><a class="sub-item" href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Portafolio%20Online/index.html#vista-evidencias">5. Evidencias de aprendizaje</a></li>
+          <li><a class="sub-item" href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Portafolio%20Online/index.html#vista-asistencias">6. Asistencias</a></li>
+          <li><a class="sub-item" href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Portafolio%20Online/index.html#vista-proyecto">7. Proyecto de investigación</a></li>
+          <li><a href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Resultados%20de%20aprendizaje/">Resultados de aprendizaje</a></li>
+          <li><a href="../../../AVA%20evaluacion/pages/Portafolio%20del%20aprendiz/Reporte%20de%20Juicios%20Evaluativos-%20Miguel%20Castro.html">Reporte de juicios evaluativos · Miguel Castro</a></li>
+        </ul>
+      </details>
+    </li>
+    <li>
+      <details open>
+        <summary class="menu-btn"><span><img class="icon-img" src="img/iconos/escritorio.jpg" alt="">Laboratorio de electrónica</span><span class="arrow">❯</span></summary>
+        <ul class="submenu">
+          <li><a href="laboratorio-sensores/index.html">Laboratorio de sensores Arduino</a></li>
+        </ul>
+      </details>
+    </li>
+  </ul>
+</aside>
+<div class="columna">
+  <header class="brandbar" role="img" aria-label="Banner de ADSO">
+    <div class="banner-texto"><strong>ADSO</strong><span>Tecnólogo SENA en Análisis y Desarrollo de Software</span></div>
+    <img class="banner-img" src="img/banner.jpg" alt="" onerror="this.remove()">
+  </header>
+  <nav class="navbar" aria-label="Secciones">
+    <div class="navbar-links">
+      <a href="index.html" class="active" aria-current="page">Inicio</a>
+      <a href="#sec-laboratorio">Laboratorio de electrónica</a>
+    </div>
+    <details class="nav-grupo">
+      <summary>Servicios</summary>
+      <div class="nav-sub">
+        <a href="../../index.html">CONSTRUMASTER</a>
+      </div>
+    </details>
+  </nav>
+  <main class="main-content">
+    <h1 class="titulo-vista">Tecnólogo SENA en Análisis y Desarrollo de Software</h1>
+    <p class="subtitle">Programa curricular y portafolio del aprendiz.</p>
+
+    <!-- LABORATORIO DE ELECTRÓNICA: una tarjeta por laboratorio; cada uno va en su carpeta (por ejemplo laboratorio-sensores/) -->
+    <section class="st-section" id="sec-laboratorio">
+      <div class="st-head"><h2>Laboratorio de electrónica</h2></div>
+      <div class="dm-grid">
+        <a class="dm-card dm-card--enlace" href="laboratorio-sensores/index.html" style="--c:#39a900">
+          <div class="card-img"><img src="laboratorio-sensores/img/lamina-identificacion.jpg" alt="Lámina de identificación del kit de 21 sensores"></div>
+          <h3>Laboratorio de sensores Arduino</h3>
+          <p>21 módulos del kit con descripción, fotografías y planos a escala por ambas caras. Montaje y pruebas con Arduino UNO.</p>
+          <span class="card-ir">Abrir laboratorio →</span>
+        </a>
+      </div>
+    </section>
+
+    <p class="updated">© 2026 ADSO · construmaster.co</p>
+  </main>
+</div>
+</div>
+</body>
+</html>
