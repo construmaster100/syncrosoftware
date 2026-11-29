@@ -5,6 +5,7 @@
   "description": "Sitio de SYNCRO SOFTWARE (construmaster.co): inicio, servicios, nosotros, Construmaster, Catastro y Syncro Software",
   "main": "server.js",
   "scripts": {
+    "build": "echo build",
     "start": "node server.js"
   },
   "engines": {
