@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mundo Gamer · DM Suministros</title>
+<link rel="icon" href="../img/logo/dm-web.jpg" type="image/jpeg">
+<link rel="stylesheet" href="../css/dm.css">
+</head>
+<body>
+<!-- MUNDO GAMER (pestaña de DM SUMINISTROS): el mismo formato de la página de DM SUMINISTROS (logo, banner y barra
+     de navegación; sin barra lateral ni título) y el main empieza con la aplicación Mundo Gamer embebida: portada con las cintas de
+     consolas, juegos y torneos, la sección de cada juego y el torneo suizo de ajedrez (torneo, perfil y tablero).
+     La aplicación está en ../torneo-suizo/ y sus scripts en /js/torneo-suizo/. -->
+<!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
+<nav class="pestanas" aria-label="Páginas">
+  <div class="pestanas__fila">
+    <a href="../../../index.html">CONSTRUMASTER</a>
+    <a href="../../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="../../graficad/index.html">GRAFICAD</a>
+    <a href="../index.html" aria-current="true">DM SUMINISTROS</a>
+    <a href="../../adso/index.html">ADSO</a>
+  </div>
+</nav>
+<header class="site-header">
+  <a class="site-logo" href="../index.html" title="Inicio"><img src="../img/logo/dm-web.jpg" alt="DM Suministros · Mundo Gamer"></a>
+  <div class="site-banner banner-tron" role="img" aria-label="Banner de Mundo Gamer">
+    <!-- ESCENARIO TRON detrás del banner: piso y techo de cuadrícula rosa en perspectiva y montañas de alambre que se
+         dibujan línea por línea (css/dm.css, BANNER TRON) -->
+    <div class="tron" aria-hidden="true">
+      <div class="tron-techo"></div>
+      <div class="tron-piso"></div>
+      <svg class="tron-lineas" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice">
+        <path pathLength="1" style="--d:0s" d="M0 116 L1200 116"/>
+        <path pathLength="1" style="--d:.3s" d="M40 116 L150 54 L235 116 M95 116 L150 54 L190 116 M150 54 L150 116"/>
+        <path pathLength="1" style="--d:.6s" d="M200 116 L330 30 L470 116 M260 116 L330 30 L405 116 M330 30 L330 116"/>
+        <path pathLength="1" style="--d:.9s" d="M430 116 L520 66 L610 116 M475 116 L520 66 L565 116"/>
+        <path pathLength="1" style="--d:1.2s" d="M560 116 L700 40 L860 116 M630 116 L700 40 L780 116 M700 40 L700 116"/>
+        <path pathLength="1" style="--d:1.5s" d="M820 116 L930 70 L1040 116 M875 116 L930 70 L985 116"/>
+        <path pathLength="1" style="--d:1.8s" d="M1000 116 L1110 48 L1200 100 M1055 116 L1110 48 L1160 116 M1110 48 L1110 116"/>
+      </svg>
+      <div class="tron-barrido"></div>
+    </div>
+    <div class="banner-texto"><strong><span class="azul">M</span>UNDO <span class="azul">G</span>AMER</strong></div>
+    <div class="banner-fotos">
+      <img src="../torneo-suizo/img/portada/banner/coliseo.webp" alt="">
+      <img src="../torneo-suizo/img/portada/banner/arena-neon.webp" alt="">
+      <img src="../torneo-suizo/img/portada/banner/arena-futurista.webp" alt="">
+      <img src="../torneo-suizo/img/portada/banner/gran-comercial.webp" alt="">
+    </div>
+  </div>
+</header>
+<nav class="topnav" aria-label="Secciones">
+  <div class="topnav-links">
+    <a href="../index.html"><span class="ic ic-inicio"></span>Inicio</a>
+    <a href="../index.html#sec-catalogo"><span class="ic ic-catalogo"></span>Catálogo</a>
+    <a href="../index.html#sec-servicios"><span class="ic ic-servicio"></span>Mantenimiento y software</a>
+    <a href="mundo-gamer.html" class="active" aria-current="page"><span class="ic ic-gamer"></span>Mundo gamer</a>
+  </div>
+  <details class="nav-grupo">
+    <summary><span class="ic ic-ajustes"></span>Servicios</summary>
+    <div class="nav-sub">
+      <a href="../../../index.html">CONSTRUMASTER</a>
+    </div>
+  </details>
+</nav>
+<div class="layout">
+<main class="ancho">
+<!-- GALERÍA: lo primero del main. Las imágenes de portada de Mundo Gamer (versiones livianas en
+     ../torneo-suizo/img/portada/banner/ de los originales de ../torneo-suizo/img/portada/), enteras, al centro;
+     cambian cada 4 segundos (se detiene con el mouse encima o el teclado dentro). Flechas y miniaturas para elegir.
+     Para agregar una imagen: otra <figure> y otro botón de miniatura con el mismo orden. -->
+<section class="mg-galeria" id="sec-galeria" aria-roledescription="carrusel" aria-label="Imágenes de portada de Mundo Gamer">
+  <div class="mg-galeria__marco">
+    <figure class="mg-galeria__foto activa"><img src="../torneo-suizo/img/portada/banner/coliseo.webp" alt="Festival Gamer MG: coliseo cyberpunk del Mundo Gamer"></figure>
+    <figure class="mg-galeria__foto"><img src="../torneo-suizo/img/portada/banner/arena-neon.webp" alt="Arena de esports con luces de neón del Mundo Gamer"></figure>
+    <figure class="mg-galeria__foto"><img src="../torneo-suizo/img/portada/banner/arena-futurista.webp" alt="Arena futurista de esports del Mundo Gamer"></figure>
+    <figure class="mg-galeria__foto"><img src="../torneo-suizo/img/portada/banner/gran-comercial.webp" alt="Fachada del Gran Comercial 450 años"></figure>
+    <button type="button" class="mg-galeria__flecha ant" data-mover="-1" aria-label="Imagen anterior">&#9664;</button>
+    <button type="button" class="mg-galeria__flecha sig" data-mover="1" aria-label="Imagen siguiente">&#9654;</button>
+  </div>
+  <div class="mg-galeria__miniaturas">
+    <button type="button" aria-label="Imagen 1: coliseo cyberpunk" aria-current="true"><img src="../torneo-suizo/img/portada/banner/coliseo.webp" alt=""></button>
+    <button type="button" aria-label="Imagen 2: arena de esports neón"><img src="../torneo-suizo/img/portada/banner/arena-neon.webp" alt=""></button>
+    <button type="button" aria-label="Imagen 3: arena futurista de esports"><img src="../torneo-suizo/img/portada/banner/arena-futurista.webp" alt=""></button>
+    <button type="button" aria-label="Imagen 4: Gran Comercial"><img src="../torneo-suizo/img/portada/banner/gran-comercial.webp" alt=""></button>
+  </div>
+</section>
+
+<!-- APLICACIÓN MUNDO GAMER: después de la galería. Para cambiar la página con la que abre, cambie el src del iframe. -->
+<section class="st-section" id="sec-torneo" aria-label="Mundo Gamer">
+  <div class="ts-marco">
+    <iframe id="ts-app" name="torneo" src="../torneo-suizo/index.html" title="Mundo Gamer" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  </div>
+  <div class="ts-acciones">
+    <button type="button" id="ts-completa">⛶ Pantalla completa</button>
+    <a href="../torneo-suizo/index.html" target="_blank" rel="noopener">Abrir en otra pestaña ↗</a>
+  </div>
+</section>
+
+<!-- CÓMO FUNCIONA: una tarjeta por paso -->
+<section class="st-section" id="sec-como-funciona">
+  <div class="st-head"><h2>Cómo funciona</h2></div>
+  <div class="dm-grid">
+    <article class="dm-card" style="--c:#a60eec"><h3><span class="ico"></span>1. Portada</h3>
+      <p>Tres cintas que avanzan solas cada 5 segundos (se detienen con el mouse encima y tienen flechas): Consolas
+      disponibles, Juegos disponibles y Torneos.</p></article>
+    <article class="dm-card" style="--c:#20a67a"><h3><span class="ico"></span>2. Elige tu personaje</h3>
+      <p>Cada juego de Juegos disponibles abre su sección: se elige uno de los 12 pilotos del Mundo Gamer MG y la
+      elección queda guardada en este navegador, una por juego.</p></article>
+    <article class="dm-card" style="--c:#c79a3e"><h3><span class="ico"></span>3. Torneo de ajedrez</h3>
+      <p>En Torneos, Ajedrez (o JUGAR en la sección Ajedrez) abre el torneo suizo. Se escribe el nombre de cada jugador
+      y se toca Agregar; cada uno recibe al azar un personaje que no tiene nadie más. Iniciar torneo arma la ronda 1:
+      se enfrentan jugadores de puntaje parecido, sin repetir rivales, y si son impares uno descansa (bye, +1).</p></article>
+    <article class="dm-card" style="--c:#da291c"><h3><span class="ico"></span>4. Mesas y resultados</h3>
+      <p>Las mesas giran en un carrusel, con los dos pilotos frente a frente. En Mesas se toca al ganador, o VS si hubo
+      tablas: el ganador se ilumina y el perdedor queda gris. Victoria 1 punto, tablas ½ y derrota 0. Con todas las
+      mesas registradas aparece Siguiente ronda.</p></article>
+    <article class="dm-card" style="--c:#8a6f34"><h3><span class="ico"></span>5. Posiciones</h3>
+      <p>La clasificación se actualiza sola. Se puede marcar a un jugador como retirado y revisar las rondas anteriores.
+      El torneo queda guardado en este navegador; Reiniciar torneo lo borra.</p></article>
+    <article class="dm-card" style="--c:#2a78d6"><h3><span class="ico"></span>6. Tablero</h3>
+      <p>Tablero isométrico para jugar contra Kraken (nivel 0 a 20), entre dos personas o ver a Kraken contra Kraken,
+      con pistas, deshacer, análisis y posición FEN.</p></article>
+  </div>
+</section>
+
+<p class="updated">© 2026 DM Suministros · construmaster.co</p>
+</main>
+</div>
+<script>
+// GALERÍA de imágenes de portada: una a la vez, cada 4 segundos
+(function () {
+  var galeria = document.getElementById('sec-galeria');
+  var fotos = [].slice.call(galeria.querySelectorAll('.mg-galeria__foto'));
+  var minis = [].slice.call(galeria.querySelectorAll('.mg-galeria__miniaturas button'));
+  var reducir = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var i = 0, encima = false, timer = null;
+  function mostrar(j) {
+    i = (j + fotos.length) % fotos.length;
+    fotos.forEach(function (f, k) { f.classList.toggle('activa', k === i); });
+    minis.forEach(function (b, k) { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  }
+  function reiniciar() {
+    clearInterval(timer);
+    timer = setInterval(function () {
+      var foco = document.activeElement;
+      var teclado = galeria.contains(foco) && foco.matches(':focus-visible');
+      if (!encima && !teclado && !document.hidden && !reducir.matches) mostrar(i + 1);
+    }, 4000);
+  }
+  galeria.querySelectorAll('.mg-galeria__flecha').forEach(function (b) {
+    b.addEventListener('click', function () { mostrar(i + Number(b.dataset.mover)); reiniciar(); });
+  });
+  minis.forEach(function (b, k) { b.addEventListener('click', function () { mostrar(k); reiniciar(); }); });
+  galeria.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') encima = true; });
+  galeria.addEventListener('pointerleave', function () { encima = false; });
+  reiniciar();
+})();
+
+(function () {
+  var marco = document.getElementById('ts-app');
+  var enlaces = [].slice.call(document.querySelectorAll('#ts-menu a[target="torneo"]'));
+
+  // Pantalla completa: solo el recuadro de Mundo Gamer
+  var completa = document.getElementById('ts-completa');
+  if (!marco.requestFullscreen) completa.hidden = true;
+  completa.addEventListener('click', function () { marco.requestFullscreen().catch(function () {}); });
+
+  // (sin barra lateral: estos enlaces ya no existen; se deja por si vuelve)
+  enlaces.forEach(function (a) {
+    a.addEventListener('click', function () { document.getElementById('sec-torneo').scrollIntoView({ behavior: 'smooth' }); });
+  });
+
+  // Marca en la barra lateral la página que se ve en el recuadro (al abrir con doble clic el navegador puede no dejar leerla)
+  marco.addEventListener('load', function () {
+    var ruta = null;
+    try { ruta = marco.contentWindow.location.pathname; } catch (e) { /* sin acceso */ }
+    enlaces.forEach(function (a) {
+      var actual = ruta !== null && new URL(a.href).pathname === ruta;
+      if (actual) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  });
+})();
+</script>
+</body>
+</html>

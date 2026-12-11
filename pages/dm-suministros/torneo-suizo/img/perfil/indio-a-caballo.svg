@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Heráldica: indio a caballo">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9e2ae"/>
+      <stop offset=".55" stop-color="#f0a95a"/>
+      <stop offset="1" stop-color="#c8612e"/>
+    </linearGradient>
+    <radialGradient id="sol" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff6d8"/>
+      <stop offset=".7" stop-color="#ffe3a3"/>
+      <stop offset="1" stop-color="#ffd07a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="aro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3d27a"/>
+      <stop offset=".5" stop-color="#c79a3e"/>
+      <stop offset="1" stop-color="#7d5412"/>
+    </linearGradient>
+    <clipPath id="disco"><circle cx="100" cy="100" r="88"/></clipPath>
+  </defs>
+
+  <!-- Fondo: atardecer, sol y mesetas -->
+  <g clip-path="url(#disco)">
+    <rect width="200" height="200" fill="url(#cielo)"/>
+    <circle cx="118" cy="92" r="52" fill="url(#sol)"/>
+    <path d="M0 150 L28 150 L34 138 L62 138 L68 150 L120 150 L126 132 L160 132 L166 150 L200 150 L200 200 L0 200 Z" fill="#8a3b1e" opacity=".75"/>
+    <path d="M0 166 C40 158 80 170 120 162 C150 156 176 164 200 160 L200 200 L0 200 Z" fill="#5c2612"/>
+  </g>
+
+  <!-- Jinete y caballo (silueta) -->
+  <g fill="#2a170c">
+    <!-- cola al viento -->
+    <path d="M146 108 C158 98 170 104 178 94 C177 110 166 120 150 119 Z"/>
+    <!-- caballo al galope -->
+    <path d="M40 96 C36 92 38 86 44 84 L56 74 L58 63 L64 72 C70 78 76 90 82 102
+             C96 100 120 100 134 104 C142 106 148 112 148 120 C150 126 151 131 157 138
+             L173 149 L170 155 L152 145 C146 141 142 137 138 134 L133 146 L141 161 L135 164
+             L124 147 C118 139 104 139 92 139 L77 150 L59 156 L56 151 L72 144
+             C74 141 74 139 74 136 L61 133 L48 139 L45 134 L58 126
+             C62 122 64 116 64 110 C60 104 54 100 48 100 C44 100 42 98 40 96 Z"/>
+    <!-- crin -->
+    <path d="M62 70 C70 70 76 80 82 94 L78 96 C74 86 70 78 62 74 Z" fill="#1a0e07"/>
+    <!-- jinete: pierna, torso, cabeza -->
+    <path d="M103 99 L95 117 L101 120 L112 103 Z"/>
+    <path d="M99 104 L103 80 C104 73 110 69 116 71 C121 73 123 79 121 86 L118 104 Z"/>
+    <circle cx="112" cy="63" r="7.5"/>
+    <!-- trenza -->
+    <path d="M116 66 C121 72 121 80 118 88 L115 87 C117 80 117 73 113 68 Z" fill="#1a0e07"/>
+    <!-- brazo que sostiene la lanza -->
+    <path d="M106 78 L90 86 L92 90 L109 84 Z"/>
+  </g>
+
+  <!-- Lanza con plumas -->
+  <line x1="132" y1="103" x2="66" y2="64" stroke="#3b2413" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M66 64 L56 55 L70 60 Z" fill="#d9d2c0" stroke="#3b2413" stroke-width="1"/>
+  <path d="M76 70 L73 80 L77 79 Z M80 72 L78 82 L82 81 Z" fill="#b8321f"/>
+
+  <!-- Penacho de plumas -->
+  <g stroke="#3b2413" stroke-width=".8">
+    <g transform="translate(113 60)">
+      <path d="M0 0 C-3 -8 -2 -16 2 -22 C5 -16 5 -8 0 0 Z" fill="#fbf6ea" transform="rotate(-40)"/>
+      <path d="M0 0 C-3 -8 -2 -16 2 -22 C5 -16 5 -8 0 0 Z" fill="#fbf6ea" transform="rotate(-15)"/>
+      <path d="M0 0 C-3 -8 -2 -16 2 -22 C5 -16 5 -8 0 0 Z" fill="#fbf6ea" transform="rotate(10)"/>
+      <path d="M0 0 C-3 -8 -2 -16 2 -22 C5 -16 5 -8 0 0 Z" fill="#fbf6ea" transform="rotate(35)"/>
+      <path d="M0 0 C-3 -8 -2 -16 2 -22 C5 -16 5 -8 0 0 Z" fill="#fbf6ea" transform="rotate(60)"/>
+      <path d="M1 -17 C3 -19 4 -21 2 -22 C0 -20 0 -18 1 -17 Z" fill="#b8321f" transform="rotate(-40)"/>
+      <path d="M1 -17 C3 -19 4 -21 2 -22 C0 -20 0 -18 1 -17 Z" fill="#b8321f" transform="rotate(-15)"/>
+      <path d="M1 -17 C3 -19 4 -21 2 -22 C0 -20 0 -18 1 -17 Z" fill="#b8321f" transform="rotate(10)"/>
+      <path d="M1 -17 C3 -19 4 -21 2 -22 C0 -20 0 -18 1 -17 Z" fill="#b8321f" transform="rotate(35)"/>
+      <path d="M1 -17 C3 -19 4 -21 2 -22 C0 -20 0 -18 1 -17 Z" fill="#b8321f" transform="rotate(60)"/>
+    </g>
+    <path d="M105 60 L120 60 L120 63 L105 63 Z" fill="#c79a3e"/>
+  </g>
+
+  <!-- Aro dorado -->
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#1d130b" stroke-width="6"/>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="url(#aro)" stroke-width="4"/>
+  <circle cx="100" cy="100" r="85.5" fill="none" stroke="#fff1c4" stroke-opacity=".45" stroke-width="1"/>
+</svg>

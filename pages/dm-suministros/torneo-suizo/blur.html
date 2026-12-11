@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blur · Mundo Gamer Torneos</title>
+<link rel="stylesheet" href="css/tema.css">
+<link rel="stylesheet" href="css/seleccion.css">
+<!-- Dentro del recuadro de la pestaña Mundo Gamer (embebida) no se repiten las pestañas de arriba -->
+<script>if (window.top !== window) document.documentElement.classList.add('embebido');</script>
+</head>
+<body class="pg-juego" style="--juego:#ffb020">
+<!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
+<nav class="pestanas" aria-label="Páginas">
+  <div class="pestanas__fila">
+    <a href="../../../index.html">CONSTRUMASTER</a>
+    <a href="../../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="../../graficad/index.html">GRAFICAD</a>
+    <a href="../../dm-suministros/index.html" aria-current="true">DM SUMINISTROS</a>
+    <a href="../../adso/index.html">ADSO</a>
+  </div>
+</nav>
+
+<!-- AMBIENTACIÓN DE BLUR (carreras de autos): ponga sus imágenes en img/esports/blur/ y agréguelas aquí, como en ajedrez.html
+     (decorados a los lados de la selección, laterales, etc.). Mientras tanto se ve la escena de neón con el color
+     del juego (--juego, en <body>). -->
+<div class="muro-iso" aria-hidden="true"></div>
+
+<main class="seccion">
+  <header class="cabecera">
+    <a class="volver" href="index.html">◀ JUEGOS</a>
+    <div class="letrero">
+      <h1 class="titulo"><span class="titulo-mg">BLUR</span><span class="titulo-sub">CARRERAS</span></h1>
+    </div>
+  </header>
+
+  <!-- SELECCIÓN DE PERSONAJE: la arma js/torneo-suizo/seleccion.js -->
+  <div class="escenario">
+    <section class="seleccion" data-juego="blur" aria-label="Selección de personaje"></section>
+  </div>
+
+  <div class="botones">
+    <button class="btn-neon" type="button" id="btn-jugar">JUGAR</button>
+    <button class="btn-neon sec" type="button" id="btn-registro">REGISTRARME</button>
+  </div>
+</main>
+<div class="aviso-neon" id="aviso" role="status"></div>
+
+<script src="../../../js/torneo-suizo/musica.js"></script>
+<script src="../../../js/torneo-suizo/sonidos.js"></script>
+<script src="../../../js/torneo-suizo/personajes.js"></script>
+<script src="../../../js/torneo-suizo/seleccion.js"></script>
+<script>
+// JUGAR: el torneo de Blur todavía no existe; se avisa y la elección de personaje queda guardada
+const aviso = document.getElementById('aviso');
+let tAviso;
+function avisar(texto) {
+  aviso.textContent = texto;
+  aviso.classList.add('visible');
+  clearTimeout(tAviso);
+  tAviso = setTimeout(() => aviso.classList.remove('visible'), 3200);
+}
+const jugar = document.getElementById('btn-jugar');
+Sonidos.enlazar(jugar, () => {
+  Sonidos.click();
+  const pj = Seleccion.actual();
+  avisar('El torneo de Blur abrirá próximamente. ' + (pj ? 'Tu personaje (' + pj.nombre + ') quedó guardado.' : 'Mientras tanto, elige tu personaje.'));
+});
+
+// REGISTRARME: el registro se configurará más adelante; por ahora solo responde con movimiento y sonido
+const registro = document.getElementById('btn-registro');
+Sonidos.enlazar(registro, () => {
+  Sonidos.click();
+  registro.classList.remove('rebote');
+  void registro.offsetWidth;
+  registro.classList.add('rebote');
+});
+
+Sonidos.enlazar(document.querySelector('.volver'));
+</script>
+</body>
+</html>

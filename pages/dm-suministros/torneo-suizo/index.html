@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mundo Gamer · Torneos</title>
+<style>
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  min-height:100vh;
+  color:#eee7d4;
+  font-family:'Inter',sans-serif;
+  overflow-x:hidden;
+  background:#05030c;
+}
+
+/* ---- Portada MUNDO GAMER, según el diseño img/portada/PORTADA MUNDO GAMER.pptx ----
+   Fondo: la imagen de portada (Festival Gamer MG, coliseo cyberpunk) en todo el fondo.
+   Arriba, el letrero MUNDO GAMER. Debajo, tres CINTAS (franjas magenta translúcidas), cada una un carrusel que
+   avanza una tarjeta cada 5 segundos (js/torneo-suizo/cinta.js). Cada tarjeta lleva su nombre arriba y su portada
+   abajo, entera: la tarjeta toma el alto de la cinta y el ancho de la proporción de la imagen (no se recorta):
+     1. CONSOLAS DISPONIBLES: PLAYSTATION 5 · XBOX ONE · XBOX SERIES X · COMPUTADOR GAMER
+     2. JUEGOS DISPONIBLES: Red Dead Redemption 2, FIFA 19, EA Sports FC 27, Call of Duty, Overcooked, League of
+        Legends, Roblox, Free Fire, Mortal Kombat, Blur y Ajedrez. Los que tienen sección (FIFA, Mortal Kombat, Blur,
+        Ajedrez) la abren: selección de personaje y ambientación de img/esports/<juego>; los demás, "próximamente".
+        Portadas en img/portada/juegos/ (originales en img/portada/MENU PORTADA/JUEGOS DISPONIBLES/), descargadas de Wikipedia (carátulas oficiales de cada juego, en su tamaño
+        reducido de Wikipedia; Call of Duty = Black Ops 7, Mortal Kombat = Mortal Kombat 1). League of Legends,
+        Roblox y Free Fire no tienen carátula allí: su logotipo oficial sobre una portada vertical de neón.
+        Fuentes: en.wikipedia.org/wiki/File:Red_Dead_Redemption_II.jpg · File:FIFA_19_cover.jpg · File:FC_27_Cover.png
+        · File:Call_of_Duty_Black_Ops_7_Key_Art.png · File:Overcooked_cover_art.jpg · File:Mortal_Kombat_1_key_art.jpeg
+        · File:Blur_(video_game).jpg · File:Free_Fire_New_Logo.svg · commons.wikimedia.org/wiki/
+        File:League_of_Legends_2019_vector.svg · File:Roblox_Logo_2022.svg. Son marcas de sus dueños: se usan para
+        identificar y promocionar cada juego.
+     3. TORNEOS: solo FIFA, Mortal Kombat, Blur y Ajedrez. AJEDREZ entra al torneo suizo; los demás aún no tienen torneo. */
+.fondo-coliseo{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    linear-gradient(180deg, rgba(5,3,12,.55) 0%, rgba(5,3,12,.15) 40%, rgba(5,3,12,.15) 70%, rgba(5,3,12,.55) 100%),
+    url("img/portada/coliseo-mg.webp") 50% 45% / cover no-repeat,
+    #05030c;
+}
+.portada{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto minmax(0,1fr) minmax(0,1.5fr) minmax(0,1fr);   /* la cinta del centro, más grande */
+  row-gap:clamp(10px,2.4vh,24px);
+  padding:clamp(12px,3vh,28px) 0 clamp(12px,2.6vh,26px);
+}
+@supports (height:100dvh){ .portada{min-height:100dvh;} }
+
+/* Letrero compacto arriba al centro */
+.portada .letrero{
+  justify-self:center;
+  padding:10px clamp(26px,3.4vw,46px) 11px;
+  animation:entrar .7s ease both;
+}
+.portada .titulo-mg{font-size:clamp(22px,3vw,40px);}
+.portada .letrero .titulo{gap:7px;}
+
+/* Franja magenta translúcida de borde a borde, con filos de neón */
+.franja{
+  position:relative;
+  display:flex;align-items:stretch;justify-content:center;
+  padding:clamp(14px,2vh,20px) 16px clamp(8px,1.4vh,14px);
+  background:linear-gradient(90deg, rgba(247,2,246,.10), rgba(247,2,246,.34) 22%, rgba(247,2,246,.34) 78%, rgba(247,2,246,.10));
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  box-shadow:inset 0 1px 0 rgba(255,120,250,.75), inset 0 -1px 0 rgba(255,120,250,.75), 0 0 24px -6px rgba(247,2,246,.6);
+  animation:entrar .7s ease both;
+}
+.franja:nth-of-type(2){animation-delay:.08s;}
+.franja:nth-of-type(3){animation-delay:.16s;}
+/* Cinta del centro (Juegos disponibles): más grande que las otras dos */
+.franja.grande .tarjeta-nombre{font-size:clamp(10px,1vw,13px);padding:7px 14px;}
+.franja.grande .sin-img{font-size:clamp(26px,3.4vw,48px);}
+
+/* Título de la cinta: una pestaña de neón sobre el filo superior */
+.franja-titulo{
+  position:absolute;top:0;left:max(16px, calc(50% - 600px));z-index:2;
+  transform:translateY(-50%);
+  margin:0;padding:5px 14px;border-radius:7px;
+  background:#0a0514;border:1px solid #ff4df2;
+  font:700 clamp(10px,.95vw,12px)/1 'Orbitron',sans-serif;letter-spacing:.22em;
+  color:#ffd6fe;text-shadow:0 0 6px #ff4df2;
+  box-shadow:0 0 12px rgba(255,77,242,.55);
+}
+
+/* La cinta: la pista se desliza (la mueve js/torneo-suizo/cinta.js). Cada tarjeta mide lo mismo que su portada:
+   todas tienen el alto de la cinta y el ancho sale de la proporción de su imagen (sin recortarla). */
+.cinta{
+  --gap:clamp(12px,2vw,28px);
+  width:calc(100% - 84px);min-width:0;flex:none;
+  overflow:hidden;overflow:clip;overflow-clip-margin:16px;
+}
+.cinta-pista{
+  display:flex;gap:var(--gap);height:100%;
+  transition:transform .8s cubic-bezier(.3,.7,.2,1);
+  will-change:transform;
+}
+.cinta-pista > *{flex:0 0 auto;}
+/* TORNEOS (data-solo): solo sus 4 tarjetas; si caben, quietas y centradas, sin flechas */
+.cinta.quieta .cinta-pista{justify-content:center;}
+/* CONSOLAS (data-centro): la del centro, más grande; las de los lados, más pequeñas y apagadas */
+.cinta[data-centro] .cinta-pista > *{transform:scale(.78);opacity:.7;transition:transform .6s ease, opacity .6s ease;}
+.cinta[data-centro] .cinta-pista > .centro{transform:none;opacity:1;}
+.franja.quieta .cinta-flecha{display:none;}
+/* Flechas a los lados de la cinta */
+.cinta-flecha{
+  position:absolute;top:50%;z-index:2;
+  width:32px;height:32px;margin-top:-10px;border-radius:50%;
+  border:1px solid rgba(255,120,250,.8);background:rgba(10,5,20,.85);color:#ffd6fe;
+  font-size:12px;line-height:1;cursor:pointer;
+  box-shadow:0 0 10px rgba(255,77,242,.5);
+  transition:box-shadow .15s, transform .15s;
+}
+.cinta-flecha:hover{box-shadow:0 0 16px rgba(255,77,242,.95);transform:scale(1.08);}
+.cinta-flecha:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.cinta-flecha.ant{left:8px;}
+.cinta-flecha.sig{right:8px;}
+
+/* Tarjeta: nombre arriba (en el espacio reservado --alto-nombre, sin cambiar el ancho de la tarjeta), recuadro con
+   la portada abajo. El ancho lo pone cinta.js: alto del recuadro × proporción de la imagen. */
+.tarjeta{
+  --c:#a64dff;--alto-nombre:clamp(40px,6vh,48px);   /* cabe un nombre de dos líneas */
+  position:relative;
+  display:flex;flex-direction:column;height:100%;min-height:0;min-width:0;width:12rem;
+  padding:var(--alto-nombre) 0 0;box-sizing:border-box;
+  color:#fff;text-decoration:none;
+  background:none;border:0;font:inherit;text-align:inherit;cursor:pointer;
+}
+.tarjeta-nombre{
+  position:absolute;left:50%;bottom:calc(100% - var(--alto-nombre) + 6px);transform:translateX(-50%);
+  width:max-content;max-width:calc(100% + var(--gap) - 6px);text-align:center;
+  padding:6px 12px;border-radius:10px;
+  border:1.5px solid var(--c);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--c) 30%, rgba(8,4,18,.9)), rgba(8,4,18,.92));
+  font:700 clamp(9px,.85vw,12px)/1.15 'Orbitron',sans-serif;letter-spacing:.08em;
+  text-shadow:0 0 8px var(--c);
+  box-shadow:0 0 12px color-mix(in srgb, var(--c) 55%, transparent);
+}
+.tarjeta-img{
+  position:relative;flex:1 1 auto;min-height:72px;
+  border-radius:14px;overflow:hidden;
+  border:1.5px solid color-mix(in srgb, var(--c) 70%, transparent);
+  background:
+    linear-gradient(color-mix(in srgb, var(--c) 14%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
+    linear-gradient(90deg, color-mix(in srgb, var(--c) 14%, transparent) 1px, transparent 1px) 0 0 / 22px 22px,
+    radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--c) 35%, transparent), transparent 70%),
+    rgba(6,3,14,.86);
+  box-shadow:0 0 14px color-mix(in srgb, var(--c) 40%, transparent), inset 0 0 18px rgba(0,0,0,.6);
+  transition:box-shadow .15s, transform .15s, border-color .15s;
+}
+.tarjeta-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+/* Sin imagen todavía: el nombre corto en letras de neón huecas */
+.sin-img{
+  position:absolute;inset:0;display:grid;place-items:center;
+  font:900 clamp(22px,2.8vw,40px)/1 'Orbitron',sans-serif;letter-spacing:.06em;
+  color:transparent;-webkit-text-stroke:1.5px var(--c);
+  filter:drop-shadow(0 0 6px var(--c));
+}
+/* "ENTRAR" al pasar el mouse por un juego */
+.tarjeta-img::after{
+  content:attr(data-accion);position:absolute;left:0;right:0;bottom:0;
+  padding:7px 0;text-align:center;
+  font:700 11px/1 'Orbitron',sans-serif;letter-spacing:.24em;
+  background:linear-gradient(0deg, rgba(5,3,12,.92), transparent);
+  color:#fff;text-shadow:0 0 6px var(--c);
+  opacity:0;transform:translateY(6px);transition:opacity .15s, transform .15s;
+}
+.tarjeta:hover .tarjeta-img,.tarjeta:focus-visible .tarjeta-img{
+  border-color:var(--c);transform:translateY(-2px);
+  box-shadow:0 0 24px var(--c), inset 0 0 18px rgba(0,0,0,.5);
+}
+.tarjeta:hover .tarjeta-img::after,.tarjeta:focus-visible .tarjeta-img::after{opacity:1;transform:none;}
+.tarjeta:focus-visible{outline:none;}
+.tarjeta:focus-visible .tarjeta-nombre{outline:2px solid #fff;outline-offset:3px;}
+.tarjeta.pulsado .tarjeta-img{transform:scale(.97);filter:brightness(1.2);}
+
+@keyframes entrar{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+/* Pantallas bajas o angostas: la portada crece hacia abajo y se recorre con scroll */
+@media (max-height:620px), (max-width:760px){
+  .portada{grid-template-rows:auto;align-content:start;row-gap:26px;}
+  .cinta-pista,.tarjeta{height:auto;}
+  .tarjeta-img{flex:none;height:clamp(110px,28vw,160px);}
+  .franja.grande .tarjeta-img{height:clamp(150px,40vw,230px);}
+}
+@media (max-width:760px){
+  .cinta{--gap:16px;width:calc(100% - 72px);overflow-clip-margin:8px;}
+  .cinta-flecha.ant{left:6px;}
+  .cinta-flecha.sig{right:6px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+}
+</style>
+<link rel="stylesheet" href="css/tema.css">
+<!-- Copia del Torneo Suizo (carpeta SYNCRO SOFTWARE/Torneo Suizo) para DM SUMINISTROS. Los scripts están en
+     /js/torneo-suizo/ porque server.js solo entrega archivos .js que estén dentro de /js/. -->
+<!-- Dentro del recuadro de la pestaña Mundo Gamer (embebida) no se repiten las pestañas de arriba -->
+<script>if (window.top !== window) document.documentElement.classList.add('embebido');</script>
+</head>
+<body class="pg-portada">
+<!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
+<nav class="pestanas" aria-label="Páginas">
+  <div class="pestanas__fila">
+    <a href="../../../index.html">CONSTRUMASTER</a>
+    <a href="../../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="../../graficad/index.html">GRAFICAD</a>
+    <a href="../../dm-suministros/index.html" aria-current="true">DM SUMINISTROS</a>
+    <a href="../../adso/index.html">ADSO</a>
+  </div>
+</nav>
+
+<!-- Fondo: Festival Gamer MG, coliseo cyberpunk (original en img/portada/, versión liviana coliseo-mg.webp) -->
+<div class="fondo-coliseo" role="img" aria-label="Festival Gamer MG: coliseo cyberpunk del Mundo Gamer"></div>
+
+<!-- IMAGEN DE CADA TARJETA: dentro de su .tarjeta-img, cambie <span class="sin-img">…</span> por una imagen.
+     Fotos: <img class="foto" src="img/portada/menu/NOMBRE.webp" alt="…"> (consolas: versiones livianas de los
+     originales de img/portada/MENU PORTADA/; juegos: img/portada/juegos/). La tarjeta toma la proporción de la
+     imagen, así que se ve entera con cualquier tamaño. -->
+<main class="portada">
+  <div class="letrero">
+    <h1 class="titulo"><span class="titulo-mg">MUNDO GAMER</span></h1>
+  </div>
+
+  <!-- Cinta 1: CONSOLAS DISPONIBLES (fotos de img/portada/MENU PORTADA; aún sin página: muestran "próximamente") -->
+  <section class="franja" aria-roledescription="carrusel" aria-labelledby="t-consolas">
+    <h2 class="franja-titulo" id="t-consolas">CONSOLAS DISPONIBLES</h2>
+    <button type="button" class="cinta-flecha ant" data-mover="-1" aria-label="Consolas disponibles: anteriores">&#9664;</button>
+    <div class="cinta" data-dir="1" data-centro data-ms="2000">
+      <div class="cinta-pista">
+        <button type="button" class="tarjeta pronto" data-aviso="PlayStation 5: próximamente." style="--c:#2f7bff">
+          <span class="tarjeta-nombre">PLAYSTATION 5</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/menu/ps5.webp" alt="Consola PlayStation 5 con su control"></span>
+        </button>
+        <button type="button" class="tarjeta pronto" data-aviso="Xbox One: próximamente." style="--c:#39ff88">
+          <span class="tarjeta-nombre">XBOX ONE</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/menu/xbox-one.webp" alt="Consola Xbox One con su control"></span>
+        </button>
+        <button type="button" class="tarjeta pronto" data-aviso="Xbox Series X: próximamente." style="--c:#7dff3a">
+          <span class="tarjeta-nombre">XBOX SERIES X</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/menu/xbox-series-x.webp" alt="Consola Xbox Series X con su control"></span>
+        </button>
+        <button type="button" class="tarjeta pronto" data-aviso="Computador gamer: próximamente." style="--c:#29d4ff">
+          <span class="tarjeta-nombre">COMPUTADOR GAMER</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><span class="sin-img" aria-hidden="true">PC</span></span>
+        </button>
+      </div>
+    </div>
+    <button type="button" class="cinta-flecha sig" data-mover="1" aria-label="Consolas disponibles: siguientes">&#9654;</button>
+  </section>
+
+  <!-- Cinta 2: JUEGOS DISPONIBLES. Cada juego abre su sección: selección de personaje y ambientación -->
+  <section class="franja grande" aria-roledescription="carrusel" aria-labelledby="t-juegos">
+    <h2 class="franja-titulo" id="t-juegos">JUEGOS DISPONIBLES</h2>
+    <button type="button" class="cinta-flecha ant" data-mover="-1" aria-label="Juegos disponibles: anteriores">&#9664;</button>
+    <div class="cinta" data-dir="1">
+      <div class="cinta-pista">
+        <button type="button" class="tarjeta pronto" data-aviso="Red Dead Redemption 2: su sección abrirá próximamente." style="--c:#ff4a3d">
+          <span class="tarjeta-nombre">RED DEAD REDEMPTION 2</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/juegos/red-dead-redemption-2.webp?v=2" alt="Red Dead Redemption 2"></span>
+        </button>
+        <a class="tarjeta juego" href="fifa.html" style="--c:#39ff88">
+          <span class="tarjeta-nombre">FIFA 19</span>
+          <span class="tarjeta-img" data-accion="ENTRAR ▶"><img class="foto" src="img/portada/juegos/fifa-19.webp?v=2" alt="FIFA 19"></span>
+        </a>
+        <a class="tarjeta juego" href="fifa.html" style="--c:#22e6c8">
+          <span class="tarjeta-nombre">EA SPORTS FC 27</span>
+          <span class="tarjeta-img" data-accion="ENTRAR ▶"><img class="foto" src="img/portada/juegos/ea-sports-fc-27.webp?v=2" alt="EA Sports FC 27"></span>
+        </a>
+        <button type="button" class="tarjeta pronto" data-aviso="Call of Duty: su sección abrirá próximamente." style="--c:#c6ff3a">
+          <span class="tarjeta-nombre">CALL OF DUTY</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/juegos/call-of-duty.webp?v=2" alt="Call of Duty: Black Ops 7, portada"></span>
+        </button>
+        <button type="button" class="tarjeta pronto" data-aviso="Overcooked: su sección abrirá próximamente." style="--c:#ffa21f">
+          <span class="tarjeta-nombre">OVERCOOKED</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/juegos/overcooked.webp?v=2" alt="Overcooked"></span>
+        </button>
+        <button type="button" class="tarjeta pronto" data-aviso="League of Legends: su sección abrirá próximamente." style="--c:#3db4ff">
+          <span class="tarjeta-nombre">LEAGUE OF LEGENDS</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/juegos/league-of-legends.webp?v=2" alt="League of Legends"></span>
+        </button>
+        <button type="button" class="tarjeta pronto" data-aviso="Roblox: su sección abrirá próximamente." style="--c:#ff4d6d">
+          <span class="tarjeta-nombre">ROBLOX</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/juegos/roblox.webp?v=2" alt="Roblox"></span>
+        </button>
+        <button type="button" class="tarjeta pronto" data-aviso="Free Fire: su sección abrirá próximamente." style="--c:#ff7a1a">
+          <span class="tarjeta-nombre">FREE FIRE</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/juegos/free-fire.webp?v=2" alt="Free Fire"></span>
+        </button>
+        <a class="tarjeta juego" href="mortal-kombat.html" style="--c:#ff3b4f">
+          <span class="tarjeta-nombre">MORTAL KOMBAT</span>
+          <span class="tarjeta-img" data-accion="ENTRAR ▶"><img class="foto" src="img/portada/juegos/mortal-kombat.webp?v=2" alt="Mortal Kombat 1, portada"></span>
+        </a>
+        <a class="tarjeta juego" href="blur.html" style="--c:#ffb020">
+          <span class="tarjeta-nombre">BLUR</span>
+          <span class="tarjeta-img" data-accion="ENTRAR ▶"><img class="foto" src="img/portada/juegos/blur.webp?v=2" alt="Blur"></span>
+        </a>
+        <a class="tarjeta juego" href="ajedrez.html" style="--c:#c56bff">
+          <span class="tarjeta-nombre">AJEDREZ</span>
+          <span class="tarjeta-img" data-accion="ENTRAR ▶"><img src="img/esports/ajedrez/tablero-piezas.webp" alt=""></span>
+        </a>
+      </div>
+    </div>
+    <button type="button" class="cinta-flecha sig" data-mover="1" aria-label="Juegos disponibles: siguientes">&#9654;</button>
+  </section>
+
+  <!-- Cinta 3: TORNEOS (gira hacia el otro lado). AJEDREZ entra al torneo suizo; los demás aún no tienen torneo -->
+  <section class="franja" aria-roledescription="carrusel" aria-labelledby="t-torneos">
+    <h2 class="franja-titulo" id="t-torneos">TORNEOS</h2>
+    <button type="button" class="cinta-flecha ant" data-mover="-1" aria-label="Torneos: anteriores">&#9664;</button>
+    <div class="cinta" data-dir="-1" data-solo>
+      <div class="cinta-pista">
+        <button type="button" class="tarjeta pronto" data-aviso="El torneo de FIFA abrirá próximamente." style="--c:#39ff88">
+          <span class="tarjeta-nombre">FIFA-FÚTBOL</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/juegos/fifa.webp?v=2" alt="FIFA"></span>
+        </button>
+        <button type="button" class="tarjeta pronto" data-aviso="El torneo de Mortal Kombat abrirá próximamente." style="--c:#ff3b4f">
+          <span class="tarjeta-nombre">MORTAL KOMBAT</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/juegos/mortal-kombat.webp?v=2" alt="Mortal Kombat 1, portada"></span>
+        </button>
+        <button type="button" class="tarjeta pronto" data-aviso="El torneo de Blur abrirá próximamente." style="--c:#ffb020">
+          <span class="tarjeta-nombre">BLUR</span>
+          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/juegos/blur.webp?v=2" alt="Blur"></span>
+        </button>
+        <a class="tarjeta juego" href="torneo_suizo.html" style="--c:#c56bff">
+          <span class="tarjeta-nombre">AJEDREZ</span>
+          <span class="tarjeta-img" data-accion="TORNEO SUIZO ▶"><img src="img/esports/ajedrez/trofeo.webp" alt=""></span>
+        </a>
+      </div>
+    </div>
+    <button type="button" class="cinta-flecha sig" data-mover="1" aria-label="Torneos: siguientes">&#9654;</button>
+  </section>
+</main>
+<div class="aviso-neon" id="aviso" role="status"></div>
+
+
+<script src="../../../js/torneo-suizo/musica.js"></script>
+<script src="../../../js/torneo-suizo/sonidos.js"></script>
+<script src="../../../js/torneo-suizo/cinta.js"></script>
+<script>
+// Juegos: suena el efecto de entrada y se abre su sección un instante después
+document.querySelectorAll('.tarjeta.juego').forEach(a => {
+  Sonidos.enlazar(a, () => {});
+  a.addEventListener('click', e => {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // abrir en otra pestaña: normal
+    e.preventDefault();
+    Sonidos.entrar();
+    a.classList.add('pulsado');
+    setTimeout(() => { location.href = a.href; }, 320);
+  });
+});
+
+// Consolas y torneos que aún no existen: un aviso breve
+const aviso = document.getElementById('aviso');
+let tAviso;
+document.querySelectorAll('.tarjeta.pronto').forEach(b => {
+  Sonidos.enlazar(b, () => {
+    Sonidos.click();
+    aviso.textContent = b.dataset.aviso;
+    aviso.classList.add('visible');
+    clearTimeout(tAviso);
+    tAviso = setTimeout(() => aviso.classList.remove('visible'), 2600);
+  });
+});
+</script>
+</body>
+</html>

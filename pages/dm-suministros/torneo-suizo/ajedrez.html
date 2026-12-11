@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ajedrez · Mundo Gamer Torneos</title>
+<style>
+:root{
+  --bg:#1c3326;
+  --bg-deep:#142419;
+  --panel:#1e3327;
+  --ink:#eee7d4;
+  --ink-dim:#b9c2b6;
+  --gold:#c79a3e;
+  --gold-dim:#8a6f34;
+  --line:rgba(238,231,212,0.14);
+}
+*{box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  margin:0;
+  min-height:100vh;
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  overflow-x:hidden;
+}
+
+/* ---- Sección AJEDREZ: la ambientación de ajedrez (img/esports/ajedrez) alrededor de la selección de personaje ----
+   Fila 1: letrero de neón con el nombre del juego. Fila 2: la selección de personaje enmarcada, custodiada por el
+   caballo y la torre blancos. Fila 3: una "repisa" dorada con las piezas negras ordenadas por altura (más altas
+   hacia el centro) y, al centro, el tablero con los botones. */
+.portada{
+  --titulo-h:170px;
+  --base-h:min(190px, 24vh);
+  --hero-w:min(600px, 48vw, calc((100vh - var(--titulo-h) - var(--base-h) - 56px) * 1.5));
+  --hero-h:calc(var(--hero-w) / 1.5);
+  width:min(1080px, calc(100% - 48px));
+  height:100vh;
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--hero-w) minmax(0,1fr);
+  grid-template-rows:var(--titulo-h) var(--hero-h) 1fr;
+  grid-template-areas:
+    "titulo  titulo  titulo"
+    "caballo hero    torre"
+    "izq     centro  der";
+  column-gap:30px;
+}
+.cabecera{
+  grid-area:titulo;
+  position:relative;
+  display:flex;align-items:center;justify-content:center;
+  animation:entrar .7s ease both;
+}
+.cabecera .volver{position:absolute;left:0;top:22px;}
+.cabecera .letrero{padding:14px clamp(26px,3.4vw,48px) 15px;}
+.cabecera .titulo-mg{font-size:clamp(24px,3.2vw,44px);}
+.deco{display:block;height:auto;filter:drop-shadow(0 12px 14px rgba(0,0,0,.55));}
+.float{animation:flotar 6s ease-in-out infinite alternate;}
+.float.lento{animation-duration:8s;animation-delay:-2s;}
+@keyframes flotar{from{transform:translateY(0);}to{transform:translateY(-6px);}}
+
+/* Guardianes de la selección: misma altura que el recuadro */
+.caballo,.torre{height:calc(var(--hero-h) * .96);width:auto;max-width:100%;object-fit:contain;align-self:end;}
+.caballo{grid-area:caballo;justify-self:end;}
+.torre{grid-area:torre;justify-self:start;}
+.hero{
+  grid-area:hero;
+  width:var(--hero-w);height:var(--hero-h);
+  margin:0;padding:8px;
+  border-radius:26px;
+  animation:entrar .7s ease both;
+}
+
+/* Repisa: las piezas se apoyan sobre una línea dorada común */
+.repisa{
+  display:flex;align-items:flex-end;gap:clamp(8px,1.4vw,18px);
+  align-self:start;height:var(--base-h);margin-top:22px;
+  padding-bottom:6px;
+  border-bottom:2px solid transparent;
+  border-image:linear-gradient(90deg,transparent,#c79a3e 25%,#f0cf7a 60%,#c79a3e 85%,transparent) 1;
+}
+.repisa.izq{grid-area:izq;justify-content:flex-end;border-image:linear-gradient(90deg,transparent,#c79a3e 40%,#f0cf7a) 1;}
+.repisa.der{grid-area:der;justify-content:flex-start;border-image:linear-gradient(90deg,#f0cf7a,#c79a3e 60%,transparent) 1;}
+.repisa img{width:auto;}
+.p1{height:calc(var(--base-h) * .96);}   /* rey y dama, junto al centro */
+.p2{height:calc(var(--base-h) * .80);}   /* alfil y caballo */
+.p3{height:calc(var(--base-h) * .64);}   /* torre y peón, hacia fuera */
+
+.centro{
+  grid-area:centro;align-self:start;
+  display:flex;flex-direction:column;align-items:center;
+  height:var(--base-h);margin-top:22px;
+  width:100%;min-width:0;
+  container-type:inline-size;   /* los botones se dimensionan según el ancho real del centro */
+}
+.centro .tablero{height:calc(var(--base-h) - 62px);width:auto;max-width:100%;object-fit:contain;}
+.botones{
+  display:flex;gap:clamp(6px,3cqi,12px);width:100%;justify-content:center;margin-top:auto;
+  padding:0 2px 4px;   /* deja ver el bisel y la sombra inferior del botón */
+  animation:entrar .7s .15s ease both;
+}
+.btn-portada{
+  flex:1 1 0;min-width:0;max-width:210px;
+  padding:13px clamp(6px,3cqi,14px);
+  border:none;border-radius:9px;
+  font:700 clamp(13px,7cqi - 4px,19px)/1 'Fraunces',Georgia,serif;
+  letter-spacing:.08em;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:transform .15s, filter .15s, box-shadow .15s;
+}
+.btn-portada:hover{transform:translateY(-3px) scale(1.02);filter:brightness(1.07);}
+.btn-portada:active{transform:translateY(1px);}
+.btn-portada:focus-visible{outline:3px solid var(--gold);outline-offset:3px;}
+.btn-registro{font-size:clamp(11px,5.5cqi - 4px,16px);letter-spacing:clamp(.02em,1cqi - .02em,.08em);}
+
+@keyframes entrar{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+
+/* ---- Movimiento de los botones ---- */
+.btn-portada.pulsado{transform:scale(.96);filter:brightness(1.15);}
+.btn-portada.rebote{animation:rebote .45s cubic-bezier(.34,1.56,.64,1);}
+
+@media (max-width:860px){
+  .portada{
+    --hero-w:calc(100vw - 48px);
+    --base-h:150px;
+    height:auto;
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:auto;
+    grid-template-areas:
+      "titulo  titulo"
+      "hero    hero"
+      "centro  centro"
+      "caballo torre"
+      "izq     der";
+    row-gap:18px;
+    padding-bottom:30px;
+  }
+  .cabecera{flex-direction:column;gap:14px;margin-top:18px;}
+  .cabecera .volver{position:static;align-self:flex-start;}
+  .hero{width:100%;height:auto;}
+  .caballo,.torre{height:170px;justify-self:center;}
+  .repisa.izq,.repisa.der{justify-content:center;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;}
+}
+</style>
+<link rel="stylesheet" href="css/tema.css">
+<link rel="stylesheet" href="css/seleccion.css">
+<!-- Dentro del recuadro de la pestaña Mundo Gamer (embebida) no se repiten las pestañas de arriba -->
+<script>if (window.top !== window) document.documentElement.classList.add('embebido');</script>
+</head>
+<body class="pg-ajedrez">
+<!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
+<nav class="pestanas" aria-label="Páginas">
+  <div class="pestanas__fila">
+    <a href="../../../index.html">CONSTRUMASTER</a>
+    <a href="../../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="../../graficad/index.html">GRAFICAD</a>
+    <a href="../../dm-suministros/index.html" aria-current="true">DM SUMINISTROS</a>
+    <a href="../../adso/index.html">ADSO</a>
+  </div>
+</nav>
+
+<!-- AMBIENTACIÓN DE AJEDREZ: imágenes de img/esports/ajedrez -->
+<div class="muro-iso" aria-hidden="true"></div>
+<aside class="lateral izq" aria-hidden="true">
+  <img class="estandarte-lado" src="img/esports/ajedrez/estandarte.webp" alt="">
+  <img class="trofeo-lado" src="img/esports/ajedrez/trofeo.webp" alt="">
+</aside>
+<aside class="lateral der" aria-hidden="true">
+  <img class="estandarte-lado" src="img/esports/ajedrez/estandarte.webp" alt="">
+  <img class="trofeo-lado" src="img/esports/ajedrez/trofeo.webp" alt="">
+</aside>
+<main class="portada">
+  <header class="cabecera">
+    <a class="volver" href="index.html">◀ JUEGOS</a>
+    <div class="letrero">
+      <h1 class="titulo"><span class="titulo-mg">AJEDREZ</span><span class="titulo-sub">TORNEO SUIZO</span></h1>
+    </div>
+  </header>
+  <img class="deco caballo float" src="img/esports/ajedrez/caballo-blanco.webp" alt="">
+
+  <!-- SELECCIÓN DE PERSONAJE: la arma js/torneo-suizo/seleccion.js -->
+  <div class="hero t-marco">
+    <section class="seleccion" data-juego="ajedrez" aria-label="Selección de personaje"></section>
+  </div>
+
+  <img class="deco torre float lento" src="img/esports/ajedrez/torre-blanca.webp" alt="">
+
+  <div class="repisa izq" aria-hidden="true">
+    <img class="deco p3" src="img/esports/ajedrez/torre-negra.webp" alt="">
+    <img class="deco p2" src="img/esports/ajedrez/alfil-negro.webp" alt="">
+    <img class="deco p1" src="img/esports/ajedrez/rey.webp" alt="">
+  </div>
+
+  <div class="centro">
+    <img class="deco tablero" src="img/esports/ajedrez/tablero-piezas.webp" alt="">
+    <div class="botones">
+      <button class="btn-portada btn-jugar" type="button" id="btn-jugar">JUGAR</button>
+      <button class="btn-portada btn-registro" type="button" id="btn-registro">REGISTRARME</button>
+    </div>
+  </div>
+
+  <div class="repisa der" aria-hidden="true">
+    <img class="deco p1" src="img/esports/ajedrez/dama.webp" alt="">
+    <img class="deco p2" src="img/esports/ajedrez/caballo-negro.webp" alt="">
+    <img class="deco p3" src="tablero/img/piezas/pn.webp" alt="">
+  </div>
+</main>
+
+
+<script src="../../../js/torneo-suizo/musica.js"></script>
+<script src="../../../js/torneo-suizo/sonidos.js"></script>
+<script src="../../../js/torneo-suizo/personajes.js"></script>
+<script src="../../../js/torneo-suizo/seleccion.js"></script>
+<script>
+const DESTINO = 'torneo_suizo.html';
+
+// JUGAR: entra al torneo de ajedrez (se espera un instante para que suene el efecto)
+const jugar = document.getElementById('btn-jugar');
+Sonidos.enlazar(jugar, () => {
+  Sonidos.entrar();
+  jugar.classList.add('pulsado');
+  setTimeout(() => { location.href = DESTINO; }, 320);
+});
+
+// REGISTRARME: el registro se configurará más adelante; por ahora solo responde con movimiento y sonido
+const registro = document.getElementById('btn-registro');
+Sonidos.enlazar(registro, () => {
+  Sonidos.click();
+  registro.classList.remove('rebote');
+  void registro.offsetWidth;
+  registro.classList.add('rebote');
+});
+
+Sonidos.enlazar(document.querySelector('.volver'));
+</script>
+</body>
+</html>

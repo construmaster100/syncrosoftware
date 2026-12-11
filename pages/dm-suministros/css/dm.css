@@ -8,6 +8,7 @@
   --acento: #a60eec;            /* violeta del logo MG */
   --magenta: #d413f7;           /* magenta de las letras MG */
   --logo: 250px; --nav-h: 50px;
+  --logo-alto: calc(var(--logo) * .75);   /* alto del encabezado (logo y banner): 3/4 del ancho del logo */
   --sidebar-bg: #efeafb; --sidebar-border: #d9cdef; --sidebar-accent: #8a12c9;
 }
 @media (prefers-color-scheme: dark) {
@@ -29,31 +30,138 @@ body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0;
 
 /* encabezado: logo cuadrado + banner */
 @media (max-width: 1000px) { :root { --logo: clamp(50px, 22vw, 250px); } }
-.site-header { display: flex; height: var(--logo); background: #14141f; }
-.site-logo { flex: 0 0 var(--logo); width: var(--logo); height: var(--logo); padding: 4px; background: #050714;
+.site-header { display: flex; height: var(--logo-alto); background: #14141f; }
+.site-logo { flex: 0 0 var(--logo); width: var(--logo); height: var(--logo-alto); padding: 4px; background: #050714;
              display: flex; align-items: center; justify-content: center; border-right: 1px solid #14141f; }
 .site-logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
-.site-banner { flex: 1; min-width: 0; align-self: flex-start; height: calc(var(--logo) - var(--nav-h)); position: relative; overflow: hidden;
+.site-banner { flex: 1; min-width: 0; align-self: flex-start; height: var(--logo-alto); position: relative; overflow: hidden;
                background: radial-gradient(circle at 18% 60%, rgba(41, 182, 255, .35), transparent 42%),
                            radial-gradient(circle at 82% 40%, rgba(212, 19, 247, .40), transparent 45%), #060923; }
-/* mientras no haya imagen de banner (img/banner.jpg) se ve el nombre sobre las luces de neón del logo */
-.banner-texto { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 6%; color: #fff; }
+/* el nombre va encima de las fotos del banner */
+.banner-texto { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 6%; color: #fff; }
 .banner-texto strong { font-size: clamp(22px, 4.4vw, 54px); font-style: italic; font-weight: 900; letter-spacing: .02em;
                        background: linear-gradient(90deg, #ff4df2, var(--acento) 55%, #29b6ff); -webkit-background-clip: text;
                        background-clip: text; -webkit-text-fill-color: transparent; }
-.banner-texto span { font-size: clamp(12px, 1.6vw, 18px); color: #cfd3f5; letter-spacing: .08em; text-transform: uppercase; }
-.banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.banner-texto > span { font-size: clamp(12px, 1.6vw, 18px); color: #cfd3f5; letter-spacing: .08em; text-transform: uppercase; }
+/* FOTOS DEL BANNER: las imágenes de portada de Mundo Gamer (torneo-suizo/img/portada/banner/, versiones livianas de
+   los originales de torneo-suizo/img/portada/), una tras otra cada 4 segundos, con fundido. Son 4: si se agregan o
+   quitan, cambie la duración de la animación (4 s × cantidad) y los retrasos. Cada imagen se ve ENTERA (ajustada al
+   alto del banner, sin recortar ni rellenar), a la derecha del nombre; su borde izquierdo se funde con el fondo. */
+.banner-fotos { position: absolute; inset: 0; }
+.banner-fotos img { position: absolute; top: 0; right: 0; height: 100%; width: auto; max-width: 100%; object-fit: contain;
+                    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%); mask-image: linear-gradient(90deg, transparent, #000 22%);
+                    opacity: 0; animation: banner-pase 16s infinite; }
+.banner-fotos--una img { opacity: 1; animation: none; }   /* una sola foto (index.html): quieta */
+.banner-fotos img:nth-child(2) { animation-delay: 4s; }
+.banner-fotos img:nth-child(3) { animation-delay: 8s; }
+.banner-fotos img:nth-child(4) { animation-delay: 12s; }
+@keyframes banner-pase { 0% { opacity: 0; } 5% { opacity: 1; } 25% { opacity: 1; } 30% { opacity: 0; } 100% { opacity: 0; } }
+.banner-texto strong, .banner-texto > span { filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .8)); }
+/* ENCABEZADO DE index.html: en el cuadro del logo, la foto del local (img/inicio/escaparate.webp, 1600 × 824) con el
+   alto del banner; su ancho sale de ese alto (sin recortarla ni dejar bordes) y el banner toma el resto. El banner, de
+   lado a lado, es solo la cabecera del modelo "programa" (logo, "Suministros y tecnología SAS" y robot):
+   img/banner/cabecera-dm.webp es esa imagen con su fondo azul alargado a la derecha, para llenar banners anchos sin
+   recortar el logo ni el título. Toma el alto del banner; si el banner es más angosto que la cabecera, se achica para
+   que se vea entera (y quedan franjas del mismo azul arriba y abajo).
+   Disolución entre la foto y el banner: el último tercio de la foto se desvanece (máscara con curva suave) sobre
+   --azul-borde, el azul del borde izquierdo de la cabecera medido de arriba abajo; el banner lleva ese mismo fondo,
+   así que la foto se funde en el azul de la cabecera sin línea de corte. */
+.site-header { --azul-borde: linear-gradient(180deg, #001c57, #001d57 10%, #03215e 20%, #00225d 35%, #011b50 50%,
+                 #001b4e 55%, #001d5b 65%, #022873 75%, #002f8a 80%, #0237a0 85%, #014ece 90%, #0240c3 95%, #0248cb); }
+.site-logo--foto { flex: 0 0 auto; width: auto; padding: 0; border-right: 0; overflow: hidden; background: var(--azul-borde); }
+.site-logo--foto img { width: auto; height: 100%; aspect-ratio: 1600 / 824; object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, #000 62%, rgba(0,0,0,.93) 69%, rgba(0,0,0,.78) 76%, rgba(0,0,0,.56) 83%,
+                      rgba(0,0,0,.32) 90%, rgba(0,0,0,.12) 96%, transparent);
+          mask-image: linear-gradient(90deg, #000 62%, rgba(0,0,0,.93) 69%, rgba(0,0,0,.78) 76%, rgba(0,0,0,.56) 83%,
+                      rgba(0,0,0,.32) 90%, rgba(0,0,0,.12) 96%, transparent); }
+.banner-dm { container-type: size; background: var(--azul-borde); }
+.banner-cabecera { position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: auto; max-width: none;
+                   height: min(100cqh, 100cqw * 253 / 1452); }   /* 1452 × 253: la cabecera sin el alargue */
+@media (prefers-reduced-motion: reduce) {
+  .banner-fotos img { animation: none; }
+  .banner-fotos img:first-child { opacity: 1; }
+}
+
+/* BANNER TRON (pestaña Mundo Gamer): detrás del nombre y de las fotos, un escenario 3D de líneas rosas que se está
+   construyendo. Horizonte al 58 % del alto: abajo el piso de cuadrícula en perspectiva, que avanza hacia uno; arriba
+   un techo igual, más tenue; sobre el horizonte, montañas de alambre que se dibujan línea por línea y se rehacen cada
+   9 segundos; un barrido de luz recorre el escenario. Las líneas: color --tron. */
+.banner-tron { --tron: 255, 61, 214;
+               background: linear-gradient(180deg, #040009 0%, #10021c 50%, #2a0632 58%, #0c0114 62%, #040009 100%); }
+.tron { position: absolute; inset: 0; overflow: hidden; }
+.tron-piso, .tron-techo { position: absolute; left: -60%; right: -60%; height: 260%;
+                          background-image: linear-gradient(rgba(var(--tron), .85) 1.5px, transparent 1.5px),
+                                            linear-gradient(90deg, rgba(var(--tron), .85) 1.5px, transparent 1.5px);
+                          background-size: 46px 46px; }
+.tron-piso { top: 58%; transform-origin: 50% 0; transform: perspective(180px) rotateX(72deg);
+             -webkit-mask-image: linear-gradient(180deg, transparent, #000 18%); mask-image: linear-gradient(180deg, transparent, #000 18%);
+             animation: tron-avance 1.1s linear infinite, tron-crea 2.2s ease-out both; }
+.tron-techo { bottom: 42%; opacity: .35; transform-origin: 50% 100%; transform: perspective(180px) rotateX(-72deg);
+              -webkit-mask-image: linear-gradient(0deg, transparent, #000 30%); mask-image: linear-gradient(0deg, transparent, #000 30%);
+              animation: tron-avance-techo 1.1s linear infinite, tron-crea 2.2s .4s ease-out both; }
+@keyframes tron-avance { to { background-position: 0 46px; } }
+@keyframes tron-avance-techo { to { background-position: 0 -46px; } }
+/* "se construye": la cuadrícula aparece desde el centro hacia los lados */
+@keyframes tron-crea { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
+.tron-lineas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tron-lineas path { fill: none; stroke: rgb(var(--tron)); stroke-width: 1.6; stroke-linejoin: round;
+                    filter: drop-shadow(0 0 3px rgb(var(--tron)));
+                    stroke-dasharray: 1; stroke-dashoffset: 1; animation: tron-dibuja 9s var(--d) ease-in-out infinite; }
+.tron-lineas path:first-child { stroke-width: 2.4; }
+@keyframes tron-dibuja { 0% { stroke-dashoffset: 1; opacity: 1; } 25% { stroke-dashoffset: 0; } 82% { stroke-dashoffset: 0; opacity: 1; }
+                         94% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 1; opacity: 0; } }
+/* barrido de luz que recorre el escenario mientras se construye */
+.tron-barrido { position: absolute; top: 0; bottom: 0; left: 0; width: 16%;
+                background: linear-gradient(90deg, transparent, rgba(var(--tron), .28), transparent);
+                animation: tron-barre 9s ease-in-out infinite; }
+@keyframes tron-barre { 0% { transform: translateX(-100%); } 30% { transform: translateX(650%); } 100% { transform: translateX(650%); } }
+/* MUNDO GAMER: la M y la G en azul (como el brillo del logo MG); el resto, el degradado rosa */
+.banner-tron .banner-texto strong .azul { background: linear-gradient(180deg, #8beaff 0%, #29b6ff 45%, #1e5bff 100%);
+                                          -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+/* el nombre se lee sobre las líneas: sombra oscura detrás */
+.banner-tron .banner-texto { background: radial-gradient(ellipse 45% 60% at 22% 50%, rgba(4, 0, 9, .75), transparent 75%); }
+@media (prefers-reduced-motion: reduce) {
+  .tron-piso, .tron-techo, .tron-barrido { animation: none; }
+  .tron-barrido { display: none; }
+  .tron-lineas path { animation: none; stroke-dashoffset: 0; }
+}
 
 /* barra de navegación (como la de KRAKEN) */
-nav.topnav { display: flex; align-items: center; gap: 8px; margin-left: var(--logo); margin-top: calc(-1 * var(--nav-h));
-             height: var(--nav-h); padding: 4px 14px; background: #14141f; color: #fff; position: sticky; top: 0; z-index: 10; }
+/* debajo del logo y del banner, de lado a lado; casi negra, con letras blancas en negrita para que resalten */
+nav.topnav { display: flex; align-items: center; gap: 8px;
+             height: var(--nav-h); padding: 4px 14px; background: #0a0a10; color: #fff; position: sticky; top: 0; z-index: 10; }
 nav.topnav .topnav-links { display: flex; gap: 2px; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; align-items: center; flex: 1; height: 100%; }
-nav.topnav a, nav.topnav summary { white-space: nowrap; flex-shrink: 0; color: #d8d8e6; text-decoration: none; font-size: 12px;
-                                   line-height: 14px; padding: 6px 9px; border-radius: 6px; }
-nav.topnav a:hover, nav.topnav summary:hover { background: #ffffff1a; color: #fff; }
-nav.topnav a.active { background: var(--acento); color: #fff; font-weight: 600; }
+nav.topnav a, nav.topnav summary { white-space: nowrap; flex-shrink: 0; color: #fff; text-decoration: none; font-size: 14px;
+                                   font-weight: 700; letter-spacing: .2px; line-height: 16px; padding: 7px 11px; border-radius: 6px;
+                                   text-shadow: 0 1px 2px #000; }
+nav.topnav a:hover, nav.topnav summary:hover { background: #ffffff26; color: #fff; }
+nav.topnav a.active { background: var(--acento); color: #fff; font-weight: 800; }
 .ico { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px;
        background: var(--c); box-shadow: 0 0 0 1px rgba(0, 0, 0, .28); }
+/* ÍCONOS (como los del menú del modelo "programa"): <span class="ic ic-NOMBRE"></span> pinta el ícono del color del
+   texto que lo rodea. Nombres: inicio, catalogo, pedidos, inventario, clientes, ajustes, reportes, salir, servicio, gamer, portatil, electronica, software, info, calendario, reloj.
+   Cada ícono es un dibujo de líneas de 24×24 dentro de esta hoja; para agregar uno, otra regla .ic-NOMBRE. */
+.ic { display: inline-block; flex: none; width: 1.25em; height: 1.25em; vertical-align: -.25em; background: currentColor;
+      -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat; }
+.ic-inicio { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8'/%3E%3Cpath d='M5 10v10h5v-6h4v6h5V10'/%3E%3C/svg%3E"); }
+.ic-catalogo { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1.5'/%3E%3Ccircle cx='18' cy='20' r='1.5'/%3E%3Cpath d='M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6'/%3E%3C/svg%3E"); }
+.ic-pedidos { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z'/%3E%3Cpath d='M14 3v5h5M8 13h8M8 17h5'/%3E%3C/svg%3E"); }
+.ic-inventario { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5 9 5 9-5z'/%3E%3Cpath d='M3 8v8l9 5 9-5V8M12 13v8'/%3E%3C/svg%3E"); }
+.ic-clientes { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3.5'/%3E%3Cpath d='M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6 6 0 0 1 3.5 6'/%3E%3C/svg%3E"); }
+.ic-ajustes { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E"); }
+.ic-reportes { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 21h18'/%3E%3Crect x='5' y='12' width='3' height='7'/%3E%3Crect x='10.5' y='6' width='3' height='13'/%3E%3Crect x='16' y='9' width='3' height='10'/%3E%3C/svg%3E"); }
+.ic-salir { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M14 8l4 4-4 4M18 12H9'/%3E%3C/svg%3E"); }
+.ic-servicio { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z'/%3E%3C/svg%3E"); }
+.ic-gamer { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 8h12a4 4 0 0 1 3.9 4.9l-1 4.3a2.5 2.5 0 0 1-4.4 1L15 16H9l-1.5 2.2a2.5 2.5 0 0 1-4.4-1l-1-4.3A4 4 0 0 1 6 8z'/%3E%3Cpath d='M7.5 10.5v3.5M5.8 12.2h3.4'/%3E%3Ccircle cx='16' cy='11' r='.9'/%3E%3Ccircle cx='18' cy='13.5' r='.9'/%3E%3C/svg%3E"); }
+.ic-portatil { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='4' width='16' height='11' rx='1'/%3E%3Cpath d='M2 19h20l-2-4H4z'/%3E%3C/svg%3E"); }
+.ic-electronica { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='7' y='7' width='10' height='10' rx='1'/%3E%3Cpath d='M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4'/%3E%3C/svg%3E"); }
+.ic-software { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Ccircle cx='12' cy='12' r='2.5'/%3E%3Cpath d='M12 5.5a6.5 6.5 0 0 1 6.5 6.5'/%3E%3C/svg%3E"); }
+.ic-info { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v6M12 7.5v.01'/%3E%3C/svg%3E"); }
+.ic-calendario { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E"); }
+.ic-reloj { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E"); }
+nav.topnav a, nav.topnav summary { display: inline-flex; align-items: center; gap: 6px; }
+nav.topnav .ic { width: 18px; height: 18px; }
+
 /* Servicios: lleva a CONSTRUMASTER (fuera del recuadro con desplazamiento para que no se corte) */
 .nav-grupo { position: relative; flex-shrink: 0; }
 .nav-grupo > summary { list-style: none; cursor: pointer; }
@@ -62,8 +170,8 @@ nav.topnav a.active { background: var(--acento); color: #fff; font-weight: 600; 
 .nav-grupo[open] > summary { background: #ffffff1a; color: #fff; }
 .nav-sub { position: absolute; right: 0; top: calc(100% + 8px); min-width: 170px; display: flex; flex-direction: column; padding: 6px;
            background: #1d1c2b; border: 1px solid #ffffff22; border-radius: 8px; box-shadow: 0 10px 24px rgba(0, 0, 0, .35); }
-.nav-sub a { font-size: 13px; }
-@media (max-width: 760px) { .site-banner { height: var(--logo); } nav.topnav { padding: 4px 8px; margin-left: 0; margin-top: 0; } }
+.nav-sub a { font-size: 14px; }
+@media (max-width: 760px) { nav.topnav { padding: 4px 8px; } }
 
 /* barra lateral y contenido */
 .layout { display: flex; align-items: flex-start; min-height: 100vh; }
@@ -90,8 +198,95 @@ h1 { font-size: 22px; margin: 0 0 4px; }
 .dm-card { background: var(--surface-1); border: 1px solid var(--border); border-top: 4px solid var(--c); border-radius: 12px; padding: 14px;
            transition: border-color .15s, transform .15s; }
 .dm-card:hover { border-color: var(--c); transform: translateY(-2px); }
+a.dm-card { display: block; color: inherit; text-decoration: none; }   /* tarjeta que abre una página (Mundo gamer) */
 .dm-card .card-img { height: 110px; margin-bottom: 10px; border-radius: 10px; overflow: hidden;
                      background: linear-gradient(135deg, color-mix(in srgb, var(--c) 22%, transparent), transparent 70%), var(--page-bg); }
 .dm-card .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .dm-card h3 { margin: 0; font-size: 15px; display: flex; align-items: center; }
+.dm-card p { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+aside.sidebar .side-list a[aria-current] { background: #8882; color: var(--sidebar-accent); font-weight: 600; }
+
+/* PANEL DE INICIO (index.html), réplica del modelo pages/DM suministros/programa.png: solo los botones, con los
+   íconos recortados del modelo (img/inicio/programa/), tres arriba y cuatro abajo, sobre su fondo azul. Ocupa el
+   ancho del main, pegado a la barra. (La cabecera del modelo está en el banner.) */
+.dm-panel { --pp: clamp(12px, 3vw, 34px); margin: -24px -24px 34px; padding: clamp(16px, 2.6vw, 30px) var(--pp) clamp(6px, 1vw, 12px); color: #fff;
+            background: radial-gradient(ellipse 60% 45% at 30% 18%, rgba(30, 120, 255, .35), transparent 70%),
+                        radial-gradient(ellipse 50% 40% at 85% 65%, rgba(30, 110, 255, .22), transparent 70%),
+                        linear-gradient(180deg, #011c57 0%, #012876 45%, #01286f 100%); }
+.dm-panel__fila { display: grid; gap: clamp(10px, 1.8vw, 24px); max-width: 1100px; margin: 0 auto clamp(10px, 1.8vw, 24px); }
+.dm-panel__fila--3 { grid-template-columns: repeat(3, 1fr); padding-inline: 5%; }
+.dm-panel__fila--4 { grid-template-columns: repeat(4, 1fr); }
+.dm-tile { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+           padding: 10px 10px 14px; border-radius: 16px; color: #fff; text-decoration: none;
+           background: linear-gradient(180deg, #0457c8 0%, #0244a6 50%, #013580 100%);
+           border: 1.5px solid rgba(90, 180, 255, .8);
+           box-shadow: 0 0 14px rgba(40, 140, 255, .5), inset 0 0 22px rgba(80, 170, 255, .2);
+           transition: transform .15s, box-shadow .15s; }
+.dm-tile img { display: block; width: 100%; height: clamp(64px, 9vw, 124px); object-fit: contain;
+               -webkit-mask-image: radial-gradient(closest-side, #000 45%, transparent 100%);
+               mask-image: radial-gradient(closest-side, #000 45%, transparent 100%); }
+.dm-tile > span { font: 800 clamp(14px, 1.7vw, 23px)/1.1 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center;
+                  text-shadow: 0 2px 4px rgba(0, 0, 0, .65); }
+.dm-tile:hover, .dm-tile:focus-visible { transform: translateY(-3px);
+                                         box-shadow: 0 0 26px rgba(60, 170, 255, .95), inset 0 0 22px rgba(80, 170, 255, .3); }
+.dm-tile:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.solo-lector { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 760px) {
+  .dm-panel__fila--3, .dm-panel__fila--4 { grid-template-columns: repeat(2, 1fr); padding-inline: 0; }
+  .dm-panel__fila--3 > :last-child { grid-column: span 2; }   /* Computadores, a lo ancho: no queda sola a un lado */
+}
+
+/* BARRA LATERAL de index.html, como el menú del modelo: azul oscuro, íconos y letra blancos, la página actual
+   (Inicio) en azul brillante */
+aside.sidebar.sidebar--modelo { background: linear-gradient(180deg, #011c57, #002d70); border-right-color: #01368a; color: #fff; padding: 12px 0; }
+aside.sidebar.sidebar--modelo h2 { padding: 0 18px; color: #9fc3ff; opacity: 1; }
+aside.sidebar.sidebar--modelo .side-list a { gap: 12px; padding: 10px 18px; border-radius: 0; font-size: 15px; font-weight: 600; color: #fff; }
+aside.sidebar.sidebar--modelo .side-list a:hover { background: rgba(0, 105, 253, .35); color: #fff; }
+aside.sidebar.sidebar--modelo .side-list a[aria-current] { background: linear-gradient(90deg, #0069fd, #1f7dff); color: #fff;
+                                              box-shadow: inset 4px 0 0 #8fd0ff; border-radius: 0 10px 10px 0; margin-right: 10px; }
+aside.sidebar.sidebar--modelo .side-list .ic { width: 22px; height: 22px; }
+aside.sidebar.sidebar--modelo .side-foot { padding: 0 18px; color: #c9dcff; }
+
+/* pestaña Mundo Gamer (pages/mundo-gamer.html): sin título; el main empieza con la galería de imágenes de portada y
+   luego la aplicación embebida, que ocupa el alto de la pantalla bajo la barra. Los botones (pantalla completa, otra
+   pestaña) van debajo. */
+main.ancho { max-width: none; padding-top: 0; }
+.ts-acciones { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.ts-acciones a, .ts-acciones button { font: 600 12px system-ui, -apple-system, "Segoe UI", sans-serif; padding: 7px 12px; border-radius: 6px;
+                                      border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary);
+                                      text-decoration: none; cursor: pointer; }
+.ts-acciones a:hover, .ts-acciones button:hover { border-color: #da291c; }
+.ts-marco { border: 1px solid var(--border); border-top: 4px solid #a60eec; border-radius: 12px; overflow: hidden; background: #05030c; }
+
+/* GALERÍA de la pestaña Mundo Gamer: la imagen entera (ajustada, sin recortar), al centro del main; cabe en la pantalla.
+   Detrás, una franja oscura de borde a borde del main: negro, morado y rosa. */
+.mg-galeria { --ancho-galeria: min(100%, 1100px, calc((100vh - var(--nav-h) - 150px) * 16 / 9));
+              margin: 0 -24px 34px; padding: 28px 24px 24px;
+              background: radial-gradient(ellipse 55% 70% at 15% 25%, rgba(166, 14, 236, .55), transparent 70%),
+                          radial-gradient(ellipse 50% 70% at 85% 75%, rgba(255, 45, 200, .45), transparent 70%),
+                          radial-gradient(ellipse 40% 50% at 50% 110%, rgba(255, 77, 242, .35), transparent 70%),
+                          linear-gradient(180deg, #050208, #10041c 55%, #050208); }
+.mg-galeria__marco, .mg-galeria__miniaturas { width: var(--ancho-galeria); margin-inline: auto; }
+.mg-galeria__marco { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #05030c;
+                     border: 1px solid rgba(255, 120, 250, .55); box-shadow: 0 0 34px rgba(255, 45, 220, .35), 0 12px 30px rgba(0, 0, 0, .6); }
+.mg-galeria__foto { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .8s ease; }
+.mg-galeria__foto.activa { opacity: 1; }
+.mg-galeria__foto img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.mg-galeria__flecha { position: absolute; top: 50%; z-index: 1; width: 40px; height: 40px; margin-top: -20px; border-radius: 50%;
+                      border: 1px solid rgba(255, 120, 250, .8); background: rgba(10, 5, 20, .75); color: #ffd6fe; font-size: 14px;
+                      cursor: pointer; box-shadow: 0 0 10px rgba(255, 77, 242, .5); }
+.mg-galeria__flecha:hover { box-shadow: 0 0 16px rgba(255, 77, 242, .95); }
+.mg-galeria__flecha:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.mg-galeria__flecha.ant { left: 12px; }
+.mg-galeria__flecha.sig { right: 12px; }
+.mg-galeria__miniaturas { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+.mg-galeria__miniaturas button { width: clamp(56px, 12vw, 104px); aspect-ratio: 16 / 9; padding: 0; border: 2px solid transparent;
+                                 border-radius: 8px; overflow: hidden; background: #05030c; cursor: pointer; opacity: .55;
+                                 transition: opacity .2s, border-color .2s; }
+.mg-galeria__miniaturas button:hover { opacity: .85; }
+.mg-galeria__miniaturas button[aria-current="true"] { border-color: #ff4df2; opacity: 1; box-shadow: 0 0 12px rgba(255, 77, 242, .7); }
+.mg-galeria__miniaturas button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.mg-galeria__miniaturas img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .mg-galeria__foto { transition: none; } }
+.ts-marco iframe { display: block; width: 100%; height: calc(100vh - var(--nav-h)); min-height: 520px; border: 0; }
 .updated { color: var(--text-muted); font-size: 12px; margin-top: 40px; }

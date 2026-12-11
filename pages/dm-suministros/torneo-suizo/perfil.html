@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mi perfil · Torneo C.C. 450 años</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --bg:#16261c;
+  --panel:#1e3327;
+  --ink:#eee7d4;
+  --ink-dim:#b9c2b6;
+  --gold:#c79a3e;
+  --gold-dim:#8a6f34;
+  --line:rgba(238,231,212,0.14);
+  --ok:#8fc27a;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;min-height:100vh;
+  background:radial-gradient(ellipse at 50% 0%, #24402f 0%, var(--bg) 60%);
+  color:var(--ink);font-family:'Inter',sans-serif;
+}
+
+/* ---- Barra de navegación ---- */
+.navbar{
+  position:sticky;top:0;z-index:10;
+  display:flex;align-items:center;gap:18px;
+  height:64px;padding:0 clamp(14px,3vw,32px);
+  background:rgba(14,26,18,.92);
+  border-bottom:1px solid var(--gold-dim);
+  backdrop-filter:blur(4px);
+}
+.marca{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font:600 17px 'Fraunces',serif;white-space:nowrap;}
+.marca img{width:38px;height:26px;object-fit:cover;border-radius:4px;border:2px solid #0b0b0b;box-shadow:0 0 0 1px var(--gold-dim);}
+.nav-links{display:flex;gap:4px;margin-left:auto;}
+.nav-links a{
+  padding:8px 12px;border-radius:6px;color:var(--ink-dim);text-decoration:none;
+  font:600 12px 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;
+}
+.nav-links a:hover,.nav-links a[aria-current="page"]{color:var(--ink);background:rgba(199,154,62,.15);}
+.nav-perfil{
+  display:flex;align-items:center;gap:10px;
+  padding:4px 4px 4px 12px;border-radius:999px;
+  border:1px solid var(--gold-dim);background:rgba(0,0,0,.25);
+  color:var(--ink);text-decoration:none;font:600 13px 'Inter',sans-serif;
+}
+.nav-perfil img{width:38px;height:38px;border-radius:50%;display:block;}
+.nav-perfil:hover{border-color:var(--gold);}
+
+/* ---- Perfil ---- */
+main{width:min(980px,100%);margin:0 auto;padding:clamp(18px,4vw,40px) clamp(14px,3vw,24px) 60px;}
+.perfil{
+  display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:start;
+}
+.card{
+  background:var(--panel);border:1px solid var(--gold-dim);border-radius:14px;
+  padding:22px;box-shadow:0 18px 40px -16px rgba(0,0,0,.7);
+}
+.avatar-card{text-align:center;}
+.avatar-grande{
+  width:min(100%,280px);aspect-ratio:1;margin:4px auto 14px;display:block;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,.6));
+  animation:flotar 6s ease-in-out infinite alternate;
+}
+@keyframes flotar{from{transform:translateY(0);}to{transform:translateY(-6px);}}
+.avatar-nombre{font:700 22px 'Fraunces',serif;margin:0;}
+.avatar-sub{margin:4px 0 0;color:var(--ink-dim);font-size:13px;}
+.roles{display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.rol{
+  font:600 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;
+  padding:4px 10px;border-radius:999px;border:1px solid var(--gold-dim);color:var(--gold);
+}
+.rol.admin{background:linear-gradient(180deg,#e2b85a,#b88a2e);color:#231708;border-color:var(--gold);}
+
+h2{font:600 11px 'Inter',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:0 0 14px;}
+.datos{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:0 0 22px;font-size:14px;}
+.datos dt{color:var(--ink-dim);}
+.datos dd{margin:0;}
+.campo{display:grid;gap:6px;margin-bottom:14px;}
+.campo span{font-size:12px;font-weight:600;color:var(--ink-dim);}
+.campo input{
+  width:100%;padding:10px 12px;border-radius:7px;border:1px solid var(--line);
+  background:#12211a;color:var(--ink);font:15px 'Inter',sans-serif;
+}
+.campo input:focus{outline:2px solid var(--gold);border-color:transparent;}
+.acciones{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.btn{
+  padding:9px 16px;border-radius:7px;cursor:pointer;text-decoration:none;
+  font:600 12px 'Inter',sans-serif;letter-spacing:.1em;text-transform:uppercase;
+  border:1px solid var(--gold);color:#231708;
+  background:linear-gradient(180deg,#e2b85a,#b88a2e);
+  box-shadow:0 3px 8px -3px rgba(0,0,0,.6);
+  transition:filter .15s, transform .15s;
+}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.btn.sec{background:transparent;color:var(--ink);border-color:var(--line);box-shadow:none;}
+.btn.sec:hover{border-color:var(--gold-dim);}
+.guardado{color:var(--ok);font-size:13px;min-height:1.2em;}
+.bloque + .bloque{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);}
+.heraldica-actual{display:flex;align-items:center;gap:14px;}
+.heraldica-actual img{width:64px;height:64px;border-radius:50%;}
+.heraldica-actual p{margin:0;font-size:13px;color:var(--ink-dim);line-height:1.5;}
+.heraldica-actual strong{color:var(--ink);display:block;font-size:15px;}
+
+@media (max-width:760px){
+  .perfil{grid-template-columns:1fr;}
+  .nav-links a{padding:8px 8px;letter-spacing:.04em;}
+  .marca span{display:none;}
+  .nav-perfil span{display:none;}
+  .nav-perfil{padding:3px;}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+<link rel="stylesheet" href="css/tema.css">
+<!-- Copia del Torneo Suizo (carpeta SYNCRO SOFTWARE/Torneo Suizo) para DM SUMINISTROS. Los scripts están en
+     /js/torneo-suizo/ porque server.js solo entrega archivos .js que estén dentro de /js/. -->
+<!-- Dentro del recuadro de la pestaña Mundo Gamer (embebida) no se repiten las pestañas de arriba -->
+<script>if (window.top !== window) document.documentElement.classList.add('embebido');</script>
+</head>
+<body class="pg-perfil">
+<!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
+<nav class="pestanas" aria-label="Páginas">
+  <div class="pestanas__fila">
+    <a href="../../../index.html">CONSTRUMASTER</a>
+    <a href="../../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="../../graficad/index.html">GRAFICAD</a>
+    <a href="../../dm-suministros/index.html" aria-current="true">DM SUMINISTROS</a>
+    <a href="../../adso/index.html">ADSO</a>
+  </div>
+</nav>
+
+<nav class="navbar" aria-label="Principal">
+  <a class="marca" href="torneo_suizo.html"><img src="img/esports/ajedrez/gran-comercial.webp" alt=""><span>Torneo C.C. 450 años</span></a>
+  <div class="nav-links">
+    <a href="torneo_suizo.html">Torneo</a>
+    <a href="tablero/index.html">Tablero</a>
+    <a href="ajedrez.html">Salir</a>
+  </div>
+  <a class="nav-perfil" href="perfil.html" aria-current="page" title="Mi perfil">
+    <span id="nav-nombre">Administrador</span>
+    <img src="img/perfil/indio-a-caballo.svg" alt="Perfil">
+  </a>
+</nav>
+
+<main>
+  <div class="perfil">
+    <section class="card avatar-card" aria-label="Mi avatar">
+      <img class="avatar-grande" src="img/perfil/indio-a-caballo.svg" alt="Avatar: indio a caballo">
+      <p class="avatar-nombre" id="avatar-nombre">Administrador</p>
+      <p class="avatar-sub">Heráldica: Indio a caballo</p>
+      <div class="roles"><span class="rol admin">Administrador</span><span class="rol">Usuario</span></div>
+    </section>
+
+    <section class="card" aria-label="Datos del perfil">
+      <div class="bloque">
+        <h2>Mi cuenta</h2>
+        <dl class="datos">
+          <dt>Usuario</dt><dd id="dato-usuario">admin</dd>
+          <dt>Roles</dt><dd>Administrador y usuario</dd>
+          <dt>Miembro desde</dt><dd id="dato-desde">—</dd>
+        </dl>
+        <form id="form-perfil">
+          <label class="campo"><span>Nombre para mostrar</span><input id="in-nombre" maxlength="30" autocomplete="nickname"></label>
+          <div class="acciones">
+            <button class="btn" type="submit">Guardar</button>
+            <span class="guardado" id="guardado" role="status"></span>
+          </div>
+        </form>
+      </div>
+
+      <div class="bloque">
+        <h2>Mi heráldica</h2>
+        <div class="heraldica-actual">
+          <img src="img/perfil/indio-a-caballo.svg" alt="">
+          <p><strong>Indio a caballo</strong>Distintivo exclusivo del administrador. Aparece en la barra de navegación y en tu perfil.</p>
+        </div>
+      </div>
+
+      <div class="bloque acciones">
+        <a class="btn" href="torneo_suizo.html">Volver al torneo</a>
+        <a class="btn sec" href="tablero/index.html">Ir al tablero</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="../../../js/torneo-suizo/musica.js"></script>
+<script src="../../../js/torneo-suizo/sonidos.js"></script>
+<script src="../../../js/torneo-suizo/perfil.js"></script>
+<script>
+const perfil = Perfil.leer();
+const nombre = document.getElementById('in-nombre');
+function pintar(){
+  document.getElementById('nav-nombre').textContent = perfil.nombre;
+  document.getElementById('avatar-nombre').textContent = perfil.nombre;
+  document.getElementById('dato-usuario').textContent = perfil.usuario;
+  document.getElementById('dato-desde').textContent = new Date(perfil.creado).toLocaleDateString('es', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+nombre.value = perfil.nombre;
+pintar();
+
+document.getElementById('form-perfil').addEventListener('submit', e => {
+  e.preventDefault();
+  const valor = nombre.value.trim();
+  if(!valor){ nombre.focus(); return; }
+  perfil.nombre = valor;
+  Perfil.guardar(perfil);
+  pintar();
+  Sonidos.entrar();
+  const aviso = document.getElementById('guardado');
+  aviso.textContent = 'Guardado.';
+  setTimeout(() => { aviso.textContent = ''; }, 2200);
+});
+document.querySelectorAll('.btn, .nav-links a, .nav-perfil, .marca').forEach(el => Sonidos.enlazar(el));
+</script>
+</body>
+</html>

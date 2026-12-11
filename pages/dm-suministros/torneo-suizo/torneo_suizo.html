@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Torneo C.C. 450 años</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --board-dark:#16261c;
+  --board-panel:#1e3327;
+  --ink:#eee7d4;
+  --ink-dim:#b9c2b6;
+  --parchment:#EDE6D3;
+  --parchment-dim:#dcd3ba;
+  --square-a:#f4efe0;
+  --square-b:#e3dcc4;
+  --gold:#c79a3e;
+  --gold-dim:#8a6f34;
+  --win:#4f7f61;
+  --draw:#9a8a4f;
+  --loss:#a3564a;
+  --line:rgba(238,231,212,0.14);
+  --radius:10px;
+  --series-1:#3987e5;
+  --series-2:#3aa15c;
+  --series-3:#d55181;
+  --series-4:#c98500;
+  --series-5:#199e9e;
+  --series-6:#d95926;
+  --series-7:#9085e9;
+  --series-8:#e66767;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--board-dark);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  padding:32px 20px 60px;
+  position:relative;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:-10%;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(199,154,62,0.11), transparent 42%),
+    radial-gradient(circle at 84% 88%, rgba(199,154,62,0.08), transparent 46%),
+    radial-gradient(circle at 50% 50%, rgba(79,127,97,0.07), transparent 60%);
+  animation:ambient-drift 24s ease-in-out infinite alternate;
+  pointer-events:none;
+  z-index:0;
+}
+.stage{
+  --side-w:clamp(150px, 15vw, 250px);
+  --side-left-w:clamp(300px, 26vw, 420px);
+  display:grid;
+  grid-template-columns:var(--side-left-w) minmax(0,920px) var(--side-w);
+  justify-content:center;
+  align-items:start;
+  gap:22px;
+  position:relative;
+  z-index:1;
+}
+.wrap{max-width:920px;width:100%;margin:0 auto;position:relative;min-width:0;}
+
+/* ---- Decoración lateral: tabla de clasificación y torres ---- */
+.side{
+  position:sticky;
+  top:24px;
+  display:flex;
+  justify-content:center;
+  animation:panel-in 0.6s ease both;
+}
+.tower{
+  width:100%;
+  max-width:230px;
+  height:auto;
+  display:block;
+  filter:drop-shadow(0 14px 18px rgba(0,0,0,0.55));
+  animation:tower-float 7s ease-in-out infinite alternate;
+}
+.side-left{
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+}
+/* Clasificación completa: una casilla por jugador con su heráldica entera, sin límite de puestos */
+.roster{
+  background:rgba(12,20,15,.82);
+  border:1px solid var(--gold-dim);
+  border-radius:10px;
+  padding:10px;
+  box-shadow:0 14px 18px -8px rgba(0,0,0,0.55);
+}
+.roster-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font:600 12px 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);padding:0 2px 8px;
+}
+.roster-list{
+  list-style:none;margin:0;padding:0 2px 0 0;
+  display:flex;flex-direction:column;gap:6px;
+  max-height:calc(100vh - 150px);overflow-y:auto;
+}
+.roster-list li{
+  display:flex;align-items:center;gap:10px;
+  padding:6px 10px 6px 6px;
+  background:linear-gradient(180deg,rgba(58,38,22,.85),rgba(36,24,14,.85));
+  border:1px solid var(--gold-dim);
+  border-radius:8px;
+  color:#f3e6c4;
+  animation:row-in .35s ease both;
+}
+.roster-list li.lider{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;}
+.roster-list .rnum{min-width:1.6em;text-align:center;color:var(--gold);font:600 14px 'IBM Plex Mono',monospace;}
+.roster-list .heraldica{width:46px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
+.roster-list .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:600 16px 'Fraunces',serif;text-shadow:0 1px 0 rgba(0,0,0,.85);}
+.roster-list .rp{font:600 15px 'IBM Plex Mono',monospace;color:#f5c96a;}
+.roster-list li.retirado{opacity:.55;}
+.roster-list li.retirado .rn{text-decoration:line-through;}
+.rank-remove{
+  width:22px;height:22px;padding:0;border-radius:50%;flex:none;
+  font-size:13px;line-height:1;background:rgba(12,20,15,.92);
+  opacity:.6;transition:opacity .15s;
+}
+.roster-list li:hover .rank-remove,.rank-remove:focus-visible{opacity:1;}
+.roster-empty{justify-content:center;color:var(--ink-dim) !important;font-size:13px;background:none !important;border-style:dashed !important;}
+.add-player{
+  width:100%;
+  margin:0;
+}
+.add-player input[type=text]{min-width:0;}
+.add-player button.primary{
+  background:linear-gradient(180deg,#e2b85a,#b88a2e);
+  border-color:var(--gold);
+  color:#231708;
+  font:600 12px 'Inter',sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;
+  box-shadow:0 3px 8px -3px rgba(0,0,0,.6);
+}
+.add-player button.primary:hover{background:linear-gradient(180deg,#e2b85a,#b88a2e);filter:brightness(1.08);}
+.side-right{
+  display:grid;
+  align-items:start;
+}
+.side-right > *{grid-area:1 / 1;}
+.side-decor{
+  display:flex;flex-direction:column;align-items:center;gap:18px;
+  opacity:.35;
+  pointer-events:none;
+}
+.results-col{display:flex;flex-direction:column;gap:10px;width:100%;}
+.results-card{
+  position:relative;
+  width:100%;
+  box-sizing:border-box;
+  height:580px;
+  display:flex;flex-direction:column;
+  background:rgba(14,26,18,.25);
+  border:1px solid var(--gold-dim);
+  border-radius:12px;
+  padding:12px;
+  box-shadow:0 12px 24px -10px rgba(0,0,0,.7);
+}
+.results-title{
+  font-family:'Fraunces',serif;font-weight:600;font-size:16px;
+  margin:0 0 10px;display:flex;align-items:baseline;gap:8px;
+}
+.results-list{flex:1;min-height:0;overflow-y:auto;padding-top:10px;}
+.res-row{
+  padding:8px 0;
+  border-top:1px solid var(--line);
+  animation:row-in .3s ease both;
+}
+.res-row:first-child{border-top:none;padding-top:0;}
+.res-head{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;font-size:12px;min-width:0;}
+.res-mesa{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#f08a24;font-weight:600;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;}
+.res-names{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
+.res-row{display:flex;align-items:center;gap:8px;}
+.res-mesa{width:58px;flex-shrink:0;}
+.res-duel{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;}
+button.res-pick,span.res-pick{
+  position:relative;padding:0;border:none;background:none;border-radius:50%;
+  cursor:pointer;transition:opacity .15s, filter .15s, transform .15s;
+}
+span.res-pick{cursor:default;}
+.res-pick img{width:42px;height:42px;border-radius:50%;display:block;object-fit:cover;}
+.res-pick.w img{box-shadow:0 0 0 2px #f2ead6;}
+.res-pick.b img{box-shadow:0 0 0 2px #1a1a1a, 0 0 0 3px var(--gold-dim);}
+button.res-pick:hover{transform:translateY(-2px);}
+.res-pick.win img{box-shadow:0 0 0 3px var(--gold), 0 0 12px 2px rgba(214,163,66,.85);}
+.res-pick.win::after{
+  content:"♛";position:absolute;top:-11px;left:50%;translate:-50% 0;
+  color:var(--gold);font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.8);
+}
+.res-pick.lose{opacity:.35;filter:grayscale(.85);}
+.res-pick.draw img{box-shadow:0 0 0 3px var(--draw);}
+button.res-pick.vs{
+  width:30px;height:30px;flex-shrink:0;
+  border:1px solid var(--gold-dim);background:rgba(0,0,0,.35);
+  font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-dim);
+}
+button.res-pick.vs.win{background:var(--draw);border-color:var(--draw);color:#1a1608;}
+button.res-pick.vs.win::after{content:none;}
+.res-names .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px;border:1px solid var(--gold-dim);vertical-align:0;}
+.res-names .dot.w{background:#f2ead6;}
+.res-names .dot.b{background:#1a1a1a;}
+.res-names .vs{margin:0 4px;font-size:11px;}
+.result-select.res-select{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;}
+.result-select.res-select button{padding:5px 2px;font-size:11px;min-width:0;}
+.res-row.bye .res-head{margin:0;}
+.next-round{width:100%;}
+.next-round[hidden]{display:none;}
+.knight-card{
+  width:100%;
+  max-width:230px;
+  height:auto;
+  display:block;
+  border-radius:8px;
+  border:3px solid #0b0b0b;
+  box-shadow:0 0 0 1px var(--gold-dim), 0 12px 20px -8px rgba(0,0,0,0.7);
+}
+@keyframes tower-float{
+  from{transform:translateY(0);}
+  to{transform:translateY(-6px);}
+}
+
+@media (max-width:1100px){
+  .stage{grid-template-columns:minmax(0,920px);}
+  .side{display:none;}
+  /* En pantallas estrechas se conservan la barra para agregar jugadores y la clasificación */
+  .side-left{display:flex;position:static;}
+  .side-left .roster-list{max-height:none;}
+  /* ...y la tarjeta de resultados, sin la decoración */
+  .side-right{display:grid;position:static;}
+  .side-right .side-decor{display:none;}
+  .results-card{height:auto;}
+}
+@keyframes ambient-drift{
+  from{transform:translate3d(-2%,-1%,0) scale(1);}
+  to{transform:translate3d(2%,1.5%,0) scale(1.04);}
+}
+
+.plaque{
+  background:linear-gradient(180deg,#2a4433,#1e3327);
+  border:1px solid var(--gold-dim);
+  border-radius:14px;
+  box-sizing:border-box;
+  min-height:100px;            /* crece con el contenido si el título y los botones pasan a otra línea */
+  padding:12px 22px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:22px;
+  position:relative;
+  overflow:hidden;
+  animation:panel-in 0.5s ease both;
+}
+.plaque-left{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  min-width:0;
+  flex:1;
+}
+.plaque-left > div:last-child{min-width:0;}
+.board-emblem{
+  position:relative;
+  width:108px;height:72px;
+  border-radius:4px;
+  border:4px solid #0b0b0b;
+  box-shadow:0 0 0 1px var(--gold-dim), 0 8px 18px -6px rgba(0,0,0,0.7), 0 0 14px -2px rgba(199,154,62,0.4);
+  flex-shrink:0;
+  overflow:hidden;
+  background:#0e1a12;
+  transition:box-shadow 0.25s;
+}
+.board-emblem img{
+  width:100%;height:100%;
+  object-fit:cover;
+  object-position:center;
+  display:block;
+  transform:scale(1.05);
+  transition:transform 0.35s ease;
+}
+.board-emblem:hover img{transform:scale(1.16) rotate(-2deg);}
+.board-emblem:hover{box-shadow:0 0 0 1px var(--gold), 0 8px 18px -6px rgba(0,0,0,0.7), 0 0 20px 0 rgba(199,154,62,0.7);}
+.plaque h1{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  font-size:23px;
+  margin:0;
+  letter-spacing:0.3px;
+}
+.title-row{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;}
+.btn-tablero{
+  display:inline-flex;align-items:center;
+  padding:5px 14px;
+  border-radius:6px;
+  border:1px solid var(--gold);
+  background:linear-gradient(180deg,#e2b85a,#b88a2e);
+  color:#231708;
+  font:600 12px 'Inter',sans-serif;
+  letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
+  box-shadow:0 3px 8px -3px rgba(0,0,0,.6);
+  transition:filter .15s, transform .15s;
+}
+button.btn-tablero{cursor:pointer;}
+.btn-pila{display:flex;flex-direction:column;gap:5px;}
+.btn-pila .btn-tablero{justify-content:center;padding:3px 12px;font-size:11px;}
+.btn-perfil{gap:6px;background:linear-gradient(180deg,#2a4a36,#1c3326);color:var(--ink);}
+.btn-perfil img{width:16px;height:16px;border-radius:50%;}
+.btn-iniciar{background:linear-gradient(180deg,#3f6b4f,#2a4a36);color:var(--ink);border-color:var(--gold);}
+.btn-tablero:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.btn-tablero:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+.plaque .sub{
+  font-size:13px;
+  color:var(--ink-dim);
+  margin-top:4px;
+}
+.round-badge{
+  font-family:'Fraunces',serif;
+  font-weight:700;
+  font-size:34px;
+  color:#6b4a12;
+  text-shadow:0 1px 0 rgba(255,236,170,0.75), 0 -1px 0 rgba(90,58,10,0.6);
+  border-radius:50%;
+  width:70px;height:70px;
+  display:flex;align-items:center;justify-content:center;
+  /* moneda: cara dorada con relieve y canto estriado */
+  background:
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(120,80,15,0.55) 59%, transparent 62%),
+    radial-gradient(circle at 34% 28%, #fff1b8 0%, #f2cc62 22%, #d9a431 52%, #a8761c 82%, #7d5412 100%);
+  border:3px solid #b8871f;
+  box-shadow:
+    0 0 0 2px #6e4b10,
+    inset 0 0 0 3px rgba(255,226,140,0.55),
+    inset 0 -4px 8px rgba(90,58,10,0.45),
+    0 6px 12px -4px rgba(0,0,0,0.7);
+  flex-shrink:0;
+  position:relative;
+  isolation:isolate;
+}
+.round-badge::after{
+  content:'';
+  position:absolute;
+  inset:-5px;
+  border-radius:50%;
+  background:repeating-conic-gradient(#b8871f 0 4deg, #7d5412 4deg 8deg);
+  -webkit-mask:radial-gradient(circle, transparent 69%, #000 70%);
+  mask:radial-gradient(circle, transparent 69%, #000 70%);
+  z-index:-1;
+}
+.round-badge .lbl{
+  position:absolute;
+}
+.round-badge.badge-pulse{
+  animation:badge-pulse 0.9s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes badge-pulse{
+  0%{ transform:scale(1) rotateY(0deg); }
+  45%{ transform:scale(1.12) rotateY(200deg); }
+  100%{ transform:scale(1) rotateY(360deg); }
+}
+
+section.panel{
+  background:var(--board-panel);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:22px 24px;
+  margin-bottom:22px;
+  animation:panel-in 0.5s ease both;
+}
+@keyframes panel-in{
+  from{opacity:0; transform:translateY(10px);}
+  to{opacity:1; transform:translateY(0);}
+}
+@keyframes avatar-spin{ to{ transform:rotate(360deg); } }
+@keyframes row-in{
+  from{opacity:0; transform:translateY(6px);}
+  to{opacity:1; transform:translateY(0);}
+}
+h2{
+  font-family:'Fraunces',serif;
+  font-weight:600;
+  font-size:18px;
+  margin:0 0 16px;
+  color:var(--ink);
+  display:flex;align-items:center;gap:8px;
+}
+h2 .eyebrow{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:1.5px;
+  color:var(--gold);
+  text-transform:uppercase;
+}
+
+.player-row{
+  display:flex;
+  gap:8px;
+  margin-bottom:10px;
+}
+input[type=text]{
+  flex:1;
+  background:var(--board-dark);
+  border:1px solid var(--line);
+  color:var(--ink);
+  padding:9px 12px;
+  border-radius:6px;
+  font-size:14px;
+  font-family:'Inter',sans-serif;
+}
+input[type=text]:focus{outline:1px solid var(--gold);}
+button{
+  background:transparent;
+  border:1px solid var(--gold-dim);
+  color:var(--ink);
+  padding:9px 16px;
+  border-radius:6px;
+  cursor:pointer;
+  font-size:13px;
+  font-family:'Inter',sans-serif;
+  font-weight:500;
+  transition:background 0.15s, transform 0.15s;
+  position:relative;
+  overflow:hidden;
+}
+button::after{
+  content:'';
+  position:absolute;
+  top:0;left:-75%;
+  width:50%;height:100%;
+  background:linear-gradient(120deg, transparent, rgba(255,255,255,0.16), transparent);
+  transform:skewX(-20deg);
+  transition:left 0.5s ease;
+  pointer-events:none;
+}
+button:hover{background:rgba(199,154,62,0.12);transform:translateY(-1px);}
+button:hover::after{left:125%;}
+button:active{transform:translateY(0) scale(0.97);}
+button.primary{
+  background:var(--gold-dim);
+  border-color:var(--gold-dim);
+  color:#1a1a12;
+  font-weight:600;
+}
+button.primary:hover{background:var(--gold);}
+button.ghost{border-color:var(--line);}
+button:disabled{opacity:0.4;cursor:not-allowed;}
+
+ul.plist{list-style:none;padding:0;margin:0;}
+ul.plist li{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;
+  padding:8px 4px;
+  border-bottom:1px solid var(--line);
+  font-size:14px;
+  transition:background 0.15s;
+  animation:row-in 0.35s ease both;
+}
+ul.plist li:last-child{border-bottom:none;}
+ul.plist li:hover{background:rgba(238,231,212,0.03);}
+.rm{
+  background:none;border:none;color:var(--loss);
+  cursor:pointer;font-size:12px;padding:2px 8px;
+}
+
+.name-cell{display:inline-flex;align-items:center;gap:9px;min-width:0;}
+.name-cell span.pname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* ---- Heraldic medallion avatar ---- */
+.avatar{
+  --size:32px;
+  position:relative;
+  display:inline-flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+  width:var(--size);height:var(--size);
+  border-radius:50%;
+  background:radial-gradient(circle at 34% 28%, #2c4633, #101c15 75%);
+  border:1.5px solid color-mix(in srgb, var(--c) 60%, var(--gold) 25%);
+  box-shadow:
+    0 0 0 2px rgba(0,0,0,0.35),
+    inset 0 1px 2px rgba(255,255,255,0.10),
+    0 0 8px -2px color-mix(in srgb, var(--c) 65%, transparent);
+  transition:transform 0.2s, box-shadow 0.2s;
+}
+.avatar::before{
+  content:'';
+  position:absolute;
+  inset:-4px;
+  border-radius:50%;
+  border:1px dashed color-mix(in srgb, var(--c) 70%, var(--gold) 30%);
+  opacity:0.55;
+  animation:avatar-spin 18s linear infinite;
+  pointer-events:none;
+}
+.avatar-face{
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  object-fit:cover;
+  object-position:center;
+  transform:scale(1.12);
+  display:block;
+}
+/* ---- Caballero de cuerpo entero ---- */
+.knight{
+  --h:58px;
+  position:relative;
+  display:inline-flex;
+  align-items:flex-end;
+  justify-content:center;
+  flex-shrink:0;
+  height:var(--h);
+  width:calc(var(--h) * 0.68);
+}
+.knight img{
+  height:100%;
+  width:auto;
+  display:block;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,0.55));
+  transition:transform 0.25s ease, filter 0.25s ease;
+  transform-origin:50% 100%;
+}
+.knight:hover img{
+  transform:translateY(-2px) scale(1.08);
+  filter:drop-shadow(0 6px 8px rgba(0,0,0,0.6)) drop-shadow(0 0 8px color-mix(in srgb, var(--c) 70%, transparent));
+}
+.knight.lg{--h:74px;}
+.name-cell.with-knight{gap:12px;}
+
+.avatar.sm{--size:22px;}
+.avatar.sm::before{inset:-3px;}
+.avatar.lg{--size:58px;}
+.avatar.lg::before{inset:-6px;border-width:1.5px;}
+.avatar:hover{transform:scale(1.12);box-shadow:0 0 0 2px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.1), 0 0 14px -1px color-mix(in srgb, var(--c) 75%, transparent);}
+.avatar.crown-glow{animation:crown-pulse 2.4s ease-in-out infinite;}
+@keyframes crown-pulse{
+  0%,100%{box-shadow:0 0 0 2px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.1), 0 0 8px -2px rgba(199,154,62,0.5);}
+  50%{box-shadow:0 0 0 2px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.1), 0 0 16px 2px rgba(199,154,62,0.9);}
+}
+
+table{width:100%;border-collapse:collapse;font-size:14px;}
+.pairings-table td, .pairings-table th{
+  padding:6px 12px;
+  text-align:left;
+}
+.pairings-table th{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+  font-weight:500;
+  border-bottom:1px solid var(--line);
+}
+.pairings-table tr.sq-a{background:rgba(244,239,224,0.04);}
+.pairings-table tr.sq-b{background:rgba(227,220,196,0.02);}
+.pairings-table tr{transition:background 0.15s;animation:row-in 0.35s ease both;}
+.pairings-table tr:hover{background:rgba(199,154,62,0.07);}
+
+/* ---- Emparejamientos: CARRUSEL DE MESAS ----
+   Cada mesa es una tarjeta con los dos pilotos frente a frente (el de blancas reflejado para que mire al rival).
+   Se ven tres tarjetas: la del centro al frente y las de los lados giradas hacia atrás. Cada 5 segundos gira una
+   posición (se detiene con el mouse encima o al usar las flechas). Con el resultado, el ganador se ilumina en su
+   silueta y el perdedor queda gris. La posición de cada tarjeta (--off, --esc, --rot) la pone el script. */
+.carrusel{position:relative;}
+.pair-empty{margin:0;}
+.car-escena{
+  display:grid;
+  perspective:900px;
+  padding:16px 0 10px;
+  overflow-x:clip;
+}
+.mesa-item{
+  grid-area:1 / 1;justify-self:center;
+  width:clamp(150px, 42%, 280px);
+  container-type:inline-size;
+  transform:translateX(calc(var(--off, 0) * 76%)) rotateY(var(--rot, 0deg)) scale(var(--esc, 1));
+  transition:transform .6s cubic-bezier(.2,.7,.2,1), opacity .45s ease, filter .45s ease, box-shadow .45s ease;
+}
+.carrusel .mesa-item{animation:none;}
+.mesa-item:not(.activa){filter:brightness(.72) saturate(.85);}
+.mesa-item.activa{
+  border-color:rgba(214,170,255,.75);
+  box-shadow:0 0 0 1px rgba(176,77,255,.55), 0 0 26px -2px rgba(176,77,255,.6), 0 18px 34px -18px rgba(0,0,0,.9);
+}
+.mesa-item .pair-duel{gap:2px;}
+.carrusel .mesa-item .knight.xl{--h:62cqi;}
+.mesa-item .pair-player .pname{font-size:14px;}
+/* frente a frente: el piloto de blancas mira a la derecha */
+.mesa-item .pair-player.w .knight{transform:scaleX(-1);}
+/* GANADOR: su silueta se ilumina con la luz de su personaje (--c) y un núcleo blanco */
+.mesa-item .pair-player.gana .knight img{
+  filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 14px var(--c));
+  animation:silueta 1.6s ease-in-out infinite alternate;
+}
+@keyframes silueta{
+  from{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 10px var(--c));}
+  to{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 22px var(--c));}
+}
+.mesa-item .pair-player.gana .pname{color:#fff;text-shadow:0 0 8px var(--c, #fff);}
+/* PERDEDOR: gris y apagado */
+.mesa-item .pair-player.pierde .knight img{filter:grayscale(1) brightness(.55) contrast(.95);}
+.mesa-item .pair-player.pierde .pname{color:#77708a;}
+/* Tablas: los dos con un brillo blanco suave */
+.mesa-item .pair-player.tablas .knight img{filter:drop-shadow(0 0 6px rgba(255,255,255,.55));}
+/* Controles: flechas y un punto por mesa */
+.car-controles{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;}
+.car-flecha{
+  width:30px;height:30px;border-radius:50%;
+  border:1px solid rgba(176,77,255,.7);background:rgba(10,5,20,.85);color:#efc6ff;
+  font-size:12px;line-height:1;cursor:pointer;
+  box-shadow:0 0 8px rgba(176,77,255,.4);
+  transition:box-shadow .15s, transform .15s;
+}
+.car-flecha:hover{box-shadow:0 0 14px rgba(176,77,255,.85);transform:scale(1.08);}
+.car-puntos{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;}
+.car-punto{
+  width:9px;height:9px;padding:0;border-radius:50%;
+  border:1px solid rgba(214,170,255,.6);background:transparent;cursor:pointer;
+}
+.car-punto[aria-current="true"]{background:#d9a6ff;box-shadow:0 0 8px #b04dff;}
+.car-flecha:focus-visible,.car-punto:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.carrusel.quieto .car-controles{display:none;}
+@media (max-width:560px){
+  .mesa-item{width:60%;}
+  .mesa-item .pair-player .pname{font-size:13px;}
+}
+.pair-card{
+  display:flex;flex-direction:column;gap:8px;
+  padding:10px 12px 14px;
+  background:rgba(244,239,224,0.04);
+  border:1px solid var(--line);
+  border-radius:12px;
+  transition:background 0.15s, border-color 0.15s;
+  animation:row-in 0.35s ease both;
+}
+.pair-card:hover{background:rgba(199,154,62,0.07);border-color:var(--gold-dim);}
+.pair-card.bye{border-style:dashed;}
+.pair-head{display:flex;align-items:center;gap:10px;}
+.pair-lbl{font:500 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--ink-dim);}
+.pair-duel{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px;}
+.pair-duel .vs{align-self:center;font:600 14px 'Fraunces',serif;color:var(--gold);}
+.pair-duel .bye-tag{align-self:center;grid-column:2 / 4;justify-self:center;}
+.pair-player{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;}
+.pair-player .pname{
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font:600 17px 'Fraunces',serif;text-align:center;
+}
+.pair-player.b .pname{color:var(--ink-dim);}
+.knight.xl{--h:110px;}
+table.standings tr{animation:row-in 0.35s ease both;}
+table.standings tr:hover{background:rgba(199,154,62,0.05);}
+.mesa-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:30px;height:30px;
+  border-radius:50%;
+  font-family:'IBM Plex Mono',monospace;
+  color:#f08a24;
+  font-weight:700;
+  font-size:13px;
+  border:1.5px solid #b8621a;
+  background:radial-gradient(circle at 35% 30%, #223a2b, var(--board-dark) 75%);
+}
+.vs{color:var(--ink-dim);font-size:12px;}
+.result-select{
+  display:flex;gap:4px;
+}
+.result-select button{
+  padding:6px 10px;font-size:12px;
+}
+.result-select button.active-white{background:var(--win);border-color:var(--win);color:#0e1a12;}
+.result-select button.active-draw{background:var(--draw);border-color:var(--draw);color:#1a1608;}
+.result-select button.active-black{background:var(--loss);border-color:var(--loss);color:#1c0d0a;}
+.bye-tag{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:var(--gold);
+  border:1px solid var(--gold-dim);
+  padding:2px 8px;
+  border-radius:20px;
+}
+
+table.standings{width:100%;font-size:14px;border-collapse:collapse;}
+table.standings th{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;letter-spacing:1px;text-transform:uppercase;
+  color:var(--ink-dim);font-weight:500;
+  text-align:left;padding:6px 8px;
+  border-bottom:1px solid var(--line);
+}
+table.standings td{padding:8px 8px;border-bottom:1px solid var(--line);}
+table.standings tr:last-child td{border-bottom:none;}
+.pos{font-family:'IBM Plex Mono',monospace;color:var(--ink-dim);width:24px;}
+.pts{font-family:'IBM Plex Mono',monospace;font-weight:600;color:var(--gold);text-align:right;}
+.crown{color:var(--gold);margin-right:4px;}
+.withdrawn-name{text-decoration:line-through;color:var(--ink-dim);}
+
+.history-round{
+  border-top:1px solid var(--line);
+  padding:12px 0;
+  font-size:13px;
+}
+.history-round summary{cursor:pointer;font-family:'IBM Plex Mono',monospace;color:var(--gold);letter-spacing:0.5px;}
+.history-row{display:flex;justify-content:space-between;padding:5px 0;color:var(--ink-dim);}
+.history-row b{color:var(--ink);font-weight:500;}
+
+.actions-bar{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;}
+.empty{color:var(--ink-dim);font-size:13px;font-style:italic;}
+.footnote{font-size:12px;color:var(--ink-dim);margin-top:14px;line-height:1.6;}
+.withdraw-toggle{font-size:11px;color:var(--ink-dim);cursor:pointer;text-decoration:underline;}
+
+/* ---- Plazoleta: perspectiva con las mesas y los jugadores ---- */
+.plaza-section{margin-bottom:22px;}
+.plazoleta{
+  position:relative;
+  aspect-ratio:16/9;
+  border-radius:14px;
+  overflow:hidden;
+  border:1px solid var(--gold-dim);
+  container-type:inline-size;
+  background:linear-gradient(180deg,#132219 0%,#1d3326 34%,#2b3a2c 35%,#3a3b31 100%);
+  box-shadow:0 18px 40px -12px rgba(0,0,0,0.7);
+}
+/* Suelo provisional en perspectiva (lo tapa img/plazoleta.png cuando exista) */
+.plaza-floor{
+  position:absolute;
+  left:-30%;right:-30%;top:34%;bottom:-40%;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9%),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9%),
+    radial-gradient(ellipse at 50% 20%,#8d826a,#5d5646 60%,#3b382e);
+  transform:perspective(420px) rotateX(58deg);
+  transform-origin:50% 0;
+}
+.plaza-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7;}
+/* Las mesas (con sus sillas) se repintan al 100% encima de la foto atenuada */
+.plaza-focus{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
+.plazoleta:not(.has-image) .plaza-focus,.plazoleta:not(.has-image) .plaza-rotulos{display:none;}
+.plaza-rotulos{position:absolute;inset:0;pointer-events:none;z-index:2000;}
+.rotulo-mesa{
+  position:absolute;left:var(--x);top:var(--y);translate:-50% -50%;
+  width:calc(var(--w) * 0.8cqw);height:calc(var(--w) * 0.26cqw);
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#2f9a55,#1d6e3a);
+  border:1.5px solid #f4fff6;border-radius:calc(var(--w) * 0.06cqw);
+  color:#fff;font:700 calc(var(--w) * 0.11cqw) 'Inter',sans-serif;letter-spacing:.08em;
+  box-shadow:0 2px 6px rgba(0,0,0,.55);
+  white-space:nowrap;
+}
+.plazoleta.has-image .plaza-floor{display:none;}
+.plaza-mesas{position:absolute;inset:0;}
+.plaza-empty{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2001;
+  background:rgba(12,20,15,.78);border:1px solid var(--gold-dim);border-radius:8px;
+  padding:8px 16px;font-size:13px;color:var(--ink-dim);white-space:nowrap;
+}
+.mesa{
+  position:absolute;
+  left:var(--x);top:var(--y);
+  width:calc(30cqw * var(--s));
+  translate:-50% -100%;
+  display:flex;align-items:flex-end;justify-content:center;
+  animation:row-in .4s ease both;
+}
+.mesa-tabla{
+  position:relative;
+  width:36%;
+  aspect-ratio:2/1.15;
+  margin:0 -4%;
+  z-index:2;
+}
+.mesa-tabla::before{ /* tablero sobre la mesa */
+  content:"";position:absolute;left:8%;right:8%;top:0;height:62%;
+  border-radius:50%;
+  background:repeating-conic-gradient(#e9dcbc 0 25%,#4e3421 0 50%) 50%/25% 50%;
+  border:2px solid #6b4a2b;
+  box-shadow:0 3px 0 #3a2616,0 6px 10px rgba(0,0,0,.45);
+}
+.mesa-tabla::after{ /* pata */
+  content:"";position:absolute;left:44%;width:12%;top:58%;bottom:0;
+  background:linear-gradient(90deg,#3a2616,#6b4a2b,#3a2616);
+}
+.mesa-rotulo{
+  position:absolute;left:50%;bottom:-2%;transform:translate(-50%,100%);
+  font-size:calc(1.4cqw * var(--s) + 6px);font-weight:600;color:var(--gold);
+  background:rgba(12,20,15,.85);border:1px solid var(--gold-dim);border-radius:999px;
+  padding:1px 8px;white-space:nowrap;
+}
+.asiento{
+  position:relative;
+  width:32%;
+  display:flex;flex-direction:column;align-items:center;
+}
+.asiento img{
+  width:100%;height:auto;display:block;
+  filter:drop-shadow(0 6px 6px rgba(0,0,0,.55));
+}
+.asiento.derecha img{transform:scaleX(-1);}
+.asiento .nombre{
+  margin-top:2px;max-width:160%;
+  font-size:calc(1.2cqw * var(--s) + 5px);line-height:1.2;
+  color:var(--ink);background:rgba(12,20,15,.82);border-radius:5px;padding:1px 6px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.asiento .color-tag{
+  position:absolute;top:2%;width:18%;aspect-ratio:1;border-radius:50%;
+  border:1px solid var(--gold-dim);box-shadow:0 1px 3px rgba(0,0,0,.6);
+}
+.asiento.izquierda .color-tag{left:0;background:#f2ead6;}
+.asiento.derecha .color-tag{right:0;background:#1a1a1a;}
+.asiento.vacio{visibility:hidden;}
+.jugador{
+  position:absolute;
+  left:var(--x);top:var(--y);
+  width:calc(var(--w) * 0.806cqw);
+  translate:-50% -100%;
+  display:flex;flex-direction:column;align-items:center;
+  animation:row-in .4s ease both;
+}
+.jugador img{width:100%;height:auto;display:block;filter:drop-shadow(0 0 2px rgba(255,236,190,.55)) drop-shadow(0 5px 5px rgba(0,0,0,.7));}
+.jugador.negras img{transform:scaleX(-1);}
+.jugador .nombre{
+  position:absolute;top:100%;left:50%;translate:-50% 2px;
+  font-size:calc(var(--w) * 0.1cqw + 6px);line-height:1.2;font-weight:600;
+  color:var(--ink);background:rgba(12,20,15,.86);border-radius:5px;padding:1px 6px;
+  white-space:nowrap;
+}
+.jugador.blancas .nombre{border-left:3px solid #f2ead6;}
+.jugador.negras .nombre{border-left:3px solid #1a1a1a;}
+.jugador.descansa .nombre::after{content:" · descansa";color:var(--gold);}
+.mesa.descanso .mesa-tabla::before{background:#4e3421;}
+
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{animation:none !important; transition:none !important;}
+}
+</style>
+<link rel="stylesheet" href="css/tema.css">
+<!-- Copia del Torneo Suizo (carpeta SYNCRO SOFTWARE/Torneo Suizo) para DM SUMINISTROS. Los scripts están en
+     /js/torneo-suizo/ porque server.js solo entrega archivos .js que estén dentro de /js/. -->
+<!-- Dentro del recuadro de la pestaña Mundo Gamer (embebida) no se repiten las pestañas de arriba -->
+<script>if (window.top !== window) document.documentElement.classList.add('embebido');</script>
+</head>
+<body class="pg-torneo">
+<!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
+<nav class="pestanas" aria-label="Páginas">
+  <div class="pestanas__fila">
+    <a href="../../../index.html">CONSTRUMASTER</a>
+    <a href="../../syncro-software/index.html">SYNCRO SOFTWARE</a>
+    <a href="../../graficad/index.html">GRAFICAD</a>
+    <a href="../../dm-suministros/index.html" aria-current="true">DM SUMINISTROS</a>
+    <a href="../../adso/index.html">ADSO</a>
+  </div>
+</nav>
+<div class="stage">
+
+<aside class="side side-left">
+  <div class="player-row add-player" id="add-player">
+    <input type="text" id="player-input" placeholder="Nombre" aria-label="Nombre del jugador" />
+    <button class="primary" onclick="addPlayer()">Agregar</button>
+  </div>
+  <div class="roster">
+    <div class="roster-head">Clasificación <span id="roster-count">0</span></div>
+    <ol class="roster-list" id="roster-list"></ol>
+  </div>
+</aside>
+
+<div class="wrap">
+
+  <div class="plaque">
+    <div class="plaque-left">
+      <div class="board-emblem">
+        <img src="img/esports/ajedrez/gran-comercial.webp" alt="Gran Comercial 450 años">
+      </div>
+      <div>
+        <div class="title-row">
+          <h1>Torneo C.C. 450 años</h1>
+          <div class="btn-pila">
+            <a class="btn-tablero" id="tablero-btn" href="tablero/index.html">Tablero</a>
+            <a class="btn-tablero btn-perfil" id="perfil-btn" href="perfil.html"><img src="img/perfil/indio-a-caballo.svg" alt="">Perfil</a>
+          </div>
+          <button class="btn-tablero btn-iniciar" id="start-btn" onclick="startTournament()">Iniciar torneo</button>
+        </div>
+        <div class="sub" id="plaque-sub">Configura los jugadores para comenzar</div>
+      </div>
+    </div>
+    <div class="round-badge" id="round-badge">0</div>
+  </div>
+
+  <section class="panel" id="round-panel" style="display:none;">
+    <h2><span class="eyebrow" id="round-eyebrow">Ronda actual</span> Emparejamientos</h2>
+    <div class="carrusel" id="pairings-table" role="region" aria-roledescription="carrusel" aria-label="Mesas de la ronda"></div>
+    <div class="footnote">Sistema suizo simplificado: empareja por grupos de puntaje, evita repetir rivales y reparte el bye entre quienes aún no lo han recibido, priorizando a los de menor puntaje.</div>
+  </section>
+
+  <section class="panel" id="standings-panel" style="display:none;">
+    <h2><span class="eyebrow">Tabla</span> Posiciones</h2>
+    <table class="standings" id="standings-table"></table>
+    <div class="actions-bar">
+      <span class="withdraw-toggle" onclick="toggleWithdrawPanel()">Marcar jugador como retirado</span>
+    </div>
+    <div id="withdraw-panel" style="display:none;margin-top:12px;"></div>
+  </section>
+
+  <section class="panel" id="history-panel" style="display:none;">
+    <h2><span class="eyebrow">Registro</span> Rondas anteriores</h2>
+    <div id="history-list"></div>
+  </section>
+
+  <div class="actions-bar">
+    <button class="ghost" id="reset-btn" onclick="resetTournament()">Reiniciar torneo</button>
+    <button class="ghost" id="salir-btn" onclick="salir()">Salir</button>
+  </div>
+
+</div>
+
+<aside class="side side-right" aria-label="Resultados de la ronda">
+  <div class="side-decor" aria-hidden="true">
+    <img class="tower" src="img/esports/ajedrez/torre.webp" alt="">
+    <img class="tower" src="img/esports/ajedrez/caballo-blanco.webp" alt="">
+  </div>
+  <div class="results-col">
+    <div class="results-card">
+      <h3 class="results-title"><span class="eyebrow" id="results-round">Resultados</span> Mesas</h3>
+      <div class="results-list" id="results-list"></div>
+    </div>
+    <button class="primary next-round" id="next-round-btn" onclick="submitRound()" hidden>Siguiente ronda</button>
+  </div>
+</aside>
+
+</div>
+
+<script src="../../../js/torneo-suizo/musica.js"></script>
+<script src="../../../js/torneo-suizo/sonidos.js"></script>
+<script src="../../../js/torneo-suizo/personajes.js"></script>
+<script>
+// PERSONAJES del Mundo Gamer MG: la lista (PJ_DIR y PERSONAJES) está en js/torneo-suizo/personajes.js, la misma
+// que usan las pantallas de selección de personaje. Cada jugador recibe uno que no tenga nadie más: su piloto de
+// cuerpo entero sobre la plataforma (PJ/pilotos/<id>.webp, en las mesas) y su escudo (PJ/escudos/<id>.webp, en la
+// clasificación, los resultados y las posiciones).
+// Escudo (ICONS) y piloto (KNIGHTS) de cada personaje, en el mismo orden
+const ICONS = PERSONAJES.map(p => ({ src: PJ_DIR + 'escudos/' + p.id + '.webp', name: p.nombre }));
+const KNIGHTS = PERSONAJES.map(p => PJ_DIR + 'pilotos/' + p.id + '.webp');
+
+// Mesas de img/mesas.jpg (1600 x 959 px): centro de cada mesa y su ancho aparente,
+// medidos sobre la imagen, y centro de su rótulo "MESA N" (lx, ly). El índice es el número de mesa.
+const PLAZA_IMG = { w: 1600, h: 959 };
+const PLAZA_MESAS = [
+  { x: 615,  y: 700, w: 143, lx: 587, ly: 800 },  // Mesa 1
+  { x: 1013, y: 800, w: 130, lx: 997, ly: 897 },  // Mesa 2
+  { x: 705,  y: 545, w: 125, lx: 681, ly: 623 },  // Mesa 3
+  { x: 1055, y: 615, w: 118, lx: 1038, ly: 712 },  // Mesa 4
+  { x: 785,  y: 400, w: 110, lx: 757, ly: 473 },  // Mesa 5
+  { x: 1093, y: 475, w: 102, lx: 1077, ly: 546 },  // Mesa 6
+  { x: 857,  y: 283, w: 95, lx: 837, ly: 344 },   // Mesa 7
+  { x: 1158, y: 228, w: 82, lx: 1145, ly: 285 },   // Mesa 8
+  { x: 915,  y: 178, w: 80, lx: 895, ly: 236 },   // Mesa 9
+  { x: 1127, y: 340, w: 86, lx: 1115, ly: 406 }    // Mesa 10
+];
+// Banca donde se sienta quien descansa (bye)
+const PLAZA_BANCA = { x: 1345, y: 800, w: 120 };
+
+// Centro vertical (en % de la imagen) de cada una de las 10 placas de la tabla de clasificación
+
+let state = {
+  players: [],
+  rounds: [],
+  started: false,
+  nextId: 1
+};
+let lastRoundShown = 0;
+
+// Dónde se guarda el torneo: window.storage si existe (dentro de Claude); si no, localStorage de este navegador.
+const almacen = window.storage || {
+  async get(k){ const v = localStorage.getItem(k); return v == null ? null : { value: v }; },
+  async set(k, v){ localStorage.setItem(k, v); }
+};
+
+async function loadState(){
+  try{
+    const res = await almacen.get('torneo-suizo-state', false);
+    if(res && res.value){
+      state = JSON.parse(res.value);
+    }
+  }catch(e){}
+  state.players.forEach(p => {
+    // Partidas guardadas antes de esta regla: se reasignan los emblemas repetidos
+    const repeated = state.players.some(o => o !== p && o.avatar === p.avatar && state.players.indexOf(o) < state.players.indexOf(p));
+    // ...y los que tenían uno de los 18 caballeros anteriores que ya no existe reciben un personaje MG
+    if(p.avatar === undefined || p.avatar === null || p.avatar >= ICONS.length || repeated) p.avatar = freeAvatar(p.id);
+  });
+  render();
+}
+
+async function saveState(){
+  try{
+    await almacen.set('torneo-suizo-state', JSON.stringify(state), false);
+  }catch(e){}
+}
+
+// ASIGNACIÓN DE PERSONAJE: al inscribirse, cada jugador recibe al azar un personaje MG (piloto + escudo) que
+// ningún otro jugador tiene. Con más jugadores que personajes (12) no queda ninguno libre y se reutiliza el
+// menos usado.
+function freeAvatar(exceptId){
+  const used = state.players.filter(p => p.id !== exceptId && p.avatar != null).map(p => p.avatar);
+  const free = ICONS.map((_, i) => i).filter(i => !used.includes(i));
+  if(free.length) return free[Math.floor(Math.random() * free.length)];
+  const count = i => used.filter(u => u === i).length;
+  return ICONS.map((_, i) => i).sort((a, b) => count(a) - count(b))[0];
+}
+
+function addPlayer(){
+  const input = document.getElementById('player-input');
+  const name = input.value.trim();
+  if(!name) return;
+  state.players.push({
+    id: state.nextId++,
+    name: name,
+    withdrawn: false,
+    hadBye: false,
+    colors: [],
+    avatar: freeAvatar()
+  });
+  input.value='';
+  saveState();
+  render();
+  const list = document.getElementById('roster-list');
+  list.scrollTop = list.scrollHeight;
+}
+
+function removePlayer(id){
+  state.players = state.players.filter(p => p.id !== id);
+  saveState();
+  render();
+}
+
+function scoreOf(player){
+  let s = 0;
+  for(const r of state.rounds){
+    for(const pr of r.pairings){
+      if(pr.bye && pr.p1 === player.id){ s += 1; continue; }
+      if(pr.p1 === player.id){
+        if(pr.result === 'white') s += 1;
+        else if(pr.result === 'draw') s += 0.5;
+      } else if(pr.p2 === player.id){
+        if(pr.result === 'black') s += 1;
+        else if(pr.result === 'draw') s += 0.5;
+      }
+    }
+  }
+  return s;
+}
+
+function havePlayed(id1, id2){
+  for(const r of state.rounds){
+    for(const pr of r.pairings){
+      if(pr.bye) continue;
+      if((pr.p1===id1 && pr.p2===id2) || (pr.p1===id2 && pr.p2===id1)) return true;
+    }
+  }
+  return false;
+}
+
+function colorCounts(id){
+  let w=0,b=0;
+  for(const r of state.rounds){
+    for(const pr of r.pairings){
+      if(pr.bye) continue;
+      if(pr.p1===id) w++;
+      if(pr.p2===id) b++;
+    }
+  }
+  return {w,b};
+}
+
+function generatePairings(){
+  const active = state.players.filter(p => !p.withdrawn);
+  const withScore = active.map(p => ({p, score: scoreOf(p)}));
+  withScore.sort((a,b) => b.score - a.score || a.p.id - b.p.id);
+
+  let pool = withScore.map(x => x.p);
+  let byePlayer = null;
+
+  if(pool.length % 2 === 1){
+    for(let i = pool.length - 1; i >= 0; i--){
+      if(!pool[i].hadBye){
+        byePlayer = pool[i];
+        break;
+      }
+    }
+    if(!byePlayer) byePlayer = pool[pool.length - 1];
+    pool = pool.filter(p => p.id !== byePlayer.id);
+  }
+
+  const pairs = [];
+  const queue = [...pool];
+  while(queue.length > 0){
+    const p1 = queue.shift();
+    let idx = queue.findIndex(p2 => !havePlayed(p1.id, p2.id));
+    if(idx === -1) idx = 0;
+    const p2 = queue.splice(idx, 1)[0];
+    if(p2) pairs.push([p1, p2]);
+  }
+
+  const pairings = pairs.map(([a,b]) => {
+    const ca = colorCounts(a.id), cb = colorCounts(b.id);
+    let white, black;
+    if(ca.w < cb.w){ white = a; black = b; }
+    else if(cb.w < ca.w){ white = b; black = a; }
+    else { white = a; black = b; }
+    return { table: 0, p1: white.id, p2: black.id, result: null };
+  });
+  pairings.sort((x,y) => x.table - y.table);
+  pairings.forEach((pr, i) => pr.table = i + 1);
+
+  if(byePlayer){
+    pairings.push({ table: pairings.length + 1, p1: byePlayer.id, p2: null, bye: true, result: 'bye' });
+  }
+
+  return pairings;
+}
+
+function startTournament(){
+  if(state.players.length < 2){
+    alert('Agrega al menos 2 jugadores.');
+    return;
+  }
+  state.started = true;
+  const pairings = generatePairings();
+  state.rounds.push({ number: 1, pairings });
+  saveState();
+  render();
+}
+
+function playerName(id){
+  const p = state.players.find(p => p.id === id);
+  return p ? p.name : '—';
+}
+
+// Color del jugador: la luz de la plataforma de su personaje (anillo del escudo y brillo del piloto)
+function colorVarFor(id){
+  return (PERSONAJES[avatarIndex(id)] || PERSONAJES[0]).color;
+}
+
+function avatarHtml(id, size, extraClass){
+  let cls = size === 'sm' ? 'avatar sm' : size === 'lg' ? 'avatar lg' : 'avatar';
+  if(extraClass) cls += ' ' + extraClass;
+  const p = state.players.find(pl => pl.id === id);
+  const icon = ICONS[(p && p.avatar != null) ? p.avatar : 0];
+  return `<span class="${cls}" style="--c:${colorVarFor(id)}" title="${icon.name}"><img class="avatar-face" src="${icon.src}" alt="${icon.name}" draggable="false"></span>`;
+}
+
+function nameWithAvatar(id, size, extraClass){
+  const cls = extraClass ? `pname ${extraClass}` : 'pname';
+  return `<span class="name-cell">${avatarHtml(id, size)}<span class="${cls}">${playerName(id)}</span></span>`;
+}
+
+function avatarIndex(id){
+  const p = state.players.find(pl => pl.id === id);
+  return (p && p.avatar != null) ? p.avatar : 0;
+}
+
+function knightHtml(id, size){
+  const idx = avatarIndex(id);
+  const cls = size ? `knight ${size}` : 'knight';
+  return `<span class="${cls}" style="--c:${colorVarFor(id)}" title="${ICONS[idx].name}"><img src="${KNIGHTS[idx]}" alt="${ICONS[idx].name}" draggable="false"></span>`;
+}
+
+function nameWithKnight(id, size, extraClass){
+  const cls = extraClass ? `pname ${extraClass}` : 'pname';
+  return `<span class="name-cell with-knight">${knightHtml(id, size)}<span class="${cls}">${playerName(id)}</span></span>`;
+}
+
+// Clasificación completa en el sidebar: todos los inscritos (antes de iniciar, todos en 0
+// y en orden de registro); los retirados van al final.
+function renderRankBoard(){
+  const list = document.getElementById('roster-list');
+  document.getElementById('roster-count').textContent = state.players.length;
+  if(!state.players.length){
+    list.innerHTML = '<li class="roster-empty">Aún no hay jugadores inscritos</li>';
+    return;
+  }
+  const rows = state.players.map(p => ({p, score: scoreOf(p)}))
+    .sort((a,b) => a.p.withdrawn - b.p.withdrawn || b.score - a.score || a.p.id - b.p.id);
+  list.innerHTML = rows.map(({p, score}, i) => {
+    const icon = ICONS[avatarIndex(p.id)];
+    const cls = p.withdrawn ? 'retirado' : (state.started && i === 0 ? 'lider' : '');
+    return `<li class="${cls}" style="animation-delay:${i*35}ms">` +
+      `<span class="rnum">${p.withdrawn ? '—' : i + 1}</span>` +
+      `<img class="heraldica" src="${icon.src}" alt="${icon.name}" title="${icon.name}">` +
+      `<span class="rn" title="${p.name}">${p.name}</span>` +
+      `<span class="rp">${score}</span>` +
+      (state.started ? '' : `<button class="rank-remove" title="Quitar jugador" aria-label="Quitar a ${p.name}" onclick="removePlayer(${p.id})">×</button>`) +
+      `</li>`;
+  }).join('');
+}
+
+function setResult(roundIdx, table, result){
+  const round = state.rounds[roundIdx];
+  const pr = round.pairings.find(p => p.table === table);
+  pr.result = pr.result === result ? null : result;
+  Carrusel.foco = table;   // el carrusel trae esta mesa al frente para ver al ganador
+  saveState();             // el resultado queda guardado aunque se salga antes de la siguiente ronda
+  render();
+}
+
+// ---- CARRUSEL DE MESAS: tres tarjetas a la vista; gira una posición cada 5 segundos ----
+const CAR_GIRO_MS = 5000;
+const Carrusel = { cur: 0, foco: null, ronda: null, timer: null, encima: false };
+const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// Ganador, perdedor o tablas, para iluminar o apagar al piloto
+function estadoJugador(pr, lado){
+  if(!pr.result || pr.bye) return '';
+  if(pr.result === 'draw') return 'tablas';
+  return pr.result === lado ? 'gana' : 'pierde';
+}
+
+function renderCarrusel(round){
+  const caja = document.getElementById('pairings-table');
+  const pairPlayer = (id, color, estado) =>
+    `<div class="pair-player ${color}${estado ? ' ' + estado : ''}">${knightHtml(id, 'xl')}<span class="pname">${playerName(id)}</span></div>`;
+  const cartas = round.pairings.map(pr => {
+    if(pr.bye){
+      return `<article class="pair-card mesa-item bye" aria-label="Descansa: ${playerName(pr.p1)}">
+        <div class="pair-head"><span class="mesa-num">—</span><span class="pair-lbl">Descansa</span></div>
+        <div class="pair-duel">${pairPlayer(pr.p1, 'w')}<span class="bye-tag">BYE +1</span></div>
+      </article>`;
+    }
+    const res = pr.result === 'white' ? 'gana ' + playerName(pr.p1)
+      : pr.result === 'black' ? 'gana ' + playerName(pr.p2)
+      : pr.result === 'draw' ? 'tablas' : 'por jugar';
+    return `<article class="pair-card mesa-item" aria-label="Mesa ${pr.table}: ${playerName(pr.p1)} contra ${playerName(pr.p2)}, ${res}">
+        <div class="pair-head"><span class="mesa-num">${pr.table}</span><span class="pair-lbl">Mesa ${pr.table}</span></div>
+        <div class="pair-duel">${pairPlayer(pr.p1, 'w', estadoJugador(pr, 'white'))}<span class="vs">${pr.result === 'draw' ? '½' : 'vs'}</span>${pairPlayer(pr.p2, 'b', estadoJugador(pr, 'black'))}</div>
+      </article>`;
+  });
+  const n = cartas.length;
+
+  // Ronda nueva: empieza por la mesa 1
+  if(Carrusel.ronda !== round.number){ Carrusel.ronda = round.number; Carrusel.cur = 0; }
+  Carrusel.cur = ((Carrusel.cur % n) + n) % n;
+  let destino = Carrusel.cur;
+  if(Carrusel.foco != null){
+    const j = round.pairings.findIndex(pr => pr.table === Carrusel.foco);
+    if(j >= 0) destino = j;
+    Carrusel.foco = null;
+  }
+
+  caja.classList.toggle('quieto', n < 3);
+  caja.innerHTML =
+    `<div class="car-escena">${cartas.join('')}</div>` +
+    `<div class="car-controles">` +
+      `<button type="button" class="car-flecha" aria-label="Mesa anterior" onclick="moverCarrusel(-1)">&#9664;</button>` +
+      `<div class="car-puntos">${round.pairings.map((pr, i) =>
+        `<button type="button" class="car-punto" aria-label="${pr.bye ? 'Descansa' : 'Mesa ' + pr.table}" onclick="irACarrusel(${i})"></button>`).join('')}</div>` +
+      `<button type="button" class="car-flecha" aria-label="Mesa siguiente" onclick="moverCarrusel(1)">&#9654;</button>` +
+    `</div>`;
+  colocarCarrusel(0);
+  if(destino !== Carrusel.cur) irACarrusel(destino);
+  else reiniciarGiro();
+}
+
+// Pone una tarjeta en su lugar: 0 al frente, -1 y 1 a los lados girados, más allá oculta
+function ponerCarta(c, off, n){
+  const quieto = n < 3, a = Math.abs(off);
+  c.style.setProperty('--off', off);
+  c.style.setProperty('--rot', quieto ? '0deg' : (-24 * Math.max(-1, Math.min(1, off))) + 'deg');
+  c.style.setProperty('--esc', quieto || a < 0.5 ? 1 : 0.82);
+  c.style.opacity = !quieto && a > 1 ? 0 : 1;
+  c.style.zIndex = quieto ? 1 : 10 - Math.round(a) * 3;
+  c.classList.toggle('activa', quieto || a === 0);
+  c.setAttribute('aria-hidden', String(!quieto && a > 1));
+}
+function sinTransicion(c, fn){ c.style.transition = 'none'; fn(); void c.offsetWidth; c.style.transition = ''; }
+
+// paso: cuántas posiciones avanzó (0 = colocar sin animar)
+function colocarCarrusel(paso){
+  const cartas = [...document.querySelectorAll('#pairings-table .mesa-item')];
+  const n = cartas.length;
+  if(!n) return;
+  const h = Math.floor(n / 2);
+  cartas.forEach((c, i) => {
+    const off = n < 3 ? (i - (n - 1) / 2) * 1.3 : ((i - Carrusel.cur) % n + n + h) % n - h;
+    const prev = c.dataset.off === undefined ? null : Number(c.dataset.off);
+    c.dataset.off = off;
+    clearTimeout(c._t);
+    if(!paso || prev === null){ sinTransicion(c, () => ponerCarta(c, off, n)); return; }
+    if(off !== prev - paso){
+      // Da la vuelta por detrás: sale por un lado y entra por el otro
+      const lado = Math.sign(paso);
+      const entrar = () => {
+        sinTransicion(c, () => ponerCarta(c, off + lado, n));
+        requestAnimationFrame(() => ponerCarta(c, off, n));
+      };
+      if(Math.abs(prev) <= 1){ ponerCarta(c, prev - lado, n); c._t = setTimeout(entrar, 420); }
+      else entrar();
+      return;
+    }
+    ponerCarta(c, off, n);
+  });
+  document.querySelectorAll('#pairings-table .car-punto').forEach((b, i) =>
+    b.setAttribute('aria-current', String(i === Carrusel.cur)));
+}
+
+function moverCarrusel(paso, auto){
+  const n = document.querySelectorAll('#pairings-table .mesa-item').length;
+  if(n < 3) return;
+  Carrusel.cur = ((Carrusel.cur + paso) % n + n) % n;
+  colocarCarrusel(paso);
+  if(!auto) reiniciarGiro();
+}
+
+function irACarrusel(i){
+  const n = document.querySelectorAll('#pairings-table .mesa-item').length;
+  if(n < 3) return;
+  let paso = i - Carrusel.cur;
+  if(paso > n / 2) paso -= n;
+  if(paso < -n / 2) paso += n;
+  if(paso){ Carrusel.cur = i; colocarCarrusel(paso); }
+  reiniciarGiro();
+}
+
+// Gira solo; se detiene con el mouse encima, con el teclado dentro, con la pestaña oculta o si el sistema pide
+// reducir el movimiento (entonces se usan las flechas)
+function reiniciarGiro(){
+  clearInterval(Carrusel.timer);
+  Carrusel.timer = setInterval(() => {
+    const caja = document.getElementById('pairings-table');
+    const foco = document.activeElement;
+    const teclado = caja.contains(foco) && foco.matches(':focus-visible');
+    if(Carrusel.encima || teclado || document.hidden || reducirMovimiento.matches) return;
+    moverCarrusel(1, true);
+  }, CAR_GIRO_MS);
+}
+document.getElementById('pairings-table').addEventListener('pointerenter', e => { if(e.pointerType === 'mouse') Carrusel.encima = true; });
+document.getElementById('pairings-table').addEventListener('pointerleave', () => { Carrusel.encima = false; });
+
+function submitRound(){
+  const round = state.rounds[state.rounds.length - 1];
+  const missing = round.pairings.some(pr => !pr.bye && !pr.result);
+  if(missing){
+    alert('Falta registrar el resultado de alguna mesa.');
+    return;
+  }
+  round.pairings.forEach(pr => {
+    if(pr.bye){
+      const p = state.players.find(p => p.id === pr.p1);
+      if(p) p.hadBye = true;
+    }
+  });
+
+  const active = state.players.filter(p => !p.withdrawn);
+  if(active.length < 2){
+    saveState();
+    render();
+    return;
+  }
+
+  const nextPairings = generatePairings();
+  state.rounds.push({ number: round.number + 1, pairings: nextPairings });
+  saveState();
+  render();
+}
+
+function toggleWithdrawPanel(){
+  const el = document.getElementById('withdraw-panel');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  renderWithdrawPanel();
+}
+
+function renderWithdrawPanel(){
+  const el = document.getElementById('withdraw-panel');
+  if(el.style.display === 'none') return;
+  el.innerHTML = '';
+  state.players.forEach(p => {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px;';
+    const label = document.createElement('span');
+    label.innerHTML = nameWithAvatar(p.id, 'sm') + (p.withdrawn ? ' <span style="color:var(--ink-dim)">(retirado)</span>' : '');
+    const btn = document.createElement('button');
+    btn.textContent = p.withdrawn ? 'Reactivar' : 'Retirar';
+    btn.onclick = () => { p.withdrawn = !p.withdrawn; saveState(); render(); };
+    row.appendChild(label);
+    row.appendChild(btn);
+    el.appendChild(row);
+  });
+}
+
+// Mesas al 100%: una copia de la foto recortada con elipses suaves alrededor de cada mesa
+function renderPlazaFocus(){
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.getElementById('plaza-focus');
+  svg.setAttribute('viewBox', `0 0 ${PLAZA_IMG.w} ${PLAZA_IMG.h}`);
+  const holes = PLAZA_MESAS.map(m =>
+    `<ellipse cx="${m.x}" cy="${m.y + m.w * 0.06}" rx="${m.w * 0.98}" ry="${m.w * 0.74}"/>`).join('');
+  svg.innerHTML =
+    `<defs><filter id="focus-blur"><feGaussianBlur stdDeviation="6"/></filter>` +
+    `<mask id="focus-mask"><g fill="#fff" filter="url(#focus-blur)">${holes}</g></mask></defs>` +
+    `<image href="img/mesas.jpg" width="${PLAZA_IMG.w}" height="${PLAZA_IMG.h}" mask="url(#focus-mask)"/>`;
+  document.getElementById('plaza-rotulos').innerHTML = PLAZA_MESAS.map((m, i) =>
+    `<span class="rotulo-mesa" style="--x:${m.lx / PLAZA_IMG.w * 100}%;--y:${m.ly / PLAZA_IMG.h * 100}%;--w:${m.w / PLAZA_IMG.w * 100}">MESA ${i + 1}</span>`).join('');
+}
+
+function plazaImageLoaded(img){
+  renderPlazaFocus();
+  const plaza = document.getElementById('plazoleta');
+  plaza.classList.add('has-image');
+  plaza.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight;
+  renderPlaza();
+}
+
+// Distribución automática en perspectiva: la mesa 1 al frente, las siguientes hacia el fondo
+function autoMesaLayout(n){
+  const cols = n <= 2 ? Math.max(n, 1) : n <= 6 ? 3 : 4;
+  const rows = Math.ceil(n / cols);
+  const out = [];
+  for(let i = 0; i < n; i++){
+    const row = Math.floor(i / cols);            // 0 = primer plano
+    const inRow = Math.min(cols, n - row * cols);
+    const col = i % cols;
+    const depth = rows === 1 ? 0 : row / (rows - 1);
+    const s = 1 - 0.42 * depth;
+    const y = 90 - 48 * depth;
+    const spread = (cols >= 4 ? 24 : 31) * (0.55 + 0.45 * s);
+    out.push({ x: 50 + (col - (inRow - 1) / 2) * spread, y, s: s * (cols >= 4 ? 0.78 : 1) });
+  }
+  return out;
+}
+
+// Mesas y jugadores según los emparejamientos de la ronda actual (solo con el torneo iniciado)
+function plazaTables(){
+  if(!state.started) return [];
+  const round = state.rounds[state.rounds.length - 1];
+  return round.pairings.map(pr => pr.bye
+    ? { label: 'Descansa', white: pr.p1, black: null, bye: true }
+    : { label: 'Mesa ' + pr.table, white: pr.p1, black: pr.p2 });
+}
+
+function seatHtml(id, side){
+  if(id == null) return `<div class="asiento ${side} vacio"></div>`;
+  const idx = avatarIndex(id);
+  return `<div class="asiento ${side}"><span class="color-tag" title="${side === 'izquierda' ? 'Blancas' : 'Negras'}"></span>` +
+    `<img src="${KNIGHTS[idx]}" alt="" draggable="false"><span class="nombre">${playerName(id)}</span></div>`;
+}
+
+// Un jugador de pie junto a su silla: x/y en px de la imagen, w = ancho de la mesa
+function jugadorEnFoto(id, x, y, w, extra){
+  const idx = avatarIndex(id);
+  const left = x / PLAZA_IMG.w * 100, top = y / PLAZA_IMG.h * 100, size = w / PLAZA_IMG.w * 100;
+  return `<div class="jugador ${extra || ''}" style="--x:${left}%;--y:${top}%;--w:${size};z-index:${Math.round(y)}">` +
+    `<img src="${KNIGHTS[idx]}" alt="" draggable="false"><span class="nombre">${playerName(id)}</span></div>`;
+}
+
+function renderPlaza(){
+  const tables = plazaTables();
+  const hasPhoto = document.getElementById('plazoleta').classList.contains('has-image');
+  const photoTables = hasPhoto ? PLAZA_MESAS.length : 0;
+  document.getElementById('plaza-empty').style.display = tables.length ? 'none' : 'block';
+
+  let html = '';
+  const drawn = [];
+  tables.forEach((t, i) => {
+    if(t.bye && hasPhoto){
+      const b = PLAZA_BANCA;
+      html += jugadorEnFoto(t.white, b.x, b.y, b.w, 'descansa');
+      return;
+    }
+    if(!t.bye && i < photoTables){
+      // Blancas a la izquierda de la mesa, negras a la derecha, apoyados en la línea de las sillas
+      const m = PLAZA_MESAS[i];
+      html += jugadorEnFoto(t.white, m.x - m.w * 0.74, m.y + m.w * 0.36, m.w, 'blancas');
+      html += jugadorEnFoto(t.black, m.x + m.w * 0.74, m.y + m.w * 0.36, m.w, 'negras');
+      return;
+    }
+    drawn.push(t);
+  });
+
+  // Sin foto, o con más mesas de las que tiene la foto: mesas dibujadas en perspectiva
+  const pos = autoMesaLayout(drawn.length);
+  html += drawn.map((t, i) => {
+    const p = pos[i];
+    return `<div class="mesa${t.bye ? ' descanso' : ''}" style="--x:${p.x}%;--y:${p.y}%;--s:${p.s};z-index:${Math.round(p.y * 10)};animation-delay:${i*40}ms">` +
+      seatHtml(t.white, 'izquierda') +
+      `<div class="mesa-tabla"><span class="mesa-rotulo">${t.label}</span></div>` +
+      seatHtml(t.black, 'derecha') +
+      `</div>`;
+  }).join('');
+  document.getElementById('plaza-mesas').innerHTML = html;
+}
+
+// Resultados en la barra derecha: un selector por mesa; al completar todas aparece "Siguiente ronda"
+function renderResults(round, roundIdx){
+  const list = document.getElementById('results-list');
+  const nextBtn = document.getElementById('next-round-btn');
+  if(!round){
+    document.getElementById('results-round').textContent = 'Resultados';
+    list.innerHTML = '';
+    nextBtn.hidden = true;
+    return;
+  }
+  document.getElementById('results-round').textContent = 'Ronda ' + round.number;
+  list.innerHTML = round.pairings.map((pr, i) => {
+    const delay = `style="animation-delay:${i*30}ms"`;
+    if(pr.bye){
+      return `<div class="res-row bye" ${delay}><span class="res-mesa">Descansa</span>` +
+        `<div class="res-duel"><span class="res-pick w" title="${playerName(pr.p1)} descansa"><img src="${ICONS[avatarIndex(pr.p1)].src}" alt="${playerName(pr.p1)}"></span><span class="bye-tag">+1</span></div></div>`;
+    }
+    const w = playerName(pr.p1), b = playerName(pr.p2);
+    const pick = (value, id, side, label) => {
+      let cls = '';
+      if(pr.result === value) cls = ' win';
+      else if(pr.result === 'draw' && id != null) cls = ' draw';
+      else if(pr.result && id != null) cls = ' lose';
+      const face = id != null ? `<img src="${ICONS[avatarIndex(id)].src}" alt="">` : 'VS';
+      return `<button class="res-pick ${side}${cls}" title="${label}" aria-label="${label}" aria-pressed="${pr.result === value}" onclick="setResult(${roundIdx},${pr.table},'${value}')">${face}</button>`;
+    };
+    return `<div class="res-row" ${delay}><span class="res-mesa">Mesa ${pr.table}</span>` +
+      `<div class="res-duel" role="group" aria-label="Mesa ${pr.table}: elige al ganador">` +
+      pick('white', pr.p1, 'w', `Gana ${w} (blancas)`) +
+      pick('draw', null, 'vs', 'Tablas') +
+      pick('black', pr.p2, 'b', `Gana ${b} (negras)`) +
+      `</div></div>`;
+  }).join('');
+  nextBtn.hidden = round.pairings.some(pr => !pr.bye && !pr.result);
+}
+
+// Volver a la portada de ingreso (el torneo queda guardado)
+function salir(){
+  setTimeout(() => { location.href = 'ajedrez.html'; }, 220);   // vuelve a la sección Ajedrez
+}
+['reset-btn', 'salir-btn', 'tablero-btn', 'perfil-btn'].forEach(id => Sonidos.enlazar(document.getElementById(id)));
+
+function resetTournament(){
+  if(!confirm('¿Seguro que quieres reiniciar el torneo? Se perderá todo el progreso.')) return;
+  state = { players: [], rounds: [], started: false, nextId: 1 };
+  lastRoundShown = 0;
+  saveState();
+  render();
+}
+
+function render(){
+
+  document.body.classList.toggle('is-started', state.started);
+  renderRankBoard();
+
+  document.getElementById('start-btn').style.display = state.started ? 'none' : '';
+  document.getElementById('add-player').style.display = state.started ? 'none' : 'flex';
+  document.getElementById('round-panel').style.display = 'block';
+  document.getElementById('standings-panel').style.display = state.started ? 'block' : 'none';
+  document.getElementById('history-panel').style.display = state.rounds.length > 1 ? 'block' : 'none';
+
+  if(!state.started){
+    renderResults(null);
+    document.getElementById('round-eyebrow').textContent = 'Ronda actual';
+    document.getElementById('pairings-table').classList.add('quieto');
+    document.getElementById('pairings-table').innerHTML =
+      '<p class="empty pair-empty">Los emparejamientos aparecerán al iniciar el torneo.</p>';
+    document.getElementById('round-badge').textContent = '0';
+    document.getElementById('plaque-sub').textContent = 'Configura los jugadores para comenzar';
+    return;
+  }
+
+  const currentRoundIdx = state.rounds.length - 1;
+  const round = state.rounds[currentRoundIdx];
+  const badgeEl = document.getElementById('round-badge');
+  badgeEl.textContent = round.number;
+  if(round.number !== lastRoundShown){
+    lastRoundShown = round.number;
+    badgeEl.classList.remove('badge-pulse');
+    void badgeEl.offsetWidth;
+    badgeEl.classList.add('badge-pulse');
+  }
+  document.getElementById('plaque-sub').textContent = state.players.filter(p=>!p.withdrawn).length + ' jugadores activos';
+  document.getElementById('round-eyebrow').textContent = 'Ronda ' + round.number;
+
+  renderCarrusel(round);
+  renderResults(round, currentRoundIdx);
+
+  const active = state.players.filter(p => !p.withdrawn);
+  const standings = active.map(p => ({p, score: scoreOf(p)}))
+    .sort((a,b) => b.score - a.score || a.p.id - b.p.id);
+  const stTable = document.getElementById('standings-table');
+  let sHtml = '<tr><th>#</th><th>Jugador</th><th style="text-align:right;">Pts</th></tr>';
+  standings.forEach((s, i) => {
+    const avatar = i === 0 ? avatarHtml(s.p.id, null, 'crown-glow') : avatarHtml(s.p.id);
+    sHtml += `<tr style="animation-delay:${i*35}ms"><td class="pos">${i+1}</td><td>${i===0 ? '<span class="crown">&#9819;</span>' : ''}<span class="name-cell">${avatar}<span class="pname">${playerName(s.p.id)}</span></span></td><td class="pts">${s.score}</td></tr>`;
+  });
+  stTable.innerHTML = sHtml;
+
+  const histEl = document.getElementById('history-list');
+  let hHtml = '';
+  state.rounds.slice(0, -1).forEach(r => {
+    hHtml += `<details class="history-round"><summary>Ronda ${r.number}</summary>`;
+    r.pairings.forEach(pr => {
+      if(pr.bye){
+        hHtml += `<div class="history-row"><span>${nameWithAvatar(pr.p1, 'sm')}</span><b>Bye</b></div>`;
+      } else {
+        let resTxt = 'Tablas';
+        if(pr.result === 'white') resTxt = playerName(pr.p1) + ' gana';
+        else if(pr.result === 'black') resTxt = playerName(pr.p2) + ' gana';
+        hHtml += `<div class="history-row"><span>${nameWithAvatar(pr.p1, 'sm')} <span class="vs">vs</span> ${nameWithAvatar(pr.p2, 'sm')}</span><b>${resTxt}</b></div>`;
+      }
+    });
+    hHtml += `</details>`;
+  });
+  histEl.innerHTML = hHtml;
+
+  renderWithdrawPanel();
+}
+
+document.getElementById('player-input').addEventListener('keypress', e => {
+  if(e.key === 'Enter') addPlayer();
+});
+
+loadState();
+</script>
+</body>
+</html>

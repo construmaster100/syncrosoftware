@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DM Suministros · suministros de tecnología</title>
-<link rel="icon" href="img/logo/dm-web.jpg" type="image/jpeg">
+<link rel="icon" href="img/logo/dm-icono.png" type="image/png">
 <link rel="stylesheet" href="css/dm.css">
 </head>
 <body>
 <!-- DM SUMINISTROS con el formato del modelo KRAKEN (logo cuadrado, banner, barra de navegación, barra lateral y
      tarjetas). En el sitio no hay pestañas arriba: se llega a CONSTRUMASTER solo por Servicios.
-     Banner: guarde una imagen como img/banner.jpg y aparece sola en lugar del nombre. -->
+     Encabezado: la foto del local en el cuadro del logo y, de lado a lado, el banner con la cabecera del modelo
+     "programa" (logo, nombre y robot), del mismo alto; la barra de navegación va debajo, de lado a lado. -->
 <!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
 <nav class="pestanas" aria-label="Páginas">
   <div class="pestanas__fila">
@@ -22,49 +23,66 @@
   </div>
 </nav>
 <header class="site-header">
-  <a class="site-logo" href="index.html" title="Inicio"><img src="img/logo/dm-web.jpg" alt="DM Suministros · Mundo Gamer"></a>
-  <div class="site-banner" role="img" aria-label="Banner de DM Suministros">
-    <div class="banner-texto"><strong>DM SUMINISTROS</strong><span>Suministros de tecnología</span></div>
-    <img class="banner-img" src="img/banner.jpg" alt="" onerror="this.remove()">
+  <a class="site-logo site-logo--foto" href="index.html" title="Inicio"><img src="img/inicio/escaparate.webp" width="1600" height="824" alt="Local de DM Suministros y tecnología SAS"></a>
+  <!-- BANNER, de lado a lado: solo la cabecera del modelo "programa" (img/banner/cabecera-dm.webp; css/dm.css,
+       ENCABEZADO DE index.html). En el cuadro del logo, la foto del local con el alto del banner (su ancho sale de ese alto). -->
+  <div class="site-banner banner-dm" role="img" aria-label="DM Suministros y tecnología SAS">
+    <img class="banner-cabecera" src="img/banner/cabecera-dm.webp" width="3152" height="253" alt="">
   </div>
 </header>
 <nav class="topnav" aria-label="Secciones">
   <div class="topnav-links">
-    <a href="index.html" class="active" aria-current="page">Inicio</a>
-    <a href="#sec-catalogo">Catálogo</a>
-    <a href="#sec-servicios">Mantenimiento y software</a>
-    <a href="#sec-mundo-gamer"><span class="ico" style="--c:#a60eec"></span>Mundo gamer</a>
-    <!-- Torneo suizo: abre la aplicación en su carpeta (SYNCRO SOFTWARE/Torneo Suizo); no se copia al sitio. Cuando tenga
-         alojamiento, se cambia "../../../Torneo%20Suizo/index.html" por esa ruta. -->
-    <a href="../../../Torneo%20Suizo/index.html"><span class="ico" style="--c:#da291c"></span>Torneo suizo</a>
+    <a href="index.html" class="active" aria-current="page"><span class="ic ic-inicio"></span>Inicio</a>
+    <a href="#sec-catalogo"><span class="ic ic-catalogo"></span>Catálogo</a>
+    <a href="#sec-servicios"><span class="ic ic-servicio"></span>Mantenimiento y software</a>
+    <!-- Mundo gamer: pestaña en pages/mundo-gamer.html, con el formato de esta página y la aplicación Mundo Gamer
+         (portada, juegos y torneo suizo de ajedrez; carpeta torneo-suizo/, scripts en /js/torneo-suizo/) embebida en el main. -->
+    <a href="pages/mundo-gamer.html"><span class="ic ic-gamer"></span>Mundo gamer</a>
   </div>
   <details class="nav-grupo">
-    <summary>Servicios</summary>
+    <summary><span class="ic ic-ajustes"></span>Servicios</summary>
     <div class="nav-sub">
       <a href="../../index.html">CONSTRUMASTER</a>
     </div>
   </details>
 </nav>
 <div class="layout">
-<aside class="sidebar">
+<!-- BARRA LATERAL como el menú del modelo "programa": íconos (css/dm.css, ÍCONOS) y la página actual resaltada -->
+<aside class="sidebar sidebar--modelo">
+  <ul class="side-list">
+    <li><a href="index.html" aria-current="page"><span class="ic ic-inicio"></span>Inicio</a></li>
+  </ul>
   <h2>Catálogo</h2>
   <ul class="side-list">
-    <li><a href="#sec-portatiles"><span class="ico" style="--c:#2a78d6"></span>Portátiles y accesorios</a></li>
-    <li><a href="#sec-consolas"><span class="ico" style="--c:#9564d5"></span>Consolas</a></li>
-    <li><a href="#sec-electronica"><span class="ico" style="--c:#20a67a"></span>Electrónica</a></li>
+    <li><a href="#sec-portatiles"><span class="ic ic-portatil"></span>Portátiles y accesorios</a></li>
+    <li><a href="#sec-consolas"><span class="ic ic-gamer"></span>Consolas</a></li>
+    <li><a href="#sec-electronica"><span class="ic ic-electronica"></span>Electrónica</a></li>
   </ul>
   <h2>Servicios</h2>
   <ul class="side-list">
-    <li><a href="#sec-mantenimiento"><span class="ico" style="--c:#ef604e"></span>Mantenimiento</a></li>
-    <li><a href="#sec-software"><span class="ico" style="--c:#2a78d6"></span>Software y programas</a></li>
-    <li><a href="#sec-mundo-gamer"><span class="ico" style="--c:#a60eec"></span>Mundo gamer</a></li>
-    <li><a href="#sec-torneo-suizo"><span class="ico" style="--c:#da291c"></span>Torneo suizo</a></li>
+    <li><a href="#sec-mantenimiento"><span class="ic ic-servicio"></span>Mantenimiento</a></li>
+    <li><a href="#sec-software"><span class="ic ic-software"></span>Software y programas</a></li>
+    <li><a href="pages/mundo-gamer.html"><span class="ic ic-gamer"></span>Mundo gamer</a></li>
   </ul>
   <div class="side-foot">DM Suministros · suministros de tecnología.</div>
 </aside>
 <main>
-<h1>DM Suministros · suministros de tecnología</h1>
-<p class="subtitle">Catálogo: portátiles y accesorios, consolas y electrónica. Mantenimiento, software y programas de computadora, mundo gamer y torneo suizo.</p>
+<!-- PANEL DE INICIO: réplica del modelo pages/DM suministros/programa.png, solo los botones; los íconos están
+     recortados de esa imagen (img/inicio/programa/). Cada botón lleva a su sección o a Mundo gamer. -->
+<h1 class="solo-lector">DM Suministros y tecnología SAS</h1>
+<section class="dm-panel" aria-label="Lo que ofrecemos">
+  <div class="dm-panel__fila dm-panel__fila--3">
+    <a class="dm-tile" href="#sec-portatiles"><img src="img/inicio/programa/perifericos.webp" alt=""><span>Periféricos</span></a>
+    <a class="dm-tile" href="#sec-electronica"><img src="img/inicio/programa/impresoras.webp" alt=""><span>Impresoras</span></a>
+    <a class="dm-tile" href="#sec-portatiles"><img src="img/inicio/programa/computadores.webp" alt=""><span>Computadores</span></a>
+  </div>
+  <div class="dm-panel__fila dm-panel__fila--4">
+    <a class="dm-tile" href="pages/mundo-gamer.html"><img src="img/inicio/programa/linea-gamer.webp" alt=""><span>Línea Gamer</span></a>
+    <a class="dm-tile" href="#sec-electronica"><img src="img/inicio/programa/redes.webp" alt=""><span>Redes</span></a>
+    <a class="dm-tile" href="#sec-software"><img src="img/inicio/programa/software.webp" alt=""><span>Software</span></a>
+    <a class="dm-tile" href="#sec-mantenimiento"><img src="img/inicio/programa/servicio.webp" alt=""><span>Centro de Servicio Técnico</span></a>
+  </div>
+</section>
 
 <!-- CATÁLOGO: una tarjeta por línea. Para ponerle foto, dentro de <div class="card-img"></div> escriba
      <img src="img/productos/NOMBRE.jpg" alt="">  (las fotos van en la carpeta img/productos/) -->
@@ -83,8 +101,7 @@
   <div class="dm-grid">
     <article class="dm-card" id="sec-mantenimiento" style="--c:#ef604e"><div class="card-img"></div><h3><span class="ico"></span>Mantenimiento</h3></article>
     <article class="dm-card" id="sec-software" style="--c:#2a78d6"><div class="card-img"></div><h3><span class="ico"></span>Software y programas de computadora</h3></article>
-    <article class="dm-card" id="sec-mundo-gamer" style="--c:#a60eec"><div class="card-img"></div><h3><span class="ico"></span>Mundo gamer</h3></article>
-    <article class="dm-card" id="sec-torneo-suizo" style="--c:#da291c"><div class="card-img"></div><h3><span class="ico"></span>Torneo suizo</h3></article>
+    <a class="dm-card" id="sec-mundo-gamer" href="pages/mundo-gamer.html" style="--c:#a60eec"><div class="card-img"><img src="torneo-suizo/img/portada/coliseo-mini.webp" alt=""></div><h3><span class="ico"></span>Mundo gamer</h3></a>
   </div>
 </section>
 

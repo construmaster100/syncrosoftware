@@ -1,0 +1,313 @@
+/*
+ * tema.css: estilo gráfico común de todas las páginas (portada, torneo, perfil y tablero).
+ *   Mesa verde y oro: fondo de paño verde oscuro, marcos dorados, títulos Fraunces.
+ *   Botones "pieza": ORO (acción principal) y MÁRMOL NEGRO con filo dorado (secundaria),
+ *   con el mismo biselado que los adornos dorados de las piezas.
+ * Se carga después de los estilos propios de cada página para unificarlos.
+ */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Orbitron:wght@600;700;900&display=swap');
+
+/* Copia de DM SUMINISTROS (Mundo Gamer MG): el fondo es MORADO Y NEGRO con luces de neón, como el póster MG,
+   en lugar del paño verde del original. Los dorados (botones, marcos, títulos) se conservan. */
+:root{
+  --t-bg:#0d0718;
+  --t-bg-2:#170d2b;
+  --t-bg-3:#22123d;
+  --t-bg-deep:#05030c;
+  --t-ink:#eee7d4;
+  --t-ink-dim:#c4b8dc;
+  --t-gold:#c79a3e;
+  --t-gold-hi:#f0cf7a;
+  --t-gold-lo:#8a6f34;
+  --t-line:rgba(214,190,255,.16);
+  --t-title:'Fraunces',Georgia,serif;
+  --t-text:'Inter',system-ui,sans-serif;
+  /* Escena de neón: luz morada arriba, azul a la izquierda y magenta a la derecha, sobre negro, y el piso de
+     cuadrícula (img/suelo-neon.svg) abajo */
+  --t-luces:
+    radial-gradient(ellipse 70% 50% at 50% -5%, rgba(138,43,255,.40), transparent 70%),
+    radial-gradient(ellipse 45% 55% at -5% 55%, rgba(61,92,255,.30), transparent 70%),
+    radial-gradient(ellipse 45% 55% at 105% 60%, rgba(212,19,247,.24), transparent 70%);
+  --t-negro:linear-gradient(180deg, #0c0620 0%, #05030c 55%, #080416 100%);
+  --t-fondo:var(--t-luces), url("../img/suelo-neon.svg") center bottom / 100% 38% no-repeat, var(--t-negro);
+  /* variables propias de cada página, del verde al morado */
+  --board-dark:#0d0718; --board-panel:#170d2b; --ink-dim:#c4b8dc; --line:rgba(214,190,255,.16);
+  --bg:#0d0718; --bg-deep:#05030c; --panel:#170d2b;
+}
+
+/* ---------- Botones "pieza" ---------- */
+.t-oro,
+.pg-ajedrez .btn-jugar,
+.pg-torneo .btn-tablero:not(.btn-perfil):not(.btn-iniciar),
+.pg-torneo button.primary,
+.pg-perfil .btn:not(.sec),
+.pg-tablero button.btn.primary{
+  background:linear-gradient(180deg,#f6dc93 0%,#e0b456 38%,#c08f33 72%,#9c6f22 100%);
+  color:#2a1a07;
+  border:1px solid #7d5412;
+  text-shadow:0 1px 0 rgba(255,238,180,.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255,246,214,.9),
+    inset 0 -2px 0 rgba(96,62,12,.45),
+    0 3px 0 #6e4b10,
+    0 10px 18px -8px rgba(0,0,0,.75);
+}
+.t-marmol,
+.pg-ajedrez .btn-registro,
+.pg-torneo .btn-perfil,
+.pg-torneo .btn-iniciar,
+.pg-torneo button.ghost,
+.pg-perfil .btn.sec,
+.pg-tablero button.btn:not(.primary),
+.pg-tablero .tablero-nav a:not(.nav-perfil){
+  background:linear-gradient(180deg,#45443f 0%,#26251f 45%,#15140f 100%);
+  color:var(--t-gold-hi);
+  border:1px solid var(--t-gold);
+  text-shadow:0 1px 1px rgba(0,0,0,.7);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.14),
+    inset 0 -2px 0 rgba(0,0,0,.5),
+    0 3px 0 #0a0a08,
+    0 10px 18px -8px rgba(0,0,0,.75);
+}
+.t-oro:hover,.t-marmol:hover,
+.pg-ajedrez .btn-portada:hover,
+.pg-torneo .btn-tablero:hover,.pg-torneo button.primary:hover,.pg-torneo button.ghost:hover,
+.pg-perfil .btn:hover,
+.pg-tablero button.btn:hover:not(:disabled),.pg-tablero .tablero-nav a:hover{
+  filter:brightness(1.1);
+}
+
+/* ---------- Marcos dorados ---------- */
+.t-marco{
+  border:2px solid var(--t-gold);
+  box-shadow:
+    0 0 0 5px var(--t-bg-deep),
+    0 0 0 6px var(--t-gold-lo),
+    0 28px 55px -20px rgba(0,0,0,.85);
+}
+
+/* ---------- Tablero interactivo: de la paleta marrón a morado, negro y oro ---------- */
+.pg-tablero{
+  --bg:var(--t-bg);--panel:var(--t-bg-2);--panel-2:var(--t-bg-3);
+  --line:var(--t-gold-lo);--gold:var(--t-gold);--gold-2:var(--t-gold-hi);
+  --cream:var(--t-ink);--muted:var(--t-ink-dim);
+  background:var(--t-fondo);background-attachment:fixed;
+}
+.pg-tablero h1{font-family:var(--t-title);font-weight:600;}
+.pg-tablero .board-frame{background:rgba(12,6,24,.72);}
+.pg-tablero .card{background:rgba(26,14,46,.88);}
+.pg-tablero .turn-pill{background:var(--t-bg-2);}
+.pg-tablero select,.pg-tablero input[type=text]{background:#140b24;}
+.pg-tablero .uci-log{background:#0a0514;border-color:var(--t-gold-lo);}
+.pg-tablero .eval-bar{background:#0a0514;border-color:var(--t-gold-lo);}
+.pg-tablero .promo-box{background:var(--t-bg-2);}
+.pg-tablero .promo-options button{background:#140b24;}
+.pg-tablero .promo-options button:hover{background:var(--t-bg-3);}
+.pg-tablero .banner{background:rgba(12,6,24,.94);}
+
+/* ---------- Torneo y perfil: paneles morados sobre la escena de neón ---------- */
+.pg-torneo{background:url("../img/suelo-neon.svg") center bottom / 100% 38% no-repeat, var(--t-negro);background-attachment:fixed;}
+.pg-torneo::before{background:var(--t-luces);}
+.pg-torneo .roster{background:rgba(10,5,20,.85);}
+.pg-torneo .roster-list li{background:linear-gradient(180deg,rgba(52,26,88,.88),rgba(24,12,42,.88));}
+.pg-torneo .rank-remove{background:rgba(10,5,20,.92);}
+.pg-torneo .results-card{background:rgba(14,7,28,.55);}
+.pg-torneo .plaque{background:linear-gradient(180deg,#2c1650,#170d2b);}
+.pg-torneo .board-emblem{background:#0a0514;}
+.pg-torneo .avatar{background:radial-gradient(circle at 34% 28%, #3a2160, #0f0820 75%);}
+.pg-torneo .mesa-num{background:radial-gradient(circle at 35% 30%, #2c1850, var(--board-dark) 75%);}
+/* Jugadores: el piloto MG de cada uno, sobre su plataforma, en las tarjetas de las mesas, con la luz de su color */
+.pg-torneo .knight{width:calc(var(--h) * .6);}
+.pg-torneo .knight.xl{--h:140px;}
+.pg-torneo .knight img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.6)) drop-shadow(0 0 12px color-mix(in srgb, var(--c) 45%, transparent));}
+.pg-torneo .pair-duel .vs{font-size:17px;color:#efc6ff;text-shadow:0 0 6px rgba(176,77,255,.95), 0 0 14px rgba(176,77,255,.6);}
+.pg-torneo .roster-list .heraldica{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(176,77,255,.35));}
+.pg-perfil{background:var(--t-fondo);background-attachment:fixed;}
+.pg-perfil .navbar{background:rgba(10,5,20,.92);}
+.pg-perfil .campo input{background:#140b24;}
+
+/* ---------- Secciones de cada juego (ajedrez.html, fifa.html, mortal-kombat.html, blur.html) ---------- */
+/* Fondo: escena de neón morada y negra con el piso de cuadrícula (como el póster MG) */
+.pg-ajedrez,.pg-juego{background:#05030c;}
+.muro-iso{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:var(--t-luces), url("../img/suelo-neon.svg") center bottom / 100% 46% no-repeat, var(--t-negro);
+}
+/* Viñeta para centrar la mirada en la portada */
+.muro-iso::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,.45) 100%);
+}
+/* Sobre el fondo oscuro, las piezas y la fachada llevan sombra y un brillo morado suave */
+.pg-ajedrez .deco{filter:drop-shadow(0 12px 12px rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(150,60,255,.25));}
+.pg-ajedrez .hero{background:linear-gradient(180deg,#2c1650,#0d0718);
+  box-shadow:0 0 0 5px #0d0718, 0 0 0 6px var(--t-gold-lo), 0 0 40px -6px rgba(150,60,255,.55), 0 26px 44px -16px rgba(0,0,0,.8);}
+.pg-ajedrez .portada{position:relative;z-index:1;}
+
+
+/* Laterales: estandarte y trofeo en cada costado, a partir de 250 px del borde superior.
+   La portada se estrecha para dejarles siempre su columna libre. */
+.pg-ajedrez{--lado:clamp(110px, calc((100vw - 1080px) / 2 - 24px), 260px);}
+.pg-ajedrez .portada{width:min(1080px, calc(100vw - 2 * var(--lado) - 48px));}
+.pg-ajedrez .repisa img{max-width:31%;object-fit:contain;}
+.lateral{
+  position:fixed;z-index:0;pointer-events:none;
+  top:250px;bottom:18px;
+  width:var(--lado);
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:14px;
+}
+.lateral.izq{left:12px;}
+.lateral.der{right:12px;}
+.estandarte-lado{
+  height:min(300px, calc((100vh - 290px) * .58));width:auto;max-width:100%;
+  transform-origin:50% 4%;
+  filter:drop-shadow(0 16px 18px rgba(0,0,0,.75));
+  animation:ondear 7s ease-in-out infinite alternate;
+}
+.lateral.der .estandarte-lado{animation-delay:-3.5s;}
+.trofeo-lado{
+  height:min(220px, calc((100vh - 290px) * .38));width:auto;max-width:100%;
+  filter:drop-shadow(0 0 18px rgba(255,200,90,.35)) drop-shadow(0 14px 14px rgba(0,0,0,.7));
+}
+@keyframes ondear{
+  from{transform:rotate(-1.2deg) skewX(.6deg);}
+  to{transform:rotate(1.2deg) skewX(-.6deg);}
+}
+@media (max-width:860px){ .lateral{display:none;} .pg-ajedrez .portada{width:calc(100% - 48px);} }
+
+/* ---------- Letrero de neón cyberpunk: MUNDO GAMER · TORNEOS en la portada y el nombre del juego en cada sección ----------
+   Panel oscuro con líneas de pantalla, borde de neón cian → violeta → magenta y esquinas de visor. */
+.letrero{
+  --neon-a:#29b6ff; --neon-b:#a64dff; --neon-c:#ff4df2;
+  position:relative;
+  padding:clamp(16px,2.6vh,28px) clamp(18px,3vw,44px) clamp(16px,2.4vh,26px);
+  border-radius:16px;
+  text-align:center;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse 75% 120% at 50% 0%, rgba(166,77,255,.30), transparent 70%),
+    linear-gradient(180deg, rgba(24,12,48,.88), rgba(6,3,14,.92));
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  box-shadow:
+    0 0 26px rgba(166,77,255,.5),
+    0 0 70px -12px rgba(41,182,255,.45),
+    inset 0 0 30px rgba(166,77,255,.18),
+    0 26px 50px -22px rgba(0,0,0,.95);
+}
+.letrero::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  background:linear-gradient(90deg,var(--neon-a),var(--neon-b) 50%,var(--neon-c));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.letrero::after{
+  --l:28px;--g:3px;
+  content:"";position:absolute;inset:-9px;pointer-events:none;
+  background:
+    linear-gradient(var(--neon-a),var(--neon-a)) left top / var(--l) var(--g),
+    linear-gradient(var(--neon-a),var(--neon-a)) left top / var(--g) var(--l),
+    linear-gradient(var(--neon-a),var(--neon-a)) left bottom / var(--l) var(--g),
+    linear-gradient(var(--neon-a),var(--neon-a)) left bottom / var(--g) var(--l),
+    linear-gradient(var(--neon-c),var(--neon-c)) right top / var(--l) var(--g),
+    linear-gradient(var(--neon-c),var(--neon-c)) right top / var(--g) var(--l),
+    linear-gradient(var(--neon-c),var(--neon-c)) right bottom / var(--l) var(--g),
+    linear-gradient(var(--neon-c),var(--neon-c)) right bottom / var(--g) var(--l);
+  background-repeat:no-repeat;
+  filter:drop-shadow(0 0 5px rgba(166,77,255,.9));
+}
+.letrero .titulo{margin:0;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,1.3vh,13px);}
+/* letras de tubo de neón: núcleo claro y halo magenta y violeta, con un parpadeo de vez en cuando */
+.titulo-mg{
+  font:900 clamp(28px,4.4vw,60px)/1 'Orbitron',var(--t-text);
+  letter-spacing:.08em;padding-left:.08em;
+  background:linear-gradient(90deg,#8fe3ff 0%,#d9b3ff 45%,#ff8bf3 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 2px rgba(255,255,255,.7)) drop-shadow(0 0 10px rgba(255,77,242,.75)) drop-shadow(0 0 24px rgba(166,77,255,.7));
+  animation:parpadeo 7s 1.5s linear infinite;
+}
+.titulo-sub{
+  display:flex;align-items:center;gap:14px;
+  font:700 clamp(12px,1.5vw,19px)/1 'Orbitron',var(--t-text);
+  letter-spacing:.6em;color:#c9f6ff;
+  text-shadow:0 0 6px #29b6ff, 0 0 16px rgba(41,182,255,.85);
+}
+.titulo-sub::before,.titulo-sub::after{
+  content:"";width:clamp(22px,5vw,70px);height:2px;border-radius:2px;
+  background:linear-gradient(90deg,transparent,#29b6ff);box-shadow:0 0 8px #29b6ff;
+}
+.titulo-sub::after{transform:scaleX(-1);margin-left:-.6em;}   /* compensa el espacio tras la última letra */
+@keyframes parpadeo{
+  0%,19%,21.5%,23%,100%{opacity:1;}
+  20%,22.5%{opacity:.45;}
+}
+
+/* Botón de neón: cada juego de la portada y los botones de las secciones. --c es su color. */
+.btn-neon{
+  --c:#a64dff;
+  position:relative;
+  display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  min-height:58px;padding:12px 14px;
+  border:1.5px solid var(--c);border-radius:10px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--c) 26%, rgba(8,4,18,.9)), rgba(8,4,18,.92));
+  color:#fff;text-decoration:none;text-align:center;
+  font:700 clamp(12px,1.2vw,16px)/1.15 'Orbitron',var(--t-text);letter-spacing:.08em;
+  text-shadow:0 0 8px var(--c);
+  box-shadow:0 0 12px color-mix(in srgb, var(--c) 55%, transparent), inset 0 0 14px color-mix(in srgb, var(--c) 28%, transparent);
+  cursor:pointer;
+  transition:transform .15s, box-shadow .15s, filter .15s;
+}
+.btn-neon small{
+  font:600 10px/1 var(--t-text);letter-spacing:.2em;text-transform:uppercase;
+  color:color-mix(in srgb, var(--c) 55%, #fff);text-shadow:none;
+}
+.btn-neon:hover{transform:translateY(-2px);box-shadow:0 0 22px var(--c), inset 0 0 20px color-mix(in srgb, var(--c) 45%, transparent);}
+.btn-neon:active,.btn-neon.pulsado{transform:scale(.96);filter:brightness(1.2);}
+.btn-neon:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+.btn-neon.rebote{animation:rebote .45s cubic-bezier(.34,1.56,.64,1);}
+@keyframes rebote{
+  0%{transform:scale(1);}
+  30%{transform:scale(.92);}
+  60%{transform:scale(1.06);}
+  100%{transform:scale(1);}
+}
+
+/* Volver a la portada de juegos */
+.volver{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 14px;border-radius:999px;
+  border:1px solid rgba(41,182,255,.7);background:rgba(6,3,14,.75);
+  color:#c9f6ff;text-decoration:none;
+  font:700 12px/1 'Orbitron',var(--t-text);letter-spacing:.14em;
+  text-shadow:0 0 6px #29b6ff;box-shadow:0 0 10px rgba(41,182,255,.35);
+  transition:box-shadow .15s, transform .15s;
+}
+.volver:hover{box-shadow:0 0 18px rgba(41,182,255,.75);transform:translateX(-2px);}
+.volver:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+
+/* Aviso breve (por ejemplo, "próximamente") abajo al centro */
+.aviso-neon{
+  position:fixed;left:50%;bottom:28px;z-index:50;
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  max-width:calc(100% - 32px);padding:12px 20px;border-radius:10px;
+  background:rgba(8,4,18,.94);border:1px solid #ff4df2;color:#fff;
+  font:600 14px/1.35 var(--t-text);text-align:center;
+  box-shadow:0 0 18px rgba(255,77,242,.55);
+  transition:opacity .25s, transform .25s;
+}
+.aviso-neon.visible{opacity:1;transform:translate(-50%,0);}
+
+/* ---------- Pestañas de arriba: solo para editar (doble clic); en construmaster.co el servidor las quita ---------- */
+.pestanas{position:relative;z-index:6000;background:#050714;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;}
+.pestanas__fila{display:flex;gap:4px;padding:6px 12px 0;overflow-x:auto;}
+.pestanas a{padding:7px 16px;border-radius:8px 8px 0 0;font-size:13px;font-weight:600;letter-spacing:.06em;
+  text-decoration:none;color:#b9b3d6;white-space:nowrap;}
+.pestanas a:hover{color:#fff;background:#1d1838;}
+.pestanas a[aria-current]{background:#a60eec;color:#fff;}
+.embebido .pestanas{display:none;}   /* dentro de la pestaña Mundo Gamer de DM SUMINISTROS */
+/* En el recuadro de DM SUMINISTROS el torneo tiene menos ancho que la pantalla: la columna de Mesas toma el ancho
+   que necesita (236 px) y los márgenes se reducen para que no se corte por la derecha */
+.embebido body.pg-torneo{padding-left:16px;padding-right:16px;}
+.embebido .pg-torneo .stage{--side-left-w:clamp(260px,24vw,420px);--side-w:clamp(236px,15vw,250px);gap:16px;}
+.pg-torneo .pestanas{margin:-32px -20px 24px;}
+.pg-tablero .pestanas{margin:0 calc(-1 * clamp(14px,3vw,32px));}
