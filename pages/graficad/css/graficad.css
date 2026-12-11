@@ -12,21 +12,30 @@
              text-align: center; padding: 44px 0 40px; }
 .g-portada h1 { margin: 0; }
 
-/* tarjeta: rectángulo con bordes redondeados, mitad logo y mitad botones en columna */
-.g-tarjeta { display: grid; grid-template-columns: 1fr 1fr; max-width: 820px; margin: 0 auto; border-radius: 28px; overflow: hidden;
+/* tarjeta: rectángulo con bordes redondeados: a la izquierda el logo y a la derecha los botones en columna.
+   El logo tiene el mismo alto que la columna de botones: js/graficad.js mide esa columna y pone el ancho del logo
+   en --ancho-logo (sin recortarlo); la tarjeta se ensancha lo necesario.
+   --o es el alto de una opción; los demás altos y espacios de la columna son proporcionales a él. En computador,
+   js/graficad.js lo reduce (hasta 30 px) para que la tarjeta quepa entera en la pantalla sin desplazarse. */
+.g-tarjeta { --o: 44px; display: grid; grid-template-columns: var(--ancho-logo, 410px) minmax(336px, 410px);
+             max-width: calc(var(--ancho-logo, 410px) + 410px); margin: 0 auto; border-radius: 28px; overflow: hidden;
              background: #fff; box-shadow: 0 18px 40px rgba(0, 40, 25, .45); }
-.g-tarjeta__logo { background: #0a8a5f; }
-.g-tarjeta__logo img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.g-tarjeta__botones { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 34px 28px;
+/* el logo va arriba y entero; si queda un espacio debajo, sigue el verde oscuro del pie del logo */
+.g-tarjeta__logo { background: #015e43; }
+.g-tarjeta__logo img { display: block; width: 100%; height: auto; }
+.g-tarjeta__botones { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: calc(var(--o) * .77) 28px;
                       background: linear-gradient(180deg, #ffffff 0%, #eef7f2 100%); }
-.g-tarjeta__botones .g-servicios { flex-direction: column; align-items: stretch; width: min(100%, 280px); gap: 16px; }
-.g-tarjeta__botones .g-boton { display: block; width: 100%; }
-@media (max-width: 640px) { .g-tarjeta { grid-template-columns: 1fr; } }
+.g-tarjeta__botones .g-servicios { flex-direction: column; flex-wrap: nowrap; align-items: stretch; width: min(100%, 280px); gap: calc(var(--o) * .64); }
+.g-tarjeta__botones .g-boton { display: flex; justify-content: center; align-items: center; width: 100%; height: calc(var(--o) * 1.475);
+                               margin: 0; padding: 0 12px; line-height: 1; white-space: nowrap;
+                               transition: height .5s cubic-bezier(.34, 1.56, .64, 1), transform .12s, box-shadow .12s,
+                                           border-bottom-width .12s; }
+/* celular y tableta: el logo arriba y los botones debajo */
+@media (max-width: 1023px) { .g-tarjeta { grid-template-columns: minmax(0, 1fr); max-width: 460px; } }
 .g-lema { max-width: 680px; margin: 26px auto 0; font-size: 19px; color: #e2f4eb; }
 
 .g-seccion { padding: 40px 0 56px; text-align: center; }
 .g-texto { max-width: 760px; margin: 0 auto 34px; font-size: 18px; color: #22352c; }
-.g-titulo { margin: 0 0 14px; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--verde-oscuro); }
 .g-servicios { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
 
 /* botones verdes con letra blanca, sombra y relieve (borde inferior oscuro y brillo arriba) */
@@ -40,6 +49,180 @@
                  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .4), inset 0 -2px 0 rgba(0, 0, 0, .12), 0 12px 22px rgba(2, 60, 40, .4); }
 .g-boton:active { transform: translateY(3px); border-bottom-width: 2px;
                   box-shadow: inset 0 2px 4px rgba(0, 0, 0, .25), 0 3px 6px rgba(2, 60, 40, .3); }
+/* opciones: siempre a la vista debajo de su botón verde. Son botones de tono blanco grisáceo con relieve, todos del
+   mismo tamaño y más pequeños que el botón verde; el precio (<b>) va a la derecha. La letra parte de 17 px y
+   js/graficad.js la achica si un texto no cabe; todas las opciones de una misma lista llevan el mismo tamaño. */
+.g-servicio { display: grid; grid-template-rows: auto 1fr; transition: grid-template-rows .45s ease; }
+.g-opciones { list-style: none; width: 90%; min-height: 0; margin: calc(var(--o) * .27) auto 0; padding: 0; display: grid;
+              grid-template-columns: minmax(0, 1fr); gap: calc(var(--o) * .18); transition: margin .45s ease, opacity .25s .2s; }
+.g-opciones > li { display: flex; justify-content: center; align-items: center; gap: 8px; height: var(--o); padding: 0 12px;
+                   border: 1px solid #cfd4d2; border-bottom: 4px solid #9ba3a0; border-radius: 10px;
+                   background: linear-gradient(180deg, #fbfbfb 0%, #e4e7e6 100%); color: var(--verde-oscuro);
+                   font-size: 17px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+                   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 4px 8px rgba(40, 50, 45, .18);
+                   transition: transform .12s, box-shadow .12s, border-bottom-width .12s; }
+.g-opciones > li:hover { transform: translateY(-2px); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .8), 0 8px 14px rgba(40, 50, 45, .22); }
+.g-opciones > li:active { transform: translateY(2px); border-bottom-width: 2px; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .15); }
+.g-opciones > li:has(b) { justify-content: space-between; }
+.g-opciones b { padding: 1px 8px; border-radius: 6px; background: var(--verde); color: #fff; }
+
+/* PLANO: al tocarlo, el botón cambia de tamaño con efecto elástico: se ensancha hasta el ancho del botón verde y crece
+   hacia abajo con los tipos de plano adentro. Al mismo tiempo el otro grupo (IMPRIMIR) se comprime: su botón verde se
+   hace más bajo y sus opciones se recogen. Lo que crece PLANO es lo mismo que se comprime IMPRIMIR (medidas en --o),
+   así la tarjeta no cambia de tamaño. Al cerrarlo todo vuelve, también con efecto elástico. */
+.g-opciones > li.g-plano { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 0fr; gap: 0;
+                           place-content: stretch; place-items: stretch; height: auto; padding: 0;
+                           transition: grid-template-rows .45s ease, margin .5s cubic-bezier(.34, 1.56, .64, 1),
+                                       transform .12s, box-shadow .12s, border-bottom-width .12s; }
+.g-opciones > li.g-plano:has(> [aria-expanded="true"]) { grid-template-rows: auto 1fr; margin-inline: calc(-100% / 18);
+                                                         transform: none; animation: g-elastico .6s ease-out; }
+.g-abre { all: unset; box-sizing: border-box; display: flex; justify-content: center; align-items: center; gap: .4em;
+          width: 100%; height: calc(var(--o) - 5px); padding: 0 12px; cursor: pointer; }
+.g-abre::after { content: "▾"; font-size: .8em; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.g-abre[aria-expanded="true"]::after { transform: rotate(180deg); }
+.g-abre:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; border-radius: 10px; }
+@keyframes g-elastico {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.04, .97); }
+  55% { transform: scale(.98, 1.02); }
+  78% { transform: scale(1.01, .995); }
+  100% { transform: scale(1); }
+}
+
+/* tipos de plano, dentro de PLANO: botones blancos más bajos que las opciones, todos con la misma letra; entran
+   uno tras otro */
+.g-tipos { min-height: 0; overflow: hidden; list-style: none; margin: 0; padding: 0 calc(var(--o) * .16); display: grid;
+           grid-template-columns: minmax(0, 1fr); gap: calc(var(--o) * .12); visibility: hidden; transition: visibility 0s .45s; }
+.g-abre[aria-expanded="true"] + .g-tipos, .g-boton:has(> [aria-expanded="true"]) + .g-tipos { visibility: visible; transition: none; }
+.g-tipos > li { display: flex; justify-content: center; align-items: center; height: calc(var(--o) * .7); padding: 0 10px;
+                border: 1px solid #cfd4d2; border-bottom: 3px solid #9ba3a0; border-radius: 8px;
+                background: linear-gradient(180deg, #ffffff 0%, #eef0ef 100%); color: var(--verde-oscuro);
+                font-size: 15px; font-weight: 700; line-height: 1.2; white-space: nowrap;
+                opacity: 0; transform: translateY(-8px);
+                transition: opacity .2s, transform .4s cubic-bezier(.34, 1.56, .64, 1); }
+.g-tipos > li:first-child { margin-top: calc(var(--o) * .1); }
+.g-tipos > li:last-child { margin-bottom: calc(var(--o) * .225); }
+.g-tipos > li:hover { border-color: var(--verde); color: var(--verde); }
+.g-abre[aria-expanded="true"] + .g-tipos > li, .g-boton:has(> [aria-expanded="true"]) + .g-tipos > li { opacity: 1; transform: none; }
+:is(.g-abre[aria-expanded="true"], .g-boton:has(> [aria-expanded="true"])) + .g-tipos > li:nth-child(2) { transition-delay: .05s; }
+:is(.g-abre[aria-expanded="true"], .g-boton:has(> [aria-expanded="true"])) + .g-tipos > li:nth-child(3) { transition-delay: .1s; }
+:is(.g-abre[aria-expanded="true"], .g-boton:has(> [aria-expanded="true"])) + .g-tipos > li:nth-child(4) { transition-delay: .15s; }
+:is(.g-abre[aria-expanded="true"], .g-boton:has(> [aria-expanded="true"])) + .g-tipos > li:nth-child(5) { transition-delay: .2s; }
+:is(.g-abre[aria-expanded="true"], .g-boton:has(> [aria-expanded="true"])) + .g-tipos > li:nth-child(n+6) { transition-delay: .25s; }
+
+/* ASESORÍA: al tocar el botón verde se despliega debajo, con efecto elástico, un cuadro con ARQUITECTO, INGENIERO
+   CIVIL y MERCADEO (botones blancos como los tipos de plano). Mientras tanto DIBUJAR/DIGITAR se comprime: lo que
+   crece el cuadro es lo mismo que se comprime (medidas en --o), así la tarjeta no cambia de tamaño. */
+.g-servicio.g-asesoria { grid-template-rows: auto 0fr; }
+.g-servicio.g-asesoria:has(> .g-boton > [aria-expanded="true"]) { grid-template-rows: auto 1fr; }
+.g-tarjeta__botones .g-boton:has(> .g-abre) { padding: 0; }
+.g-boton > .g-abre { height: 100%; }
+.g-asesoria > .g-tipos { width: 90%; margin: 0 auto; border-radius: 10px; background: linear-gradient(180deg, #fbfbfb 0%, #e4e7e6 100%);
+                         box-shadow: inset 0 0 0 1px #cfd4d2, inset 0 -4px 0 #9ba3a0, 0 4px 8px rgba(40, 50, 45, .18);
+                         transition: margin .5s cubic-bezier(.34, 1.56, .64, 1), visibility 0s .45s; }
+.g-asesoria > .g-boton:has(> [aria-expanded="true"]) + .g-tipos { margin-top: calc(var(--o) * .27); animation: g-elastico .6s ease-out; }
+.g-asesoria > .g-tipos > li { height: calc(var(--o) * .76); }
+
+/* el grupo que se comprime para dejar espacio: IMPRIMIR mientras PLANO está abierto y DIBUJAR/DIGITAR mientras
+   ASESORÍA está abierta. Su botón verde se hace más bajo y sus opciones se recogen. */
+.g-servicios:has(.g-plano [aria-expanded="true"]) > .g-imprimir,
+.g-servicios:has(.g-asesoria [aria-expanded="true"]) > .g-dibujar { grid-template-rows: auto 0fr; }
+.g-servicios:has(.g-plano [aria-expanded="true"]) > .g-imprimir > .g-boton,
+.g-servicios:has(.g-asesoria [aria-expanded="true"]) > .g-dibujar > .g-boton { height: calc(var(--o) * .8); }
+.g-servicios:has(.g-plano [aria-expanded="true"]) > .g-imprimir > .g-opciones,
+.g-servicios:has(.g-asesoria [aria-expanded="true"]) > .g-dibujar > .g-opciones {
+  margin-top: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: margin .45s ease, opacity .15s, visibility 0s .45s; }
+
+/* todas las opciones son botones que abren la ventana de pedido; el precio queda a la derecha */
+.g-opciones > li:has(> .g-abre-cuadro), .g-tipos > li:has(> .g-abre-cuadro) { padding: 0; }
+.g-abre-cuadro { all: unset; box-sizing: border-box; display: flex; justify-content: center; align-items: center;
+                 width: 100%; height: 100%; padding: 0 12px; cursor: pointer; }
+.g-abre-cuadro:has(b) { justify-content: space-between; gap: 8px; }
+.g-abre-cuadro:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; border-radius: 10px; }
+
+/* ventana de pedido: rectangular, como las ventanas de alerta de Windows, con el verde de GrafiCad
+   como color de acento: barra de título blanca con ícono, título y ✕ (roja al pasar el mouse), mensaje con ícono de
+   información y, abajo, franja gris con los botones a la derecha. */
+.g-ventana { width: min(94vw, 480px); max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); overflow: auto; padding: 0; border: 1px solid var(--verde); border-radius: 0; background: #fff;
+             color: #000; font: 14px/1.45 "Segoe UI", system-ui, sans-serif; box-shadow: 0 12px 40px rgba(0, 0, 0, .35); }
+.g-ventana[open] { animation: g-aparece .15s ease-out; }
+.g-ventana::backdrop { background: rgba(0, 0, 0, .25); }
+@keyframes g-aparece { from { opacity: 0; transform: scale(.96); } }
+.g-ventana form { margin: 0; }
+.g-ventana__barra { display: flex; align-items: center; gap: 8px; height: 32px; padding-left: 8px; background: #fff; }
+.g-ventana__barra img { width: 16px; height: 16px; object-fit: cover; }
+.g-ventana__titulo { flex: 1; margin: 0; overflow: hidden; font-size: 12px; font-weight: 400; white-space: nowrap; text-overflow: ellipsis; }
+.g-ventana__x { align-self: stretch; width: 46px; padding: 0; border: 0; background: transparent; color: #000; font-size: 13px;
+                cursor: pointer; }
+.g-ventana__x:hover { background: #e81123; color: #fff; }
+.g-ventana__x:active { background: #f1707a; color: #fff; }
+.g-ventana__cuerpo { display: flex; align-items: flex-start; gap: 14px; padding: 18px 24px 22px; }
+.g-ventana__icono { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+                    background: var(--verde); color: #fff; font: italic 700 20px/1 Georgia, "Times New Roman", serif; }
+.g-ventana__cuerpo p { margin: 4px 0 0; }
+.g-ventana__cuerpo b { display: block; margin-bottom: 2px; color: var(--verde-oscuro); font-size: 16px; font-weight: 600; }
+.g-ventana__botones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px;
+                      border-top: 1px solid #dfdfdf; background: #f0f0f0; }
+.g-ventana__botones button { min-width: 88px; height: 28px; padding: 0 12px; border: 1px solid #adadad; border-radius: 0;
+                             background: #e1e1e1; color: #000; font: inherit; font-size: 13px; cursor: pointer; }
+.g-ventana__botones button:hover { border-color: var(--verde); background: #e3f4ec; }
+.g-ventana__botones button:active { border-color: var(--verde-oscuro); background: #c8eadb; }
+.g-ventana__botones button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; border: 2px solid var(--verde); }
+.g-ventana__x:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.g-ventana__texto { flex: 1; min-width: 0; }
+.g-ventana__icono--listo { font: 700 18px/1 "Segoe UI", system-ui, sans-serif; }
+.g-ventana__botones a { display: inline-flex; justify-content: center; align-items: center; box-sizing: border-box;
+                        min-width: 88px; height: 28px; padding: 0 12px; border: 1px solid #adadad; background: #e1e1e1;
+                        color: #000; font-size: 13px; text-decoration: none; }
+.g-ventana__botones a:hover { border-color: var(--verde); background: #e3f4ec; }
+.g-ventana__botones a:focus-visible { outline: 1px dotted #000; outline-offset: -4px; border: 2px solid var(--verde); }
+/* ENVIAR: el botón principal, en verde */
+.g-ventana__botones .g-enviar { min-width: 110px; border-color: var(--verde-oscuro); background: var(--verde); color: #fff;
+                                font-weight: 700; letter-spacing: .06em; }
+.g-ventana__botones .g-enviar:hover { border-color: #01301f; background: var(--verde-oscuro); }
+.g-ventana__botones .g-enviar:active { background: #014a33; }
+.g-ventana__botones .g-enviar:disabled { border-color: #7fb9a3; background: #7fb9a3; cursor: progress; }
+
+/* campos del pedido, como los de Windows: rótulo arriba y casilla blanca con borde gris */
+.g-campo { display: grid; gap: 3px; margin-top: 10px; font-size: 13px; }
+.g-campo input:not([type="file"]), .g-campo textarea, .g-campo select { box-sizing: border-box; width: 100%; min-width: 0; padding: 4px 7px;
+                                                     border: 1px solid #7a7a7a; border-radius: 0; background: #fff; color: #000;
+                                                     font: inherit; font-size: 14px; }
+.g-campo input:not([type="file"]), .g-campo select { height: 30px; }
+.g-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.g-campo textarea { min-height: 66px; resize: vertical; }
+.g-campo input:focus, .g-campo textarea:focus, .g-campo select:focus { border-color: var(--verde); outline: 1px solid var(--verde); outline-offset: 0; }
+.g-adjunto { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.g-adjunto button { flex: none; height: 28px; padding: 0 12px; border: 1px solid #adadad; border-radius: 0; background: #e1e1e1;
+                    color: #000; font: inherit; font-size: 13px; cursor: pointer; }
+.g-adjunto button:hover { border-color: var(--verde); background: #e3f4ec; }
+.g-adjunto button:focus-visible { outline: 1px dotted #000; outline-offset: -4px; border: 2px solid var(--verde); }
+.g-adjunto__vista { flex: none; width: 34px; height: 34px; object-fit: cover; border: 1px solid #cfcfcf; }
+.g-adjunto__nombre { overflow: hidden; color: #444; white-space: nowrap; text-overflow: ellipsis; }
+.g-pago, .g-destino { margin: 12px 0 0; padding: 4px 10px 9px; border: 1px solid #d5d5d5; font-size: 13px; }
+.g-pago legend, .g-destino legend { padding: 0 4px; }
+.g-pago > label, .g-destino > label { display: inline-flex; align-items: center; gap: 5px; margin: 4px 16px 0 0; cursor: pointer; }
+.g-pago input[type="radio"], .g-destino input[type="radio"] { margin: 0; accent-color: var(--verde); }
+.g-pago .g-campo { margin-top: 8px; }
+.g-ventana .g-pago__recordatorio { margin-top: 8px; padding: 7px 10px; border-left: 3px solid #e0a800; background: #fff8e1;
+                                   font-size: 13px; }
+.g-ventana .g-pago__recordatorio b { color: #7a5a00; font-size: 14px; }
+.g-pedido__valor { display: block; color: var(--verde); font-weight: 600; }
+.g-pedido__valor:empty { display: none; }
+.g-pedido__aviso { margin: 8px 0 0; color: #c42b1c; font-size: 13px; }
+.g-pedido__aviso:empty { display: none; }
+.g-listo__imagen { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }
+.g-listo__vista { flex: none; width: 96px; max-height: 150px; object-fit: contain; object-position: top;
+                  border: 1px solid #cfcfcf; background: #f6f6f6; }
+.g-listo__imagen p { margin: 0; font-size: 13px; }
+
+/* mientras js/graficad.js mide la columna, y para quien pidió menos movimiento: sin animaciones */
+.g-quieto, .g-quieto * { transition: none !important; animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .g-tarjeta__botones *, .g-tarjeta__botones *::after, .g-ventana, .g-ventana::backdrop {
+    transition: none !important; animation: none !important; }
+}
+
 /* salida a CONSTRUMASTER: el mismo relieve, más pequeño y en verde oscuro */
 .g-salida { margin: 30px 0 0; }
 .g-boton--salida { min-width: 0; padding: 12px 22px; font-size: 14px; letter-spacing: .04em;

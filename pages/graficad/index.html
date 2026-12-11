@@ -7,10 +7,11 @@
 <link rel="icon" href="img/logo/graficad-web.jpg" type="image/jpeg">
 <link rel="stylesheet" href="../../css/estilos.css">
 <link rel="stylesheet" href="css/graficad.css">
+<script src="../../js/graficad.js" defer></script>
 </head>
 <body class="graficad">
 <!-- GRAFICAD: página limpia, con la identidad de su logo (verde y blanco). En el sitio no hay pestañas arriba ni
-     botón de volver: la única salida es el botón CONSTRUIR, que lleva a CONSTRUMASTER.
+     botón de volver, ni enlaces a otras páginas.
      Logo: img/logo/ (el original y graficad-web.jpg, la versión liviana que usa la página). -->
 <!-- PESTAÑAS: solo para editar. Se ven al abrir el archivo con doble clic; en construmaster.co el servidor (server.js) las quita y el usuario no las ve. -->
 <nav class="pestanas" aria-label="Páginas">
@@ -31,20 +32,238 @@
         <h1><img src="img/logo/graficad-web.jpg" alt="GrafiCad, Centro de Impresión" width="600" height="648"></h1>
       </div>
       <div class="g-tarjeta__botones">
-        <!-- SERVICIOS: botones verdes con relieve, uno por línea entre <li class="g-boton"> y </li> -->
-        <h2 class="g-titulo">Servicios</h2>
+        <!-- SERVICIOS: cada botón verde lleva debajo, siempre a la vista, sus opciones: botones gris claro, todos del
+             mismo tamaño. El nombre del botón verde va entre <h2 class="g-boton"> y </h2>; cada opción, entre <li> y </li>.
+             El precio va entre <b> y </b> y se ve a la derecha. Las opciones de una misma lista llevan todas el
+             mismo tamaño de letra, el que necesita la más larga para caber (js/graficad.js).
+             Al tocar PLANO, el botón crece con efecto elástico y muestra adentro los tipos de plano, mientras IMPRIMIR
+             se comprime para dejarle espacio. Al tocar ASESORÍA se despliega debajo un cuadro con las asesorías,
+             mientras DIBUJAR/DIGITAR se comprime; cada asesoría abre la ventana para asignar una cita. Todas las opciones (Documento, los planos de IMPRIMIR, IMAGEN y cada
+             tipo de plano) abren la misma ventana de pedido (al final de esta página): data-servicio es el servicio
+             que se ve en la ventana y va en el pedido; data-valor, su precio; data-nequi, que se paga por Nequi. -->
         <ul class="g-servicios">
-          <li class="g-boton">DIBUJAR</li>
-          <li class="g-boton">DIGITAR</li>
-          <li class="g-boton">IMPRIMIR</li>
-          <!-- CONSTRUIR: la única salida de la página, lleva a CONSTRUMASTER -->
-          <li><a class="g-boton" href="../../index.html" title="Ir a CONSTRUMASTER">CONSTRUIR</a></li>
+          <li class="g-servicio g-imprimir">
+            <h2 class="g-boton">IMPRIMIR</h2>
+            <ul class="g-opciones">
+              <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-pedido" aria-haspopup="dialog"
+                          data-servicio="Imprimir · Documento" data-nequi>Documento</button></li>
+              <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-pedido" aria-haspopup="dialog"
+                          data-servicio="Imprimir · Plano Medio Pliego 70×50" data-valor="$4.000" data-nequi>Plano Medio Pliego 70×50 <b>$4.000</b></button></li>
+              <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-pedido" aria-haspopup="dialog"
+                          data-servicio="Imprimir · Plano Pliego 100×70" data-valor="$5.000" data-nequi>Plano Pliego 100×70 <b>$5.000</b></button></li>
+            </ul>
+          </li>
+          <li class="g-servicio g-dibujar">
+            <h2 class="g-boton">DIBUJAR/DIGITAR</h2>
+            <ul class="g-opciones">
+              <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-pedido" aria-haspopup="dialog"
+                          data-servicio="Dibujar/Digitar · Imagen">IMAGEN</button></li>
+              <li class="g-plano">
+                <button type="button" class="g-abre" aria-expanded="false" aria-controls="g-tipos-plano">PLANO</button>
+                <!-- TIPOS DE PLANO: se ven dentro de PLANO al tocarlo. Cada tipo abre la ventana de pedido; el nombre del
+                     botón va entre <button ...> y </button>, y el que se ve en la ventana, en data-servicio. -->
+                <ul class="g-tipos" id="g-tipos-plano" aria-label="Tipos de plano">
+                  <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-pedido" aria-haspopup="dialog"
+                              data-servicio="Dibujar/Digitar · Plano Arquitectura">Arquitectura</button></li>
+                  <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-pedido" aria-haspopup="dialog"
+                              data-servicio="Dibujar/Digitar · Plano Taller">Taller</button></li>
+                  <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-pedido" aria-haspopup="dialog"
+                              data-servicio="Dibujar/Digitar · Plano Estructural">Estructural</button></li>
+                  <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-pedido" aria-haspopup="dialog"
+                              data-servicio="Dibujar/Digitar · Plano Hidráulico">Hidráulico</button></li>
+                  <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-pedido" aria-haspopup="dialog"
+                              data-servicio="Dibujar/Digitar · Plano Topográfico">Topográfico</button></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li class="g-servicio g-asesoria">
+            <h2 class="g-boton"><button type="button" class="g-abre" aria-expanded="false" aria-controls="g-tipos-asesoria">ASESORÍA</button></h2>
+            <!-- ASESORÍAS: se despliegan en un cuadro al tocar ASESORÍA. Cada una abre la ventana para asignar una cita;
+                 el nombre del botón va entre <button ...> y </button>, y el que se ve en la ventana, en data-asesoria. -->
+            <ul class="g-tipos" id="g-tipos-asesoria" aria-label="Asesorías">
+              <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-cita" aria-haspopup="dialog" data-asesoria="Arquitecto">ARQUITECTO</button></li>
+              <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-cita" aria-haspopup="dialog" data-asesoria="Ingeniero civil">INGENIERO CIVIL</button></li>
+              <li><button type="button" class="g-abre-cuadro" data-cuadro="g-cuadro-cita" aria-haspopup="dialog" data-asesoria="Mercadeo">MERCADEO</button></li>
+            </ul>
+          </li>
         </ul>
       </div>
     </div>
     <p class="g-lema">Publicidad digital, videos, edición de imágenes, impresión, ingeniería y software.</p>
   </div>
 </section>
+
+<!-- VENTANA DE PEDIDO: la misma para todas las opciones (Documento, los planos de IMPRIMIR, IMAGEN y cada tipo de
+     plano), como ventana de alerta de Windows: barra de título con la ✕, mensaje con ícono y, abajo, los botones.
+     Arriba dice el servicio y su valor. Pide, en este orden: número de WhatsApp, imagen o documento, correo
+     (opcional) y la descripción del servicio. En IMPRIMIR, al adjuntar el archivo aparece el pago por Nequi: "Ya pagué"
+     pide el comprobante y "Pagaré después" muestra el recordatorio.
+     Al tocar ENVIAR, js/graficad.js arma con todo una imagen compacta (servicio, imagen adjunta, descripción,
+     comprobante y datos del cliente) y abre el chat de WhatsApp del número elegido con el pedido ya escrito, en un
+     solo mensaje: el cliente lo envía desde su WhatsApp. Un enlace de WhatsApp solo lleva texto; la imagen va aparte:
+     en computador queda copiada para pegarla en el chat (Ctrl+V) y en celular se manda con "Compartir imagen".
+     "Cerrar", la ✕, Esc o tocar fuera de la ventana la cierran. -->
+<dialog class="g-ventana" id="g-cuadro-pedido" aria-labelledby="g-pedido-titulo" aria-describedby="g-pedido-texto">
+  <form class="g-pedido" method="dialog">
+    <div class="g-ventana__barra">
+      <img src="img/logo/graficad-web.jpg" alt="" width="16" height="16">
+      <h2 class="g-ventana__titulo" id="g-pedido-titulo">GrafiCad · <span class="g-pedido__servicio"></span></h2>
+      <button type="button" class="g-ventana__x" data-cerrar aria-label="Cerrar">✕</button>
+    </div>
+
+    <!-- PASO 1: los datos del pedido -->
+    <div class="g-ventana__cuerpo g-pedido__datos">
+      <span class="g-ventana__icono" aria-hidden="true">i</span>
+      <div class="g-ventana__texto">
+        <p id="g-pedido-texto"><b class="g-pedido__servicio"></b><span class="g-pedido__valor"></span>Complete los datos y
+          toque ENVIAR: su pedido le llega a GrafiCad por WhatsApp.</p>
+        <label class="g-campo">Número de WhatsApp:
+          <input type="tel" name="telefono" required autocomplete="tel" inputmode="tel" placeholder="300 123 4567" autofocus>
+        </label>
+        <div class="g-campo">Imagen o documento:
+          <div class="g-adjunto">
+            <button type="button">Adjuntar…</button>
+            <img class="g-adjunto__vista" alt="" hidden>
+            <span class="g-adjunto__nombre">Ningún archivo seleccionado</span>
+          </div>
+          <input type="file" name="archivo" class="oculto" tabindex="-1" aria-label="Imagen o documento"
+                 accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.dwg,.dxf">
+        </div>
+        <label class="g-campo">Correo electrónico (opcional):
+          <input type="email" name="correo" autocomplete="email" placeholder="nombre@correo.com">
+        </label>
+        <label class="g-campo">Descripción del servicio:
+          <textarea name="descripcion" rows="3" maxlength="600" required
+                    placeholder="Cuéntenos qué necesita: tamaño, cantidad, colores, fecha de entrega…"></textarea>
+        </label>
+        <!-- PAGO POR NEQUI: solo en IMPRIMIR, aparece al adjuntar el archivo -->
+        <fieldset class="g-pago" hidden disabled>
+          <legend>Pago por Nequi</legend>
+          <label><input type="radio" name="pago" value="pagado" required> Ya pagué por Nequi</label>
+          <label><input type="radio" name="pago" value="pendiente" required> Pagaré después</label>
+          <div class="g-campo g-pago__comprobante" hidden>Comprobante de pago Nequi:
+            <div class="g-adjunto">
+              <button type="button">Adjuntar comprobante…</button>
+              <img class="g-adjunto__vista" alt="" hidden>
+              <span class="g-adjunto__nombre">Ningún archivo seleccionado</span>
+            </div>
+            <input type="file" name="comprobante" class="oculto" tabindex="-1" aria-label="Comprobante de pago Nequi"
+                   accept="image/*,.pdf">
+          </div>
+          <!-- RECORDATORIO DE PAGO: cuando tenga el número de Nequi, escríbalo aquí, por ejemplo "por Nequi al 300 000 0000" -->
+          <p class="g-pago__recordatorio" hidden><b>Recordatorio de pago</b>Pague<span class="g-pedido__monto"></span> por
+            Nequi y envíe el comprobante por WhatsApp. Su trabajo se imprime cuando se confirme el pago.</p>
+        </fieldset>
+        <!-- WHATSAPP DE GRAFICAD: los números a los que llegan los pedidos y las citas (js/graficad.js los copia en la
+             ventana de cita). En value va el número sin + ni espacios (57 y el celular); después, como se ve. -->
+        <fieldset class="g-destino">
+          <legend>Enviar al WhatsApp de GrafiCad:</legend>
+          <label><input type="radio" name="destino" value="573144933047" checked> 314 493 3047</label>
+          <label><input type="radio" name="destino" value="573012619548"> 301 261 9548</label>
+        </fieldset>
+        <p class="g-pedido__aviso" role="alert"></p>
+      </div>
+    </div>
+    <div class="g-ventana__botones g-pedido__datos">
+      <button class="g-enviar">ENVIAR</button>
+      <button type="button" data-cerrar>Cerrar</button>
+    </div>
+
+    <!-- PASO 2: después de ENVIAR -->
+    <div class="g-ventana__cuerpo g-pedido__listo" hidden>
+      <span class="g-ventana__icono g-ventana__icono--listo" aria-hidden="true">✓</span>
+      <div class="g-ventana__texto">
+        <p><b>Pedido listo en WhatsApp</b><span class="g-listo__texto"></span></p>
+        <div class="g-listo__imagen">
+          <img class="g-listo__vista" alt="Imagen del pedido">
+          <p class="g-listo__como"></p>
+        </div>
+        <p class="g-pago__recordatorio" hidden><b>Recordatorio de pago</b>Pague<span class="g-pedido__monto"></span> por
+          Nequi y envíe el comprobante por WhatsApp. Su trabajo se imprime cuando se confirme el pago.</p>
+      </div>
+    </div>
+    <div class="g-ventana__botones g-pedido__listo" hidden>
+      <a class="g-listo__chat" target="_blank" rel="noopener">Abrir WhatsApp</a>
+      <button type="button" class="g-listo__compartir" hidden>Compartir imagen</button>
+      <a class="g-listo__descargar" download="pedido-graficad.jpg">Descargar imagen</a>
+      <button type="button" data-cerrar>Aceptar</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- VENTANA DE CITA: al tocar ARQUITECTO, INGENIERO CIVIL o MERCADEO, en ASESORÍA. Pide nombre, número de WhatsApp,
+     correo (opcional), día, hora y el tema (opcional). Al tocar ENVIAR se abre el chat de WhatsApp de GrafiCad con la
+     solicitud de cita escrita en un solo mensaje; el cliente la envía y GrafiCad le confirma la cita por ese chat.
+     - Días: de lunes a sábado (los domingos no se pueden elegir), desde hoy hasta 90 días después.
+     - Horas: cada <option> es una hora de atención; en value va la hora de 0 a 23 (para no dejar elegir una hora que
+       ya pasó) y entre <option ...> y </option>, como se ve.
+     - Los números de WhatsApp de GrafiCad son los de la ventana de pedido: js/graficad.js los copia aquí. -->
+<dialog class="g-ventana" id="g-cuadro-cita" aria-labelledby="g-cita-titulo" aria-describedby="g-cita-texto">
+  <form class="g-cita" method="dialog">
+    <div class="g-ventana__barra">
+      <img src="img/logo/graficad-web.jpg" alt="" width="16" height="16">
+      <h2 class="g-ventana__titulo" id="g-cita-titulo">GrafiCad · Asesoría · <span class="g-cita__asesoria"></span></h2>
+      <button type="button" class="g-ventana__x" data-cerrar aria-label="Cerrar">✕</button>
+    </div>
+
+    <!-- PASO 1: los datos de la cita -->
+    <div class="g-ventana__cuerpo g-cita__datos">
+      <span class="g-ventana__icono" aria-hidden="true">i</span>
+      <div class="g-ventana__texto">
+        <p id="g-cita-texto"><b>Asignar cita · <span class="g-cita__asesoria"></span></b>Elija el día y la hora y toque
+          ENVIAR: su solicitud le llega a GrafiCad por WhatsApp y por ese chat le confirman la cita.</p>
+        <label class="g-campo">Nombre:
+          <input type="text" name="nombre" required autocomplete="name" placeholder="Nombre y apellido" autofocus>
+        </label>
+        <label class="g-campo">Número de WhatsApp:
+          <input type="tel" name="telefono" required autocomplete="tel" inputmode="tel" placeholder="300 123 4567">
+        </label>
+        <label class="g-campo">Correo electrónico (opcional):
+          <input type="email" name="correo" autocomplete="email" placeholder="nombre@correo.com">
+        </label>
+        <div class="g-fila">
+          <label class="g-campo">Día:
+            <input type="date" name="dia" required>
+          </label>
+          <label class="g-campo">Hora:
+            <select name="hora" required>
+              <option value="">Elija la hora</option>
+              <option value="8">8:00 a. m.</option>
+              <option value="9">9:00 a. m.</option>
+              <option value="10">10:00 a. m.</option>
+              <option value="11">11:00 a. m.</option>
+              <option value="14">2:00 p. m.</option>
+              <option value="15">3:00 p. m.</option>
+              <option value="16">4:00 p. m.</option>
+              <option value="17">5:00 p. m.</option>
+            </select>
+          </label>
+        </div>
+        <label class="g-campo">Tema de la asesoría (opcional):
+          <textarea name="tema" rows="2" maxlength="400" placeholder="Cuéntenos brevemente en qué necesita asesoría…"></textarea>
+        </label>
+        <div class="g-cita__destino"></div>
+      </div>
+    </div>
+    <div class="g-ventana__botones g-cita__datos">
+      <button class="g-enviar">ENVIAR</button>
+      <button type="button" data-cerrar>Cerrar</button>
+    </div>
+
+    <!-- PASO 2: después de ENVIAR -->
+    <div class="g-ventana__cuerpo g-cita__listo" hidden>
+      <span class="g-ventana__icono g-ventana__icono--listo" aria-hidden="true">✓</span>
+      <div class="g-ventana__texto">
+        <p><b>Solicitud de cita lista en WhatsApp</b><span class="g-cita__resumen"></span></p>
+      </div>
+    </div>
+    <div class="g-ventana__botones g-cita__listo" hidden>
+      <a class="g-listo__chat" target="_blank" rel="noopener">Abrir WhatsApp</a>
+      <button type="button" data-cerrar>Aceptar</button>
+    </div>
+  </form>
+</dialog>
 
 <section class="contenedor g-seccion">
   <!-- TEXTO DE GRAFICAD: entre <p> y </p> -->
