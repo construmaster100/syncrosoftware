@@ -5,6 +5,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PUERTO = Number(process.env.PORT) || 3000;
 const TIPOS = {
@@ -17,6 +18,39 @@ const TIPOS = {
 // Al usuario de construmaster.co se le entregan las páginas sin ellas.
 function sinPestanas(html) {
   return html.replace(/(<!-- PESTAÑAS[\s\S]*?-->\s*)?<nav class="pestanas"[\s\S]*?<\/nav>\s*/g, '');
+}
+
+// Versiones: en construmaster.co, Cloudflare hace que el navegador guarde los .css, .js e imágenes hasta 31 días.
+// Para que tras cada publicación se vean los archivos nuevos, cada página los pide con ?v=<huella del archivo>: si el
+// archivo cambia, cambia la dirección y el navegador lo vuelve a pedir; si no cambia, usa el que ya tenía.
+const huellas = new Map();
+function huella(archivo) {
+  try {
+    const datos = fs.statSync(archivo);
+    if (!datos.isFile()) return '';
+    const clave = `${archivo}|${datos.mtimeMs}|${datos.size}`;
+    if (!huellas.has(clave)) {
+      huellas.set(clave, crypto.createHash('md5').update(fs.readFileSync(archivo)).digest('hex').slice(0, 10));
+    }
+    return huellas.get(clave);
+  } catch (e) {
+    return '';
+  }
+}
+const VERSIONAR = /(\s(?:src|href)=")([^"?#:]+\.(?:css|js|png|jpe?g|webp|svg|gif))"/gi;
+function conVersiones(html, rutaPagina) {
+  const carpeta = path.posix.dirname(rutaPagina);
+  return html.replace(VERSIONAR, (todo, antes, url) => {
+    let archivo;
+    try {
+      archivo = path.join(__dirname, path.normalize(decodeURIComponent(url.startsWith('/') ? url : path.posix.join(carpeta, url))));
+    } catch (e) {
+      return todo;
+    }
+    if (!archivo.startsWith(__dirname + path.sep)) return todo;
+    const h = huella(archivo);
+    return h ? `${antes}${url}?v=${h}"` : todo;
+  });
 }
 
 function noEncontrado(res) {
@@ -46,7 +80,7 @@ http.createServer((req, res) => {
 
   // páginas: se entregan sin las pestañas de arriba
   if (ext === '.html') {
-    const html = Buffer.from(sinPestanas(fs.readFileSync(archivo, 'utf8')));
+    const html = Buffer.from(conVersiones(sinPestanas(fs.readFileSync(archivo, 'utf8')), ruta));
     res.writeHead(200, { 'Content-Type': TIPOS[ext], 'Content-Length': html.length });
     return res.end(req.method === 'HEAD' ? undefined : html);
   }

@@ -165,3 +165,8 @@ texto entre `<p>` y `</p>`.
 
 1. Subir los cambios a GitHub (rama `main`).
 2. En GoDaddy, en la aplicación: **Actualizar vista previa** y luego **Publicar como activo**.
+
+En construmaster.co, Cloudflare hace que el navegador guarde los `.css`, `.js` e imágenes hasta 31 días. Para que
+después de publicar no se vea la página nueva con los estilos viejos, `server.js` pide cada uno de esos archivos con
+`?v=` y una huella de su contenido (por ejemplo `css/dm.css?v=fe7726cb6e`): cuando el archivo cambia, cambia la
+dirección y el navegador lo vuelve a pedir. Funciona solo con los archivos que la página nombra en `src` o `href`.
