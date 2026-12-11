@@ -16,7 +16,7 @@ js/graficad.js             GRAFICAD: la tarjeta cabe en la pantalla; letra de lo
                            ventanas de pedido y de cita (envío por WhatsApp)
 js/torneo-suizo/           Mundo Gamer y Torneo suizo de DM SUMINISTROS: música, sonidos, perfil, tablero, motor
                            Kraken, personajes.js (lista de los 12 personajes), seleccion.js (selección de personaje)
-                           y cinta.js (cintas de la portada). Van aquí y no en su carpeta porque server.js solo
+                           cinta.js (cintas de la portada) y apartar.js (apartar consola). Van aquí y no en su carpeta porque server.js solo
                            entrega los .js que estén dentro de /js/
 img/favicon.svg            ícono común
 pages/
@@ -115,7 +115,7 @@ server.js, package.json    los usa GoDaddy; no hay que tocarlos
   Portada MUNDO GAMER (`torneo-suizo/index.html`, según `img/portada/PORTADA MUNDO GAMER.pptx`): la imagen Festival
   Gamer MG (coliseo cyberpunk) ocupa todo el fondo; arriba, el letrero de neón MUNDO GAMER, y debajo tres
   cintas magenta, cada una un carrusel que avanza una tarjeta cada 5 segundos (se detiene con el mouse encima; tiene
-  flechas): CONSOLAS DISPONIBLES (avanza cada 2 segundos y la consola del centro se ve más grande; PlayStation 5, Xbox One, Xbox Series X y Computador gamer: aún "próximamente"; las
+  flechas): CONSOLAS DISPONIBLES (avanza cada 2 segundos y la consola del centro se ve más grande; PlayStation 5, Xbox One, Xbox Series X y Computador gamer, cada una con su valor por hora arriba de la foto, $4k/h; al pulsarla se abre la ventana APARTAR CONSOLA con su estado, disponible o no disponible, y el botón "Apartar consola": nombre, celular, fecha, hora y tiempo, con el total, y el mensaje se abre en el WhatsApp de DM SUMINISTROS (`js/torneo-suizo/apartar.js`). El estado y el valor de cada consola van en su tarjeta (`data-estado="disponible"` o `"no-disponible"`, `data-valor-hora="4000"`) y el número de WhatsApp en `data-whatsapp` de la ventana (`<dialog id="apartar">`); mientras esté vacío, la ventana pide apartar en el local; las
   fotos salen de `img/portada/MENU PORTADA/` en versión liviana en `img/portada/menu/`), JUEGOS DISPONIBLES (la cinta
   más grande: Red Dead Redemption 2, FIFA 19, EA Sports FC 27, Call of Duty, Overcooked, League of Legends, Roblox,
   Free Fire, Mortal Kombat, Blur y Ajedrez; FIFA, Mortal Kombat, Blur y Ajedrez abren su sección, los demás

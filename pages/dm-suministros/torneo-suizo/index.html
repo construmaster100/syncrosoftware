@@ -21,7 +21,9 @@ body{
    Arriba, el letrero MUNDO GAMER. Debajo, tres CINTAS (franjas magenta translúcidas), cada una un carrusel que
    avanza una tarjeta cada 5 segundos (js/torneo-suizo/cinta.js). Cada tarjeta lleva su nombre arriba y su portada
    abajo, entera: la tarjeta toma el alto de la cinta y el ancho de la proporción de la imagen (no se recorta):
-     1. CONSOLAS DISPONIBLES: PLAYSTATION 5 · XBOX ONE · XBOX SERIES X · COMPUTADOR GAMER
+     1. CONSOLAS DISPONIBLES: PLAYSTATION 5 · XBOX ONE · XBOX SERIES X · COMPUTADOR GAMER. Arriba de cada una, su valor
+        por hora ($4k/h); al pulsarla se abre la ventana APARTAR CONSOLA (disponible / no disponible y el botón
+        "Apartar consola"; js/torneo-suizo/apartar.js).
      2. JUEGOS DISPONIBLES: Red Dead Redemption 2, FIFA 19, EA Sports FC 27, Call of Duty, Overcooked, League of
         Legends, Roblox, Free Fire, Mortal Kombat, Blur y Ajedrez. Los que tienen sección (FIFA, Mortal Kombat, Blur,
         Ajedrez) la abren: selección de personaje y ambientación de img/esports/<juego>; los demás, "próximamente".
@@ -179,6 +181,84 @@ body{
 .tarjeta:focus-visible .tarjeta-nombre{outline:2px solid #fff;outline-offset:3px;}
 .tarjeta.pulsado .tarjeta-img{transform:scale(.97);filter:brightness(1.2);}
 
+/* CONSOLAS: el valor por hora arriba de la portada ($4k/h, lo pone apartar.js con data-valor-hora) */
+.tarjeta-precio{
+  position:absolute;top:8px;right:8px;z-index:1;
+  padding:5px 9px 4px;border-radius:8px;
+  background:rgba(8,4,18,.9);border:1.5px solid #ffe14d;
+  font:900 clamp(12px,1.25vw,17px)/1 'Orbitron',sans-serif;letter-spacing:.03em;color:#ffe14d;
+  text-shadow:0 0 8px rgba(255,225,77,.75);box-shadow:0 0 12px rgba(255,225,77,.4);
+}
+.tarjeta-precio small{font-size:.62em;font-weight:700;margin-left:1px;}
+
+/* Ventana APARTAR CONSOLA: foto, nombre, estado (disponible / no disponible), valor por hora y el formulario */
+.apartar{
+  --c:#ff4df2;
+  width:min(470px, calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;
+  padding:22px 22px 20px;border-radius:16px;border:1.5px solid var(--c);
+  background:radial-gradient(ellipse at 50% -25%, color-mix(in srgb, var(--c) 30%, transparent), transparent 62%), #0b0618;
+  color:#f3ecff;font:500 14px/1.4 'Inter',sans-serif;
+  box-shadow:0 0 36px color-mix(in srgb, var(--c) 55%, transparent);
+}
+.apartar[open]{animation:entrar .25s ease both;}
+.apartar::backdrop{background:rgba(4,2,10,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);}
+.apartar-x{
+  position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;font-size:14px;cursor:pointer;
+}
+.apartar-x:hover{background:rgba(255,255,255,.16);}
+.apartar-cabeza{display:flex;gap:16px;align-items:center;margin:0 0 18px;padding-right:30px;}
+.apartar-foto{
+  position:relative;flex:0 0 136px;height:104px;border-radius:12px;overflow:hidden;
+  border:1.5px solid color-mix(in srgb, var(--c) 70%, transparent);background:rgba(6,3,14,.86);
+  box-shadow:0 0 14px color-mix(in srgb, var(--c) 40%, transparent);
+}
+.apartar-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;}
+.apartar-foto .sin-img{font-size:34px;}
+.apartar-nombre{margin:0 0 9px;font:900 18px/1.15 'Orbitron',sans-serif;letter-spacing:.06em;color:#fff;text-shadow:0 0 10px var(--c);}
+.apartar-estado{
+  display:inline-flex;align-items:center;gap:8px;margin:0 0 9px;padding:5px 12px;border-radius:999px;
+  font:700 12px/1 'Orbitron',sans-serif;letter-spacing:.14em;text-transform:uppercase;
+  color:#39ff88;border:1.5px solid #39ff88;background:rgba(57,255,136,.1);
+}
+.apartar-estado::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;}
+.apartar-estado.no{color:#ff4d6d;border-color:#ff4d6d;background:rgba(255,77,109,.1);}
+.apartar-valor{margin:0;color:#d9cfee;}
+.apartar-valor b{font:900 17px/1 'Orbitron',sans-serif;color:#ffe14d;text-shadow:0 0 8px rgba(255,225,77,.6);}
+.apartar-btn{
+  display:block;width:100%;padding:13px 12px;border-radius:10px;border:1.5px solid var(--c);
+  background:linear-gradient(180deg, color-mix(in srgb, var(--c) 55%, #12082a), color-mix(in srgb, var(--c) 22%, #0b0618));
+  color:#fff;font:800 13px/1 'Orbitron',sans-serif;letter-spacing:.16em;cursor:pointer;
+  box-shadow:0 0 16px color-mix(in srgb, var(--c) 50%, transparent);
+}
+.apartar-btn:hover:not(:disabled){filter:brightness(1.18);}
+.apartar-btn:focus-visible,.apartar-x:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.apartar-btn:disabled{cursor:not-allowed;border-color:#5a4a6e;background:#1a1226;color:#9a8fb0;box-shadow:none;}
+.apartar-btn[hidden]{display:none;}
+.apartar-form{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.apartar-form[hidden]{display:none;}
+.apartar-form label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:600;letter-spacing:.03em;color:#cbbfe3;}
+.apartar-form input,.apartar-form select{
+  width:100%;padding:9px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.24);
+  background:rgba(255,255,255,.07);color:#fff;font:500 14px/1.2 'Inter',sans-serif;color-scheme:dark;
+}
+.apartar-form input:focus,.apartar-form select:focus{outline:2px solid var(--c);outline-offset:0;border-color:transparent;}
+.apartar-form select option{background:#160c2a;}
+.apartar-total{align-self:end;margin:0;padding:9px 10px;border-radius:8px;background:rgba(255,225,77,.08);
+  border:1px solid rgba(255,225,77,.4);color:#e9dff8;font-size:12px;font-weight:600;}
+.apartar-total b{display:block;margin-top:3px;font:900 17px/1 'Orbitron',sans-serif;color:#ffe14d;}
+.apartar-aviso{grid-column:1/-1;margin:0;padding:9px 11px;border-radius:8px;background:rgba(255,209,102,.1);
+  border:1px solid rgba(255,209,102,.5);color:#ffe3a3;font-size:13px;}
+.apartar-aviso.listo{background:rgba(57,255,136,.1);border-color:rgba(57,255,136,.55);color:#b9ffd6;}
+.apartar-aviso:empty{display:none;}
+.apartar-form .apartar-btn{grid-column:1/-1;}
+.apartar-nota{grid-column:1/-1;margin:-4px 0 0;font-size:12px;color:#a99cc4;text-align:center;}
+@media (max-width:440px){
+  .apartar{padding:20px 16px 18px;}
+  .apartar-cabeza{flex-direction:column;align-items:flex-start;}
+  .apartar-foto{flex-basis:auto;width:100%;height:120px;}
+}
+
 @keyframes entrar{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
 
 /* Pantallas bajas o angostas: la portada crece hacia abajo y se recorre con scroll */
@@ -227,27 +307,29 @@ body{
     <h1 class="titulo"><span class="titulo-mg">MUNDO GAMER</span></h1>
   </div>
 
-  <!-- Cinta 1: CONSOLAS DISPONIBLES (fotos de img/portada/MENU PORTADA; aún sin página: muestran "próximamente") -->
+  <!-- Cinta 1: CONSOLAS DISPONIBLES (fotos de img/portada/MENU PORTADA). En cada consola:
+       data-estado="disponible" o data-estado="no-disponible" (lo que muestra la ventana al pulsarla) y
+       data-valor-hora: su valor por hora en pesos (4000 se ve arriba de la portada como $4k/h). -->
   <section class="franja" aria-roledescription="carrusel" aria-labelledby="t-consolas">
     <h2 class="franja-titulo" id="t-consolas">CONSOLAS DISPONIBLES</h2>
     <button type="button" class="cinta-flecha ant" data-mover="-1" aria-label="Consolas disponibles: anteriores">&#9664;</button>
     <div class="cinta" data-dir="1" data-centro data-ms="2000">
       <div class="cinta-pista">
-        <button type="button" class="tarjeta pronto" data-aviso="PlayStation 5: próximamente." style="--c:#2f7bff">
+        <button type="button" class="tarjeta consola" data-consola="PlayStation 5" data-estado="disponible" data-valor-hora="4000" style="--c:#2f7bff">
           <span class="tarjeta-nombre">PLAYSTATION 5</span>
-          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/menu/ps5.webp" alt="Consola PlayStation 5 con su control"></span>
+          <span class="tarjeta-img" data-accion="APARTAR ▶"><img class="foto" src="img/portada/menu/ps5.webp" alt="Consola PlayStation 5 con su control"></span>
         </button>
-        <button type="button" class="tarjeta pronto" data-aviso="Xbox One: próximamente." style="--c:#39ff88">
+        <button type="button" class="tarjeta consola" data-consola="Xbox One" data-estado="disponible" data-valor-hora="4000" style="--c:#39ff88">
           <span class="tarjeta-nombre">XBOX ONE</span>
-          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/menu/xbox-one.webp" alt="Consola Xbox One con su control"></span>
+          <span class="tarjeta-img" data-accion="APARTAR ▶"><img class="foto" src="img/portada/menu/xbox-one.webp" alt="Consola Xbox One con su control"></span>
         </button>
-        <button type="button" class="tarjeta pronto" data-aviso="Xbox Series X: próximamente." style="--c:#7dff3a">
+        <button type="button" class="tarjeta consola" data-consola="Xbox Series X" data-estado="disponible" data-valor-hora="4000" style="--c:#7dff3a">
           <span class="tarjeta-nombre">XBOX SERIES X</span>
-          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><img class="foto" src="img/portada/menu/xbox-series-x.webp" alt="Consola Xbox Series X con su control"></span>
+          <span class="tarjeta-img" data-accion="APARTAR ▶"><img class="foto" src="img/portada/menu/xbox-series-x.webp" alt="Consola Xbox Series X con su control"></span>
         </button>
-        <button type="button" class="tarjeta pronto" data-aviso="Computador gamer: próximamente." style="--c:#29d4ff">
+        <button type="button" class="tarjeta consola" data-consola="Computador gamer" data-estado="disponible" data-valor-hora="4000" style="--c:#29d4ff">
           <span class="tarjeta-nombre">COMPUTADOR GAMER</span>
-          <span class="tarjeta-img" data-accion="PRÓXIMAMENTE"><span class="sin-img" aria-hidden="true">PC</span></span>
+          <span class="tarjeta-img" data-accion="APARTAR ▶"><span class="sin-img" aria-hidden="true">PC</span></span>
         </button>
       </div>
     </div>
@@ -338,6 +420,41 @@ body{
 </main>
 <div class="aviso-neon" id="aviso" role="status"></div>
 
+<!-- APARTAR CONSOLA: al pulsar una consola se abre esta ventana con su estado, su valor por hora y el botón
+     "Apartar consola", que muestra el formulario (js/torneo-suizo/apartar.js arma el mensaje y lo abre en WhatsApp).
+     WHATSAPP DE DM SUMINISTROS: en data-whatsapp va el número al que llegan los apartados, sin + ni espacios
+     (57 y el celular). Mientras esté vacío, la ventana pide apartar la consola en el local. -->
+<dialog class="apartar" id="apartar" data-whatsapp="" aria-labelledby="apartar-nombre">
+  <form method="dialog"><button class="apartar-x" aria-label="Cerrar">&#10005;</button></form>
+  <div class="apartar-cabeza">
+    <div class="apartar-foto"></div>
+    <div>
+      <h2 class="apartar-nombre" id="apartar-nombre"></h2>
+      <p class="apartar-estado"></p>
+      <p class="apartar-valor"></p>
+    </div>
+  </div>
+  <button type="button" class="apartar-btn" id="apartar-abrir">APARTAR CONSOLA</button>
+  <form class="apartar-form" id="apartar-form" hidden novalidate>
+    <label>Nombre<input name="nombre" autocomplete="name" required></label>
+    <label>Celular<input name="celular" type="tel" inputmode="tel" autocomplete="tel" required></label>
+    <label>Fecha<input name="fecha" type="date" required></label>
+    <label>Hora<input name="hora" type="time" required></label>
+    <label>Tiempo
+      <select name="horas">
+        <option value="1">1 hora</option>
+        <option value="2">2 horas</option>
+        <option value="3">3 horas</option>
+        <option value="4">4 horas</option>
+      </select>
+    </label>
+    <p class="apartar-total">Total<b></b></p>
+    <p class="apartar-aviso" role="alert"></p>
+    <button class="apartar-btn" type="submit">ENVIAR POR WHATSAPP</button>
+    <p class="apartar-nota">La consola queda apartada cuando DM SUMINISTROS confirme por WhatsApp.</p>
+  </form>
+</dialog>
+
 
 <script src="../../../js/torneo-suizo/musica.js"></script>
 <script src="../../../js/torneo-suizo/sonidos.js"></script>
@@ -355,7 +472,7 @@ document.querySelectorAll('.tarjeta.juego').forEach(a => {
   });
 });
 
-// Consolas y torneos que aún no existen: un aviso breve
+// Juegos y torneos que aún no existen: un aviso breve
 const aviso = document.getElementById('aviso');
 let tAviso;
 document.querySelectorAll('.tarjeta.pronto').forEach(b => {
@@ -368,5 +485,6 @@ document.querySelectorAll('.tarjeta.pronto').forEach(b => {
   });
 });
 </script>
+<script src="../../../js/torneo-suizo/apartar.js"></script>
 </body>
 </html>
