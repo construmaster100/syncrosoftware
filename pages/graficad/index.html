@@ -99,10 +99,9 @@
      Arriba dice el servicio y su valor. Pide, en este orden: número de WhatsApp, imagen o documento, correo
      (opcional) y la descripción del servicio. En IMPRIMIR, al adjuntar el archivo aparece el pago por Nequi: "Ya pagué"
      pide el comprobante y "Pagaré después" muestra el recordatorio.
-     Al tocar ENVIAR, js/graficad.js arma con todo una imagen compacta (servicio, imagen adjunta, descripción,
-     comprobante y datos del cliente) y abre el chat de WhatsApp del número elegido con el pedido ya escrito, en un
-     solo mensaje: el cliente lo envía desde su WhatsApp. Un enlace de WhatsApp solo lleva texto; la imagen va aparte:
-     en computador queda copiada para pegarla en el chat (Ctrl+V) y en celular se manda con "Compartir imagen".
+     Al tocar ENVIAR, js/graficad.js abre el chat de WhatsApp del número elegido con todo el pedido en un solo mensaje
+     de texto (servicio, valor, descripción, nombre del archivo, pago, WhatsApp y correo del cliente): el cliente lo
+     envía desde su WhatsApp. Un enlace de WhatsApp solo lleva texto: el archivo y el comprobante se adjuntan en ese chat.
      "Cerrar", la ✕, Esc o tocar fuera de la ventana la cierran. -->
 <dialog class="g-ventana" id="g-cuadro-pedido" aria-labelledby="g-pedido-titulo" aria-describedby="g-pedido-texto">
   <form class="g-pedido" method="dialog">
@@ -175,18 +174,12 @@
       <span class="g-ventana__icono g-ventana__icono--listo" aria-hidden="true">✓</span>
       <div class="g-ventana__texto">
         <p><b>Pedido listo en WhatsApp</b><span class="g-listo__texto"></span></p>
-        <div class="g-listo__imagen">
-          <img class="g-listo__vista" alt="Imagen del pedido">
-          <p class="g-listo__como"></p>
-        </div>
         <p class="g-pago__recordatorio" hidden><b>Recordatorio de pago</b>Pague<span class="g-pedido__monto"></span> por
           Nequi y envíe el comprobante por WhatsApp. Su trabajo se imprime cuando se confirme el pago.</p>
       </div>
     </div>
     <div class="g-ventana__botones g-pedido__listo" hidden>
       <a class="g-listo__chat" target="_blank" rel="noopener">Abrir WhatsApp</a>
-      <button type="button" class="g-listo__compartir" hidden>Compartir imagen</button>
-      <a class="g-listo__descargar" download="pedido-graficad.jpg">Descargar imagen</a>
       <button type="button" data-cerrar>Aceptar</button>
     </div>
   </form>
@@ -268,6 +261,105 @@
 <section class="contenedor g-seccion">
   <!-- TEXTO DE GRAFICAD: entre <p> y </p> -->
   <p class="g-texto">Local comercial que desarrolla proyectos de construcción, arquitectura e ingeniería. Se diseñan, digitalizan e imprimen planos en plotter.</p></section>
+
+<!-- PLANOS DE VIVIENDA: galería de los planos de la carpeta SYNCRO SOFTWARE/Estructural/planos de vivienda, en JPG
+     (pages/graficad/tools/planos_a_jpg.py los convierte desde los PDF y tapa los datos personales del titular y del
+     predio). Se ve un plano a la vez; avanza solo cada 6 segundos, con las flechas, deslizando con el dedo o con las
+     miniaturas de abajo (js/graficad.js las arma). Al tocar un plano se abre el visor de alta resolución (6000 px de
+     ancho): acercar y alejar con los botones, la rueda del mouse o doble clic, y moverlo arrastrando.
+     Cada plano es un <li>: en href, la imagen grande (img/planos/alta/); en data-mini, la miniatura (img/planos/mini/);
+     en src, la del carrusel (img/planos/vista/); el código va entre <b> y </b> y el nombre después. -->
+<section class="g-planos" aria-labelledby="g-planos-titulo">
+  <div class="contenedor">
+    <h2 class="g-titulo-seccion" id="g-planos-titulo">PLANOS DE VIVIENDA</h2>
+    <p class="g-planos__guia">Planos arquitectónicos (A) y estructurales (E). Toque un plano para verlo en alta resolución.</p>
+    <div class="g-galeria" aria-roledescription="carrusel">
+      <button type="button" class="g-carrusel__flecha g-carrusel__flecha--ant" aria-label="Plano anterior">&#8249;</button>
+      <ul class="g-galeria__pista">
+          <li><figure class="g-plano-hoja">
+            <a class="g-plano-abrir" href="img/planos/alta/a1.jpg" data-mini="img/planos/mini/a1.jpg"><img src="img/planos/vista/a1.jpg" width="1800" height="1273" alt="Plano A1: localización e implantación"></a>
+            <figcaption><b>A1</b> Localización e implantación</figcaption>
+          </figure></li>
+          <li><figure class="g-plano-hoja">
+            <a class="g-plano-abrir" href="img/planos/alta/a2.jpg" data-mini="img/planos/mini/a2.jpg"><img src="img/planos/vista/a2.jpg" width="1800" height="1273" alt="Plano A2: plantas arquitectónicas" loading="lazy"></a>
+            <figcaption><b>A2</b> Plantas arquitectónicas</figcaption>
+          </figure></li>
+          <li><figure class="g-plano-hoja">
+            <a class="g-plano-abrir" href="img/planos/alta/a3.jpg" data-mini="img/planos/mini/a3.jpg"><img src="img/planos/vista/a3.jpg" width="1800" height="1273" alt="Plano A3: fachadas y cortes" loading="lazy"></a>
+            <figcaption><b>A3</b> Fachadas y cortes</figcaption>
+          </figure></li>
+          <li><figure class="g-plano-hoja">
+            <a class="g-plano-abrir" href="img/planos/alta/e-001.jpg" data-mini="img/planos/mini/e-001.jpg"><img src="img/planos/vista/e-001.jpg" width="1800" height="1272" alt="Plano E-001: cimentación y columnas" loading="lazy"></a>
+            <figcaption><b>E-001</b> Cimentación y columnas</figcaption>
+          </figure></li>
+          <li><figure class="g-plano-hoja">
+            <a class="g-plano-abrir" href="img/planos/alta/e-002.jpg" data-mini="img/planos/mini/e-002.jpg"><img src="img/planos/vista/e-002.jpg" width="1800" height="1272" alt="Plano E-002: plantas estructurales" loading="lazy"></a>
+            <figcaption><b>E-002</b> Plantas estructurales</figcaption>
+          </figure></li>
+          <li><figure class="g-plano-hoja">
+            <a class="g-plano-abrir" href="img/planos/alta/e-003.jpg" data-mini="img/planos/mini/e-003.jpg"><img src="img/planos/vista/e-003.jpg" width="1800" height="1272" alt="Plano E-003: planta de cubierta y tanques" loading="lazy"></a>
+            <figcaption><b>E-003</b> Planta de cubierta y tanques</figcaption>
+          </figure></li>
+          <li><figure class="g-plano-hoja">
+            <a class="g-plano-abrir" href="img/planos/alta/e-004.jpg" data-mini="img/planos/mini/e-004.jpg"><img src="img/planos/vista/e-004.jpg" width="1800" height="1272" alt="Plano E-004: despiece de vigas y viguetas" loading="lazy"></a>
+            <figcaption><b>E-004</b> Despiece de vigas y viguetas</figcaption>
+          </figure></li>
+          <li><figure class="g-plano-hoja">
+            <a class="g-plano-abrir" href="img/planos/alta/e-005.jpg" data-mini="img/planos/mini/e-005.jpg"><img src="img/planos/vista/e-005.jpg" width="1800" height="1272" alt="Plano E-005: despiece de columnas y escalera" loading="lazy"></a>
+            <figcaption><b>E-005</b> Despiece de columnas y escalera</figcaption>
+          </figure></li>
+          <li><figure class="g-plano-hoja">
+            <a class="g-plano-abrir" href="img/planos/alta/e-006.jpg" data-mini="img/planos/mini/e-006.jpg"><img src="img/planos/vista/e-006.jpg" width="1800" height="1272" alt="Plano E-006: elementos no estructurales" loading="lazy"></a>
+            <figcaption><b>E-006</b> Elementos no estructurales</figcaption>
+          </figure></li>
+      </ul>
+      <button type="button" class="g-carrusel__flecha g-carrusel__flecha--sig" aria-label="Plano siguiente">&#8250;</button>
+    </div>
+    <ol class="g-galeria__minis" aria-label="Planos"></ol>
+  </div>
+</section>
+
+<!-- VISOR DE PLANOS: se abre al tocar un plano de la galería. Barra de arriba: plano anterior y siguiente, nombre,
+     alejar, acercar, ajustar a la pantalla, abrir la imagen en otra pestaña y cerrar (también con Esc). -->
+<dialog class="g-visor" id="g-visor" aria-labelledby="g-visor-titulo">
+  <div class="g-visor__barra">
+    <button type="button" class="g-visor__btn" data-visor="ant" aria-label="Plano anterior">&#8249;</button>
+    <h2 class="g-visor__titulo" id="g-visor-titulo"></h2>
+    <button type="button" class="g-visor__btn" data-visor="sig" aria-label="Plano siguiente">&#8250;</button>
+    <span class="g-visor__espacio"></span>
+    <button type="button" class="g-visor__btn" data-visor="menos" aria-label="Alejar">&minus;</button>
+    <span class="g-visor__zoom" aria-live="polite">100 %</span>
+    <button type="button" class="g-visor__btn" data-visor="mas" aria-label="Acercar">+</button>
+    <button type="button" class="g-visor__btn g-visor__btn--texto" data-visor="ajustar">Ajustar</button>
+    <a class="g-visor__btn g-visor__btn--texto g-visor__abrir" target="_blank" rel="noopener">Abrir imagen &#8599;</a>
+    <button type="button" class="g-visor__btn g-visor__cerrar" data-visor="cerrar" aria-label="Cerrar">&#10005;</button>
+  </div>
+  <div class="g-visor__lienzo"><img class="g-visor__img" alt=""></div>
+  <p class="g-visor__cargando" hidden>Cargando alta resolución…</p>
+</dialog>
+
+<!-- VIDEOS DE YOUTUBE: carrusel al final de la página. Cada video se reproduce solo, sin sonido y en bucle (el sonido
+     se activa en el mismo reproductor); debajo va su título, que abre el video en YouTube en otra pestaña
+     (js/graficad.js pone los reproductores y hace avanzar el carrusel).
+     Cada video es un <li>: el enlace va entre las comillas de href="" (sirve https://www.youtube.com/watch?v=…,
+     https://youtu.be/… o https://youtube.com/shorts/…) y el título, entre <span class="g-video__titulo"> y </span>.
+     Los Shorts (enlace con /shorts/) se ven verticales; un Short con enlace youtu.be necesita data-vertical en su <a>.
+     Para agregar un video, copie un <li> completo; para quitarlo, bórrelo. Un href vacío dice "Video próximamente". -->
+<section class="g-videos" aria-labelledby="g-videos-titulo">
+  <div class="contenedor">
+    <h2 class="g-titulo-seccion" id="g-videos-titulo">VIDEOS</h2>
+    <div class="g-carrusel" aria-roledescription="carrusel">
+      <button type="button" class="g-carrusel__flecha g-carrusel__flecha--ant" aria-label="Videos anteriores">&#8249;</button>
+      <ul class="g-carrusel__pista">
+          <li><a class="g-video" href="https://youtube.com/shorts/ZpnbNd9xJS4"><span class="g-video__titulo">Cimentación</span></a></li>
+          <li><a class="g-video" href="https://youtube.com/shorts/m1z5WnFhB7o"><span class="g-video__titulo">Alta vista-terraza en la montaña</span></a></li>
+          <li><a class="g-video" href="https://youtu.be/skr-vwGVKH8"><span class="g-video__titulo">Eco-Vivienda El carmen</span></a></li>
+          <li><a class="g-video" href="https://youtu.be/lWVfPEzSXnQ"><span class="g-video__titulo">"Cabaña Andina" Chivatá - Boyacá / Colombia</span></a></li>
+      </ul>
+      <button type="button" class="g-carrusel__flecha g-carrusel__flecha--sig" aria-label="Videos siguientes">&#8250;</button>
+    </div>
+  </div>
+</section>
 </main>
 <footer class="g-pie">
   <div class="contenedor">© 2026 GrafiCad · Centro de Impresión</div>

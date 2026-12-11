@@ -29,6 +29,8 @@ pages/
   graficad/                index.html
     css/graficad.css       identidad del logo: verde #0c8e62 a #026043 y blanco
     img/logo/              logo original y graficad-web.jpg (versión liviana que usa la página)
+    img/planos/            planos de vivienda en JPG: alta/ (6000 px), vista/ (carrusel) y mini/ (miniaturas)
+    tools/planos_a_jpg.py  convierte los PDF de los planos a esos JPG y tapa los datos personales
     docs/
   dm-suministros/          index.html: catálogo, servicios y la tarjeta Mundo gamer
     pages/mundo-gamer.html pestaña Mundo gamer: formato de DM SUMINISTROS con Mundo Gamer embebido en el main
@@ -79,11 +81,10 @@ server.js, package.json    los usa GoDaddy; no hay que tocarlos
   documento, correo (opcional) y la descripción del servicio; abajo, el botón verde ENVIAR. En IMPRIMIR, al adjuntar
   el archivo aparece el pago por Nequi: "Ya pagué por Nequi" pide el comprobante y "Pagaré después" muestra el
   recordatorio de pago. El cliente elige a cuál WhatsApp de GrafiCad envía: 314 493 3047 o 301 261 9548.
-  Al tocar ENVIAR se arma una imagen compacta del pedido (servicio, valor, imagen adjunta o nombre del documento,
-  descripción, pago con el comprobante y datos del cliente) y se abre el chat de WhatsApp del número elegido con todo
-  el pedido escrito en un solo mensaje, para que el cliente lo envíe desde su WhatsApp. Un enlace de WhatsApp solo
-  lleva texto, así que la imagen va aparte: en computador queda copiada para pegarla en el chat con Ctrl+V; en
-  celular, el botón "Compartir imagen" la manda a WhatsApp; y siempre se puede descargar. Nada se sube a ningún
+  Al tocar ENVIAR se abre, en el mismo toque, el chat de WhatsApp del número elegido con todo el pedido en un solo
+  mensaje de texto (servicio, valor, descripción, nombre del archivo adjunto, pago por Nequi, WhatsApp y correo del
+  cliente), para que el cliente lo envíe desde su WhatsApp. Un enlace de WhatsApp solo lleva texto: el archivo y el
+  comprobante los adjunta el cliente en ese chat. Nada se sube a ningún
   servidor. La ventana está al final de la página, en `<dialog>`; se cierra con Cerrar, con la ✕, con Esc o tocando
   fuera. Los números de WhatsApp están en la ventana de pedido, en `<fieldset class="g-destino">`; la de cita usa los mismos.
   Las opciones son todas del mismo tamaño (más pequeñas que el botón verde). El servicio de cada una va en
@@ -91,6 +92,17 @@ server.js, package.json    los usa GoDaddy; no hay que tocarlos
   opciones de una misma lista (y los dos botones verdes) llevan el mismo tamaño de letra. En
   computador, además, reduce en proporción los botones para que la tarjeta quepa entera en la pantalla sin
   desplazarse, y le da al logo el mismo alto que la columna de botones. En celular y tableta el logo va arriba.
+  Debajo, tres secciones en orden: la inicial (tarjeta y texto), PLANOS DE VIVIENDA y VIDEOS.
+  PLANOS DE VIVIENDA: los planos de la carpeta `SYNCRO SOFTWARE/Estructural/planos de vivienda` (A1 a A3
+  arquitectónicos, E-001 a E-006 estructurales) en JPG, un plano a la vez en un carrusel con miniaturas (avanza solo
+  cada 6 segundos). Al tocar uno se abre el visor de alta resolución (6000 px de ancho) para acercar, alejar y moverse
+  por el plano. `pages/graficad/tools/planos_a_jpg.py` hace los JPG desde los PDF (`img/planos/alta`, `vista` y
+  `mini`) y tapa los datos personales: cédula y nombre del titular, cédula catastral, matrícula inmobiliaria y los
+  textos de `tools/tapar.txt` (nombres de los vecinos en los linderos), que no se sube al repositorio. Si cambian los
+  planos, vuelva a correrlo.
+  VIDEOS: carrusel de videos de YouTube que se reproducen solos, sin sonido y en bucle (los Shorts, verticales);
+  debajo de cada uno, su título con el enlace a YouTube. Cada video es un `<li>` en `<section class="g-videos">`: el
+  enlace en `href` (watch, youtu.be o shorts) y el título entre `<span class="g-video__titulo">` y `</span>`.
 - **DM SUMINISTROS** (`pages/dm-suministros/index.html`): catálogo y servicios. Encabezado de 3/4 de alto (`--logo-alto`): en el cuadro
   del logo, la foto del local (`img/inicio/escaparate.webp`, con el alto del banner; su ancho sale de ese alto) y, de lado a lado,
   el banner con la cabecera del modelo `pages/DM suministros/programa.png` (logo, "Suministros y tecnología SAS" y

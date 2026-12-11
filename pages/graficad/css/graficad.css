@@ -211,10 +211,6 @@
 .g-pedido__valor:empty { display: none; }
 .g-pedido__aviso { margin: 8px 0 0; color: #c42b1c; font-size: 13px; }
 .g-pedido__aviso:empty { display: none; }
-.g-listo__imagen { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; }
-.g-listo__vista { flex: none; width: 96px; max-height: 150px; object-fit: contain; object-position: top;
-                  border: 1px solid #cfcfcf; background: #f6f6f6; }
-.g-listo__imagen p { margin: 0; font-size: 13px; }
 
 /* mientras js/graficad.js mide la columna, y para quien pidió menos movimiento: sin animaciones */
 .g-quieto, .g-quieto * { transition: none !important; animation: none !important; }
@@ -222,6 +218,123 @@
   .g-tarjeta__botones *, .g-tarjeta__botones *::after, .g-ventana, .g-ventana::backdrop {
     transition: none !important; animation: none !important; }
 }
+
+/* PLANOS DE VIVIENDA: galería con un plano a la vez (como una hoja sobre la mesa), flechas, miniaturas debajo y el
+   visor de alta resolución. El carrusel no pasa del alto de la pantalla: su ancho sale de ese alto. */
+.g-planos { padding: 40px 0 46px; border-top: 1px solid #cfe6da; background: #fff; }
+.g-planos .g-titulo-seccion { margin-bottom: 8px; }
+.g-planos__guia { margin: 0 auto 20px; color: #4a6a5c; font-size: 15px; text-align: center; }
+.g-galeria { position: relative; max-width: min(100%, calc((100vh - 230px) * 1.414 + 112px)); margin: 0 auto; padding: 0 56px; }
+.g-galeria__pista { display: flex; margin: 0; padding: 0 0 6px; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory;
+                    scroll-behavior: smooth; scrollbar-width: none; }
+.g-galeria__pista::-webkit-scrollbar { display: none; }
+.g-galeria__pista > li { flex: 0 0 100%; min-width: 0; scroll-snap-align: center; }
+.g-plano-hoja { margin: 0 4px; }
+.g-plano-abrir { position: relative; display: block; overflow: hidden; border: 1px solid #cfe0d7; border-radius: 6px; background: #fff;
+                 box-shadow: 0 10px 24px rgba(2, 60, 40, .18); cursor: zoom-in; }
+.g-plano-abrir img { display: block; width: 100%; height: auto; }
+.g-plano-abrir::after { content: "Ver en alta resolución"; position: absolute; right: 10px; bottom: 10px; padding: 6px 11px;
+                        border-radius: 8px; background: rgba(2, 96, 67, .92); color: #fff; font-size: 13px; font-weight: 700;
+                        opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+.g-plano-abrir:hover::after, .g-plano-abrir:focus-visible::after { opacity: 1; transform: none; }
+.g-plano-abrir:focus-visible { outline: 3px solid var(--verde); outline-offset: 3px; }
+.g-plano-hoja figcaption { margin-top: 10px; color: #22352c; font-size: 16px; text-align: center; }
+.g-plano-hoja figcaption b { margin-right: 6px; padding: 2px 8px; border-radius: 6px; background: var(--verde); color: #fff; }
+.g-galeria .g-carrusel__flecha { top: calc(50% - 40px); }
+.g-galeria__minis { display: flex; gap: 10px; justify-content: center; margin: 18px auto 0; padding: 4px; overflow-x: auto; list-style: none; }
+.g-galeria__minis button { display: block; width: 96px; padding: 0; border: 2px solid transparent; border-radius: 6px; background: #fff;
+                           opacity: .6; cursor: pointer; transition: opacity .15s, border-color .15s, transform .15s; }
+.g-galeria__minis button:hover { opacity: 1; transform: translateY(-2px); }
+.g-galeria__minis button[aria-current="true"] { border-color: var(--verde); opacity: 1; box-shadow: 0 4px 10px rgba(2, 60, 40, .25); }
+.g-galeria__minis button:focus-visible { outline: 3px solid var(--verde-oscuro); outline-offset: 2px; }
+.g-galeria__minis img { display: block; width: 100%; height: auto; border-radius: 4px; }
+.g-galeria__minis span { display: block; padding: 3px 0 2px; color: var(--verde-oscuro); font-size: 11px; font-weight: 700; }
+@media (max-width: 640px) {
+  .g-galeria { padding: 0 40px; }
+  .g-galeria__minis { justify-content: flex-start; }
+  .g-galeria__minis button { width: 72px; }
+}
+
+/* Visor de alta resolución: pantalla completa oscura, barra verde arriba y el plano en un lienzo que se desplaza */
+.g-visor { width: 100vw; max-width: 100vw; height: 100vh; max-height: 100vh; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0;
+           border: 0; background: #14201b; color: #fff; overflow: hidden; }
+.g-visor[open] { display: flex; flex-direction: column; animation: g-aparece .15s ease-out; }
+.g-visor::backdrop { background: rgba(0, 0, 0, .7); }
+.g-visor__barra { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px;
+                  background: linear-gradient(180deg, var(--verde) 0%, var(--verde-oscuro) 100%); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.g-visor__titulo { margin: 0 6px; font-size: 16px; font-weight: 700; white-space: nowrap; }
+.g-visor__titulo b { margin-right: 6px; padding: 1px 7px; border-radius: 5px; background: #fff; color: var(--verde-oscuro); }
+.g-visor__espacio { flex: 1; }
+.g-visor__btn { display: inline-flex; justify-content: center; align-items: center; min-width: 36px; height: 36px; padding: 0 10px;
+                border: 1px solid rgba(255, 255, 255, .45); border-radius: 8px; background: rgba(255, 255, 255, .1); color: #fff;
+                font: inherit; font-size: 20px; font-weight: 700; line-height: 1; text-decoration: none; cursor: pointer; }
+.g-visor__btn--texto { font-size: 14px; }
+.g-visor__btn:hover { background: rgba(255, 255, 255, .24); }
+.g-visor__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.g-visor__cerrar:hover { background: #e81123; border-color: #e81123; }
+.g-visor__zoom { min-width: 58px; font-size: 14px; font-weight: 700; text-align: center; }
+.g-visor__lienzo { position: relative; flex: 1; display: grid; min-height: 0; padding: 12px; overflow: auto; cursor: grab;
+                  touch-action: pan-x pan-y; }
+.g-visor__lienzo.arrastrando { cursor: grabbing; user-select: none; }
+.g-visor__img { display: block; max-width: none; margin: auto; background: #fff; box-shadow: 0 6px 30px rgba(0, 0, 0, .5); }
+.g-visor__cargando { position: absolute; left: 50%; bottom: 18px; margin: 0; padding: 7px 14px; border-radius: 8px;
+                     background: rgba(0, 0, 0, .7); font-size: 13px; transform: translateX(-50%); }
+@media (max-width: 640px) {
+  .g-visor__titulo { order: -1; flex: 1 0 100%; margin: 0 0 4px; font-size: 14px; white-space: normal; }
+  .g-visor__espacio { display: none; }
+  .g-visor__btn--texto { padding: 0 8px; font-size: 13px; }
+}
+
+/* VIDEOS: carrusel de videos de YouTube al final de la página. Cada video se reproduce solo, sin sonido y en bucle;
+   los Shorts van verticales y los demás horizontales, todos del mismo alto (--alto) en computador y tableta; en
+   celular, uno a la vez a lo ancho. Debajo de cada video, su título y el enlace a YouTube. Avanza solo cada
+   6 segundos (se detiene con el mouse encima, al tocar un video o con el teclado dentro) y también con las flechas o
+   deslizando con el dedo. */
+.g-videos { padding: 40px 0 50px; border-top: 1px solid #cfe6da; background: linear-gradient(180deg, #e3f2ea 0%, #f2f8f5 100%); }
+.g-titulo-seccion { margin: 0 0 22px; color: var(--verde-oscuro); font-size: 22px; font-weight: 800; letter-spacing: .18em;
+                    text-align: center; }
+.g-carrusel { --alto: clamp(240px, 27vw, 380px); --gap: 18px; position: relative; padding: 0 56px; }
+.g-carrusel__pista { display: flex; align-items: flex-start; gap: var(--gap); margin: 0; padding: 4px 0 16px; overflow-x: auto;
+                     list-style: none; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+.g-carrusel__pista::-webkit-scrollbar { display: none; }
+.g-carrusel__pista > li { flex: 0 0 auto; display: flex; flex-direction: column; width: calc(var(--alto) * 16 / 9); max-width: 100%;
+                          overflow: hidden; border: 1px solid #d5e9df; border-radius: 14px; background: #fff;
+                          box-shadow: 0 6px 16px rgba(2, 60, 40, .16); scroll-snap-align: start; }
+.g-carrusel__pista > li.g-video--vertical { width: calc(var(--alto) * 9 / 16); }
+.g-video__marco { position: relative; height: var(--alto); background: #000; }
+.g-video__marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.g-video { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 10px 12px 12px;
+           color: #183028; font-size: 14px; font-weight: 700; line-height: 1.3; text-align: left; text-decoration: none; }
+.g-video::after { content: "YouTube ↗"; flex: none; padding: 2px 7px; border-radius: 6px; background: var(--verde); color: #fff;
+                  font-size: 11px; font-weight: 700; line-height: 1.4; }
+a.g-video[href]:hover { color: var(--verde); }
+a.g-video[href]:hover::after { background: var(--verde-oscuro); }
+.g-video:focus-visible { outline: 3px solid var(--verde); outline-offset: -3px; }
+/* sin enlace todavía: "Video próximamente" */
+.g-video--pronto .g-video__marco { display: grid; place-items: center; color: rgba(255, 255, 255, .85); font-weight: 700;
+                                   background: linear-gradient(135deg, var(--verde) 0%, var(--verde-oscuro) 100%); }
+.g-video--pronto .g-video { color: #5f7d70; }
+.g-video--pronto .g-video::after { display: none; }
+.g-carrusel__flecha { position: absolute; top: calc(50% - 26px); z-index: 1; width: 42px; height: 42px; padding: 0 0 4px;
+                      border: 0; border-bottom: 4px solid #034a31; border-radius: 50%;
+                      background: linear-gradient(180deg, #1fb57f 0%, var(--verde) 55%, #077a52 100%); color: #fff;
+                      font-size: 30px; line-height: 1; cursor: pointer; box-shadow: 0 6px 12px rgba(2, 60, 40, .3);
+                      transition: transform .12s; }
+.g-carrusel__flecha:hover { transform: translateY(-2px); }
+.g-carrusel__flecha:active { transform: translateY(2px); border-bottom-width: 2px; }
+.g-carrusel__flecha:focus-visible { outline: 3px solid var(--verde-oscuro); outline-offset: 3px; }
+.g-carrusel__flecha--ant { left: 0; }
+.g-carrusel__flecha--sig { right: 0; }
+.g-carrusel--quieto .g-carrusel__flecha { display: none; }
+@media (max-width: 640px) {
+  .g-carrusel { --gap: 14px; padding: 0 46px; }
+  .g-carrusel__flecha { width: 38px; height: 38px; }
+  .g-carrusel__pista > li { width: 100%; scroll-snap-align: center; }
+  .g-carrusel__pista > li.g-video--vertical { width: min(100%, 240px); }
+  .g-video__marco { height: auto; aspect-ratio: 16 / 9; }
+  .g-video--vertical .g-video__marco { aspect-ratio: 9 / 16; }
+}
+@media (prefers-reduced-motion: reduce) { .g-carrusel__pista { scroll-behavior: auto; } }
 
 /* salida a CONSTRUMASTER: el mismo relieve, más pequeño y en verde oscuro */
 .g-salida { margin: 30px 0 0; }

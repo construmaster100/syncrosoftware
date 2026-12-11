@@ -4,3 +4,5 @@ dist/
 __pycache__/
 npm-debug.log*
 .env
+# textos que planos_a_jpg.py tapa en los planos (nombres de personas): no se publican
+pages/graficad/tools/tapar.txt

@@ -13,14 +13,23 @@
 // 5. Las opciones de IMPRIMIR y DIBUJAR/DIGITAR abren la misma ventana de pedido (de alerta, estilo Windows) con el
 //    servicio del botón (data-servicio) y su valor (data-valor). Se cierra con "Cerrar", con la ✕, con Esc o tocando
 //    fuera; PLANO sigue abierto detrás.
-// 6. ENVIAR: revisa los datos, arma una imagen compacta del pedido (JPEG de 720 px de ancho con el servicio, la imagen
-//    adjunta, la descripción, el comprobante y los datos del cliente) y abre el chat de WhatsApp del número elegido con
-//    todo el pedido escrito en un solo mensaje. Un enlace de WhatsApp solo lleva texto: en computador la imagen queda
-//    copiada para pegarla en el chat (Ctrl+V); en celular, "Compartir imagen" la manda a WhatsApp. También se puede
-//    descargar.
+// 6. ENVIAR: revisa los datos y abre, en el mismo toque, el chat de WhatsApp del número elegido con todo el pedido en
+//    un solo mensaje de texto: servicio, valor, descripción, nombre del archivo adjunto, pago por Nequi, WhatsApp y
+//    correo del cliente. Un enlace de WhatsApp solo lleva texto: el archivo (y el comprobante) se adjuntan en ese chat.
 // 7. ARQUITECTO, INGENIERO CIVIL y MERCADEO (en ASESORÍA) abren la ventana de cita. ENVIAR abre el chat de WhatsApp
 //    del número elegido con la solicitud de cita (asesoría, día, hora y datos del cliente) en un solo mensaje. No se
 //    dejan elegir domingos ni horas que ya pasaron; GrafiCad confirma la cita por el chat.
+// 8. VIDEOS (al final de la página): cada enlace de YouTube se cambia por su reproductor (youtube-nocookie.com), que
+//    arranca solo, sin sonido (así lo permiten los navegadores) y en bucle; el título queda debajo como enlace a
+//    YouTube. Los Shorts van verticales. El carrusel avanza un video cada 6 segundos y al final vuelve al principio;
+//    se detiene con el mouse encima, al tocar un video, con el teclado dentro, con la pestaña oculta o si el sistema
+//    pide reducir el movimiento (entonces los videos tampoco arrancan solos). Las flechas lo mueven a mano; si caben
+//    todos, no hay flechas.
+// 9. PLANOS DE VIVIENDA: galería con un plano a la vez y sus miniaturas debajo; avanza sola cada 6 segundos (se detiene
+//    con el mouse encima, con el teclado dentro o con el visor abierto). Al tocar un plano se abre el visor de alta
+//    resolución: muestra primero la imagen del carrusel y la cambia por la grande cuando termina de cargar; acercar y
+//    alejar con los botones, la rueda del mouse, doble clic (o doble toque) y las teclas + y -; se mueve arrastrando
+//    (en celular, con el dedo). Con el plano ajustado, las flechas del teclado pasan de plano.
 (function () {
   var LETRA_MINIMA = 11;
   var OPCION_MINIMA = 30;   // alto mínimo de una opción; con menos, se desplaza la página
@@ -248,12 +257,7 @@
     var aviso = cuadro.querySelector('.g-pedido__aviso');
     var enviarBoton = cuadro.querySelector('.g-enviar');
     var chat = cuadro.querySelector('.g-listo__chat');
-    var compartir = cuadro.querySelector('.g-listo__compartir');
-    var descargar = cuadro.querySelector('.g-listo__descargar');
-    var vistaListo = cuadro.querySelector('.g-listo__vista');
     var actual = {};           // el servicio de la ventana abierta
-    var imagenUrl = null;      // la imagen del pedido, para verla y descargarla
-    var archivosCompartir = null;
 
     function todos(selector, hacer) { cuadro.querySelectorAll(selector).forEach(hacer); }
 
@@ -333,7 +337,7 @@
     });
 
     form.addEventListener('submit', function (e) {
-      e.preventDefault();   // ENVIAR no cierra la ventana: arma el pedido
+      e.preventDefault();   // ENVIAR no cierra la ventana: abre WhatsApp con el pedido
       var archivo = campos.archivo.files[0];
       var pagado = !pago.disabled && campos.pago.value === 'pagado';
       if (!archivo) return avisar('Adjunte la imagen o el documento.', campos.archivo);
@@ -348,8 +352,7 @@
         pago: pago.disabled ? '' : campos.pago.value,
         comprobante: pagado ? campos.comprobante.files[0] : null,
         numero: campos.destino.value,
-        numeroVisto: form.querySelector('input[name="destino"]:checked').parentNode.textContent.trim(),
-        fecha: new Date()
+        numeroVisto: form.querySelector('input[name="destino"]:checked').parentNode.textContent.trim()
       });
     });
 
@@ -358,208 +361,325 @@
       entrada.closest('.g-campo').querySelector('.g-adjunto button').focus();
     }
 
+    // el pedido completo en un solo mensaje de texto
     function mensaje(d) {
       var lineas = ['*Pedido GrafiCad*', '*Servicio:* ' + d.servicio];
       if (d.valor) lineas.push('*Valor:* ' + d.valor);
       lineas.push('*Descripción:* ' + d.descripcion);
+      lineas.push('*Archivo adjunto:* ' + d.archivo.name + ' (' + tamano(d.archivo.size) + ')');
+      if (d.pago === 'pagado') lineas.push('*Pago Nequi:* ya pagué (comprobante: ' + d.comprobante.name + ')');
+      if (d.pago === 'pendiente') lineas.push('*Pago Nequi:* pendiente, pagaré después');
       lineas.push('*Mi WhatsApp:* ' + d.telefono);
       if (d.correo) lineas.push('*Correo:* ' + d.correo);
-      lineas.push('*Archivo:* ' + d.archivo.name + ' (' + tamano(d.archivo.size) + ')');
-      if (d.pago === 'pagado') lineas.push('*Pago Nequi:* ya pagué (el comprobante va en la imagen del pedido)');
-      if (d.pago === 'pendiente') lineas.push('*Pago Nequi:* pendiente, pagaré después');
-      lineas.push('', esImagen(d.archivo) ? 'Le envío la imagen del pedido.' : 'Le envío la imagen del pedido y el documento.');
+      lineas.push('', d.comprobante ? 'En este chat le envío el archivo y el comprobante.' : 'En este chat le envío el archivo.');
       return lineas.join('\n');
     }
 
     function enviar(d) {
       var url = 'https://wa.me/' + d.numero + '?text=' + encodeURIComponent(mensaje(d));
-      var tactil = window.matchMedia('(pointer: coarse)').matches;
-      var abierto = null;
       chat.href = url;
-      enviarBoton.disabled = true;
-      enviarBoton.textContent = 'Preparando…';
-      if (tactil) abierto = abrirChat(url);   // en celular, el chat se abre al instante
-      crearImagen(d).then(function (lienzo) {
-        return aBlob(lienzo, 'image/jpeg', 0.82).then(function (jpg) {
-          if (tactil) return { lienzo: lienzo, jpg: jpg, copiada: false };
-          return copiar(lienzo).then(function (copiada) { return { lienzo: lienzo, jpg: jpg, copiada: copiada }; });
-        });
-      }).then(function (r) {
-        if (!tactil) abierto = abrirChat(url);   // en computador, después de copiar la imagen (el chat se abre en otra pestaña)
-        listo(d, r, tactil, abierto);
-      }).catch(function () {
-        if (!tactil) abierto = abrirChat(url);
-        listo(d, null, tactil, abierto);
-      });
-    }
-
-    function listo(d, r, tactil, abierto) {
-      if (imagenUrl) URL.revokeObjectURL(imagenUrl);
-      imagenUrl = r && r.jpg ? URL.createObjectURL(r.jpg) : null;
-      vistaListo.hidden = descargar.hidden = !imagenUrl;
-      if (imagenUrl) { vistaListo.src = imagenUrl; descargar.href = imagenUrl; }
-      archivosCompartir = null;
-      if (r && r.jpg && navigator.canShare) {
-        var foto = new File([r.jpg], 'pedido-graficad.jpg', { type: 'image/jpeg' });
-        var conDocumento = esImagen(d.archivo) ? [foto] : [foto, d.archivo];
-        if (navigator.canShare({ files: conDocumento })) archivosCompartir = conDocumento;
-        else if (navigator.canShare({ files: [foto] })) archivosCompartir = [foto];
-      }
-      compartir.hidden = !(tactil && archivosCompartir);
-
-      cuadro.querySelector('.g-listo__texto').textContent = abierto ?
-        'Se abrió el chat de WhatsApp de GrafiCad (' + d.numeroVisto + ') con su pedido escrito: tóquelo para enviarlo.' :
-        'Toque Abrir WhatsApp: se abre el chat de GrafiCad (' + d.numeroVisto + ') con su pedido escrito para enviarlo.';
-      var como;
-      if (!imagenUrl) como = 'No se pudo armar la imagen del pedido: adjunte su archivo en el chat.';
-      else if (r.copiada) como = 'La imagen del pedido quedó copiada: en el chat péguela con Ctrl+V y envíela.';
-      else if (!compartir.hidden) como = 'Después, vuelva aquí y toque Compartir imagen: elija WhatsApp y el chat de GrafiCad.';
-      else como = 'Descargue la imagen del pedido y adjúntela en el chat.';
-      if (imagenUrl && !esImagen(d.archivo) && !(!compartir.hidden && archivosCompartir.length > 1)) {
-        como += ' Adjunte también su documento (' + d.archivo.name + ').';
-      }
-      cuadro.querySelector('.g-listo__como').textContent = como;
+      var abierto = abrirChat(url);   // en el mismo toque de ENVIAR, para que el navegador no lo bloquee
+      var adjuntar = d.comprobante ? 'su archivo (' + d.archivo.name + ') y el comprobante (' + d.comprobante.name + ')'
+                                   : 'su archivo (' + d.archivo.name + ')';
+      cuadro.querySelector('.g-listo__texto').textContent =
+        (abierto ? 'Se abrió el chat de WhatsApp de GrafiCad (' + d.numeroVisto + ') con todo su pedido en un solo mensaje: tóquelo para enviarlo.'
+                 : 'Toque Abrir WhatsApp: se abre el chat de GrafiCad (' + d.numeroVisto + ') con todo su pedido en un solo mensaje.') +
+        ' Un enlace de WhatsApp solo lleva texto: en ese chat adjunte ' + adjuntar + '.';
       cuadro.querySelector('.g-pedido__listo .g-pago__recordatorio').hidden = d.pago !== 'pendiente';
       paso(true);
       cuadro.querySelector('.g-pedido__listo [data-cerrar]').focus();
     }
+  }
+})();
 
-    compartir.addEventListener('click', function () {
-      navigator.share({ files: archivosCompartir, title: 'Pedido GrafiCad' }).catch(function () {});
-    });
+// 8. VIDEOS: carrusel de videos de YouTube que se reproducen solos
+(function () {
+  var carrusel = document.querySelector('.g-carrusel');
+  if (!carrusel) return;
+  var pista = carrusel.querySelector('.g-carrusel__pista');
+  var MS = 6000;
+  var reducir = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var encima = false, enVideo = false, conTeclado = false;
 
-    function copiar(lienzo) {
-      if (!navigator.clipboard || !navigator.clipboard.write || !window.ClipboardItem) return Promise.resolve(false);
-      return navigator.clipboard.write([new ClipboardItem({ 'image/png': aBlob(lienzo, 'image/png') })])
-        .then(function () { return true; }, function () { return false; });
+  function idDeYoutube(url) {
+    var m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(url || '');
+    return m ? m[1] : '';
+  }
+
+  [].forEach.call(pista.querySelectorAll('.g-video'), function (a) {
+    var li = a.parentNode;
+    var url = a.getAttribute('href') || '';
+    var id = idDeYoutube(url);
+    var titulo = a.querySelector('.g-video__titulo');
+    var marco = document.createElement('div');
+    marco.className = 'g-video__marco';
+    li.insertBefore(marco, a);
+    if (!id) {
+      li.classList.add('g-video--pronto');
+      a.removeAttribute('href');
+      marco.textContent = 'Video próximamente';
+      if (!titulo.textContent.trim()) titulo.textContent = 'Próximamente';
+      return;
     }
+    if (/\/shorts\//.test(url) || a.hasAttribute('data-vertical')) li.classList.add('g-video--vertical');
+    var nombre = titulo.textContent.trim() || 'Video de GrafiCad';
+    var video = document.createElement('iframe');
+    video.src = 'https://www.youtube-nocookie.com/embed/' + id + '?' + [
+      'autoplay=' + (reducir.matches ? 0 : 1), 'mute=1', 'loop=1', 'playlist=' + id, 'playsinline=1', 'rel=0'
+    ].join('&');
+    video.title = nombre;
+    video.loading = 'lazy';
+    video.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    video.allowFullscreen = true;
+    video.referrerPolicy = 'strict-origin-when-cross-origin';
+    marco.appendChild(video);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.setAttribute('aria-label', nombre + ': ver en YouTube (se abre en otra pestaña)');
+  });
+
+  // Los videos miden distinto (verticales y horizontales): se avanza hasta el comienzo del siguiente
+  function posiciones() {
+    var base = pista.firstElementChild ? pista.firstElementChild.offsetLeft : 0;
+    return [].map.call(pista.children, function (li) { return li.offsetLeft - base; });
+  }
+  function mover(dir) {
+    var max = pista.scrollWidth - pista.clientWidth;
+    if (max <= 1) return;
+    var x = pista.scrollLeft, pos = posiciones(), destino;
+    if (dir > 0) {
+      var sig = pos.filter(function (p) { return p > x + 2; })[0];
+      destino = x >= max - 2 ? 0 : Math.min(max, sig === undefined ? max : sig);
+    } else {
+      var antes = pos.filter(function (p) { return p < x - 2; });
+      destino = x <= 2 ? max : antes[antes.length - 1];
+    }
+    pista.scrollTo({ left: destino, behavior: reducir.matches ? 'auto' : 'smooth' });
+  }
+  function revisar() {
+    carrusel.classList.toggle('g-carrusel--quieto', pista.scrollWidth - pista.clientWidth <= 1);
   }
 
-  function aBlob(lienzo, tipo, calidad) {
-    return new Promise(function (listo, error) {
-      lienzo.toBlob(function (blob) { if (blob) listo(blob); else error(new Error('sin imagen')); }, tipo, calidad);
+  // Encima: el mouse sobre el carrusel. Sobre un video, la página deja de recibir el mouse (el reproductor es otra
+  // página), así que vale la última posición conocida, que quedó dentro del carrusel.
+  document.addEventListener('pointermove', function (e) {
+    var r = carrusel.getBoundingClientRect();
+    encima = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  });
+  // Al tocar un video, el foco pasa a su reproductor y la ventana lo pierde
+  window.addEventListener('blur', function () {
+    setTimeout(function () { enVideo = carrusel.contains(document.activeElement); }, 0);
+  });
+  window.addEventListener('focus', function () { enVideo = false; });
+  carrusel.addEventListener('focusin', function (e) { conTeclado = e.target.matches(':focus-visible'); });
+  carrusel.addEventListener('focusout', function () { conTeclado = false; });
+
+  var reloj;
+  function arrancar() {
+    clearInterval(reloj);
+    reloj = setInterval(function () {
+      if (!encima && !enVideo && !conTeclado && !document.hidden && !reducir.matches) mover(1);
+    }, MS);
+  }
+  carrusel.querySelector('.g-carrusel__flecha--ant').addEventListener('click', function () { mover(-1); arrancar(); });
+  carrusel.querySelector('.g-carrusel__flecha--sig').addEventListener('click', function () { mover(1); arrancar(); });
+  pista.addEventListener('touchstart', function () { arrancar(); }, { passive: true });
+  window.addEventListener('resize', revisar);
+  revisar();
+  arrancar();
+})();
+
+// 9. PLANOS DE VIVIENDA: galería y visor de alta resolución
+(function () {
+  var galeria = document.querySelector('.g-galeria');
+  var visor = document.getElementById('g-visor');
+  if (!galeria || !visor) return;
+  var seccion = galeria.closest('section') || galeria;
+  var pista = galeria.querySelector('.g-galeria__pista');
+  var hojas = [].slice.call(pista.children);
+  var minis = document.querySelector('.g-galeria__minis');
+  var reducir = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var MS = 6000, actual = 0, encima = false, conTeclado = false;
+  if (!hojas.length) return;
+
+  function datos(i) {
+    var li = hojas[i], a = li.querySelector('.g-plano-abrir'), img = a.querySelector('img');
+    var cap = li.querySelector('figcaption'), cod = cap.querySelector('b');
+    return {
+      alta: a.getAttribute('href'), vista: img.currentSrc || img.src, mini: a.getAttribute('data-mini') || img.src,
+      codigo: cod ? cod.textContent.trim() : '', nombre: cap.textContent.replace(cod ? cod.textContent : '', '').trim(),
+      proporcion: (Number(img.getAttribute('height')) || 1) / (Number(img.getAttribute('width')) || 1)
+    };
+  }
+
+  // ---- Galería ----
+  var botones = hojas.map(function (li, i) {
+    var d = datos(i);
+    var item = document.createElement('li');
+    var b = document.createElement('button');
+    var img = document.createElement('img');
+    var cod = document.createElement('span');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Plano ' + d.codigo + ': ' + d.nombre);
+    img.alt = '';
+    img.loading = 'lazy';
+    img.src = d.mini;
+    cod.textContent = d.codigo;
+    b.appendChild(img);
+    b.appendChild(cod);
+    b.addEventListener('click', function () { ir(i); arrancar(); });
+    item.appendChild(b);
+    minis.appendChild(item);
+    return b;
+  });
+
+  function marcar(i) {
+    actual = i;
+    botones.forEach(function (b, k) { b.setAttribute('aria-current', k === i ? 'true' : 'false'); });
+    var item = botones[i].parentNode, base = minis.firstElementChild.offsetLeft;
+    minis.scrollTo({ left: item.offsetLeft - base - (minis.clientWidth - item.offsetWidth) / 2,
+                     behavior: reducir.matches ? 'auto' : 'smooth' });
+  }
+  function ir(i) {
+    i = (i + hojas.length) % hojas.length;
+    pista.scrollTo({ left: hojas[i].offsetLeft - hojas[0].offsetLeft, behavior: reducir.matches ? 'auto' : 'smooth' });
+    marcar(i);
+  }
+  var tPaso;
+  pista.addEventListener('scroll', function () {   // al deslizar con el dedo
+    clearTimeout(tPaso);
+    tPaso = setTimeout(function () {
+      var i = Math.max(0, Math.min(hojas.length - 1, Math.round(pista.scrollLeft / pista.clientWidth)));
+      if (i !== actual) marcar(i);
+    }, 140);
+  });
+  galeria.querySelector('.g-carrusel__flecha--ant').addEventListener('click', function () { ir(actual - 1); arrancar(); });
+  galeria.querySelector('.g-carrusel__flecha--sig').addEventListener('click', function () { ir(actual + 1); arrancar(); });
+  seccion.addEventListener('mouseenter', function () { encima = true; });
+  seccion.addEventListener('mouseleave', function () { encima = false; });
+  seccion.addEventListener('focusin', function (e) { conTeclado = e.target.matches(':focus-visible'); });
+  seccion.addEventListener('focusout', function () { conTeclado = false; });
+  var reloj;
+  function arrancar() {
+    clearInterval(reloj);
+    reloj = setInterval(function () {
+      if (!encima && !conTeclado && !visor.open && !document.hidden && !reducir.matches) ir(actual + 1);
+    }, MS);
+  }
+  window.addEventListener('resize', function () {
+    pista.scrollTo({ left: hojas[actual].offsetLeft - hojas[0].offsetLeft, behavior: 'auto' });
+  });
+  marcar(0);
+  arrancar();
+
+  // ---- Visor de alta resolución ----
+  var lienzo = visor.querySelector('.g-visor__lienzo');
+  var vImg = visor.querySelector('.g-visor__img');
+  var vTitulo = visor.querySelector('.g-visor__titulo');
+  var vZoom = visor.querySelector('.g-visor__zoom');
+  var vAbrir = visor.querySelector('.g-visor__abrir');
+  var vCargando = visor.querySelector('.g-visor__cargando');
+  var ANCHO_REAL = 6000;   // ancho de las imágenes de img/planos/alta/
+  var escala = 1, enVisor = 0, proporcion = 1;
+
+  function anchoAjustado() {
+    var w = lienzo.clientWidth - 24, h = lienzo.clientHeight - 24;
+    return Math.max(60, Math.min(w, h / proporcion));
+  }
+  // cx, cy: el punto del lienzo que queda quieto al acercar o alejar (si no se da, el centro)
+  function aplicar(nueva, cx, cy) {
+    var base = anchoAjustado();
+    nueva = Math.max(1, Math.min(Math.max(1, ANCHO_REAL / base), nueva));
+    if (cx === undefined) { cx = lienzo.clientWidth / 2; cy = lienzo.clientHeight / 2; }
+    var antes = vImg.offsetWidth || base;
+    var px = (lienzo.scrollLeft + cx - vImg.offsetLeft) / antes;
+    var py = (lienzo.scrollTop + cy - vImg.offsetTop) / (antes * proporcion);
+    escala = nueva;
+    var w = base * escala;
+    vImg.style.width = w + 'px';
+    vImg.style.height = w * proporcion + 'px';
+    lienzo.scrollLeft = px * w + vImg.offsetLeft - cx;
+    lienzo.scrollTop = py * w * proporcion + vImg.offsetTop - cy;
+    vZoom.textContent = Math.round(w / ANCHO_REAL * 100) + ' %';
+  }
+
+  function abrirVisor(i) {
+    i = (i + hojas.length) % hojas.length;
+    enVisor = i;
+    var d = datos(i);
+    proporcion = d.proporcion;
+    vTitulo.textContent = '';
+    var cod = document.createElement('b');
+    cod.textContent = d.codigo;
+    vTitulo.appendChild(cod);
+    vTitulo.appendChild(document.createTextNode(d.nombre));
+    vImg.alt = 'Plano ' + d.codigo + ': ' + d.nombre;
+    vImg.src = d.vista;
+    vAbrir.href = d.alta;
+    vCargando.hidden = false;
+    var grande = new Image();
+    grande.onload = function () { if (enVisor === i) { vImg.src = d.alta; vCargando.hidden = true; } };
+    grande.onerror = function () { if (enVisor === i) vCargando.hidden = true; };
+    grande.src = d.alta;
+    if (!visor.open) visor.showModal();
+    lienzo.scrollLeft = lienzo.scrollTop = 0;
+    escala = 1;
+    vImg.style.width = '';
+    requestAnimationFrame(function () { aplicar(1); });
+  }
+
+  hojas.forEach(function (li, i) {
+    li.querySelector('.g-plano-abrir').addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;   // abrir en otra pestaña: normal
+      e.preventDefault();
+      abrirVisor(i);
     });
-  }
+  });
 
-  function cargarImagen(archivo) {
-    if (!archivo || !/^image\//.test(archivo.type)) return Promise.resolve(null);
-    return new Promise(function (listo) {
-      var img = new Image();
-      var url = URL.createObjectURL(archivo);
-      img.onload = function () { listo(img); URL.revokeObjectURL(url); };
-      img.onerror = function () { listo(null); URL.revokeObjectURL(url); };
-      img.src = url;
-    });
-  }
-
-  // IMAGEN DEL PEDIDO: 720 px de ancho; arriba la franja verde de GrafiCad, luego el servicio, la imagen adjunta (o el
-  // nombre del documento), la descripción, el pago y los datos del cliente
-  function crearImagen(d) {
-    return Promise.all([cargarImagen(d.archivo), cargarImagen(d.comprobante)]).then(function (fotos) {
-      var ANCHO = 720, M = 32, UTIL = ANCHO - 2 * M, ARRIBA = 76, ABAJO = 44;
-      var VERDE = '#0c8e62', OSCURO = '#026043';
-      var letra = '"Segoe UI", Roboto, Arial, sans-serif';
-      var lienzo = document.createElement('canvas');
-      var c = lienzo.getContext('2d');
-      var bloques = [];
-
-      function partir(texto, fuente, max) {
-        c.font = fuente;
-        var lineas = [];
-        texto.split(/\r?\n/).forEach(function (parrafo) {
-          var linea = '';
-          parrafo.split(/\s+/).forEach(function (palabra) {
-            while (c.measureText(palabra).width > UTIL) {   // palabra más larga que el ancho: se corta
-              var n = palabra.length - 1;
-              while (n > 1 && c.measureText(palabra.slice(0, n)).width > UTIL) n--;
-              if (linea) { lineas.push(linea); linea = ''; }
-              lineas.push(palabra.slice(0, n));
-              palabra = palabra.slice(n);
-            }
-            var prueba = linea ? linea + ' ' + palabra : palabra;
-            if (c.measureText(prueba).width > UTIL && linea) { lineas.push(linea); linea = palabra; } else linea = prueba;
-          });
-          lineas.push(linea);
-        });
-        if (lineas.length > max) { lineas = lineas.slice(0, max); lineas[max - 1] += ' …'; }
-        return lineas;
-      }
-      function texto(t, tam, peso, color, max) {
-        var fuente = peso + ' ' + tam + 'px ' + letra;
-        var lineas = partir(t, fuente, max || 4);
-        var alto = Math.round(tam * 1.35);
-        bloques.push({ alto: lineas.length * alto, dibujar: function (y) {
-          c.font = fuente; c.fillStyle = color; c.textBaseline = 'top';
-          lineas.forEach(function (l, i) { c.fillText(l, M, y + i * alto + 1); });
-        } });
-      }
-      function espacio(n) { bloques.push({ alto: n, dibujar: function () {} }); }
-      function foto(img, maxAlto) {
-        var e = Math.min(UTIL / img.naturalWidth, maxAlto / img.naturalHeight, 2);
-        var w = Math.round(img.naturalWidth * e), h = Math.round(img.naturalHeight * e), x = M + Math.round((UTIL - w) / 2);
-        bloques.push({ alto: h + 2, dibujar: function (y) {
-          c.fillStyle = '#cfd4d2'; c.fillRect(x - 1, y, w + 2, h + 2);
-          c.drawImage(img, x, y + 1, w, h);
-        } });
-      }
-      function caja(t) {
-        var fuente = '600 19px ' + letra;
-        var lineas = partir(t, fuente, 3);
-        bloques.push({ alto: lineas.length * 26 + 28, dibujar: function (y) {
-          c.fillStyle = '#eef6f2'; c.fillRect(M, y, UTIL, lineas.length * 26 + 28);
-          c.fillStyle = VERDE; c.fillRect(M, y, 5, lineas.length * 26 + 28);
-          c.font = fuente; c.fillStyle = OSCURO; c.textBaseline = 'top';
-          lineas.forEach(function (l, i) { c.fillText(l, M + 18, y + 14 + i * 26); });
-        } });
-      }
-      function raya() {
-        bloques.push({ alto: 1, dibujar: function (y) { c.fillStyle = '#dfe5e2'; c.fillRect(M, y, UTIL, 1); } });
-      }
-
-      texto(d.servicio, 30, 700, OSCURO, 3);
-      if (d.valor) { espacio(4); texto('Valor: ' + d.valor, 22, 600, VERDE, 1); }
-      espacio(18);
-      if (fotos[0]) foto(fotos[0], 560);
-      else caja('Documento: ' + d.archivo.name);
-      espacio(22);
-      texto('DESCRIPCIÓN', 15, 700, VERDE, 1);
-      espacio(6);
-      texto(d.descripcion, 21, 400, '#1e1e1e', 16);
-      if (d.pago) {
-        espacio(20);
-        texto('PAGO POR NEQUI', 15, 700, VERDE, 1);
-        espacio(6);
-        texto(d.pago === 'pagado' ? 'Ya pagó: comprobante ' + (fotos[1] ? 'abajo' : d.comprobante.name)
-                                  : 'Pendiente: pagará por Nequi', 21, 600, '#1e1e1e', 2);
-        if (fotos[1]) { espacio(10); foto(fotos[1], 380); }
-      }
-      espacio(22);
-      raya();
-      espacio(14);
-      texto('WhatsApp: ' + d.telefono, 21, 600, '#1e1e1e', 1);
-      if (d.correo) { espacio(4); texto('Correo: ' + d.correo, 21, 400, '#1e1e1e', 2); }
-
-      var alto = ARRIBA + 26 + bloques.reduce(function (s, b) { return s + b.alto; }, 0) + 26 + ABAJO;
-      lienzo.width = ANCHO;
-      lienzo.height = alto;
-      c.fillStyle = '#fff'; c.fillRect(0, 0, ANCHO, alto);
-      c.fillStyle = VERDE; c.fillRect(0, 0, ANCHO, ARRIBA);
-      c.fillStyle = OSCURO; c.fillRect(0, ARRIBA - 5, ANCHO, 5);
-      c.textBaseline = 'middle'; c.fillStyle = '#fff';
-      c.font = '700 30px ' + letra; c.fillText('GrafiCad', M, ARRIBA / 2 - 2);
-      var ancho = c.measureText('GrafiCad').width;
-      c.font = '400 19px ' + letra; c.fillText('· Centro de Impresión', M + ancho + 10, ARRIBA / 2);
-      c.textAlign = 'right'; c.font = '600 16px ' + letra;
-      c.fillText('PEDIDO', ANCHO - M, ARRIBA / 2 - 11);
-      c.font = '400 15px ' + letra;
-      c.fillText(d.fecha.toLocaleString('es-CO', { dateStyle: 'short', timeStyle: 'short' }), ANCHO - M, ARRIBA / 2 + 11);
-      c.textAlign = 'left';
-      var y = ARRIBA + 26;
-      bloques.forEach(function (b) { b.dibujar(y); y += b.alto; });
-      c.fillStyle = '#f0f0f0'; c.fillRect(0, alto - ABAJO, ANCHO, ABAJO);
-      c.fillStyle = '#5c6b65'; c.font = '400 15px ' + letra; c.textBaseline = 'middle';
-      c.fillText('Pedido para GrafiCad por WhatsApp · ' + d.numeroVisto, M, alto - ABAJO / 2);
-      return lienzo;
-    });
-  }
+  visor.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-visor]');
+    if (!b) return;
+    var accion = b.getAttribute('data-visor');
+    if (accion === 'cerrar') visor.close();
+    else if (accion === 'ant' || accion === 'sig') { var n = enVisor + (accion === 'sig' ? 1 : -1); abrirVisor(n); ir(n); }
+    else if (accion === 'mas') aplicar(escala * 1.6);
+    else if (accion === 'menos') aplicar(escala / 1.6);
+    else if (accion === 'ajustar') aplicar(1);
+  });
+  visor.addEventListener('keydown', function (e) {
+    if (e.key === '+' || e.key === '=') { aplicar(escala * 1.6); e.preventDefault(); }
+    else if (e.key === '-') { aplicar(escala / 1.6); e.preventDefault(); }
+    else if (e.key === '0') { aplicar(1); e.preventDefault(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && escala <= 1.01) {
+      var n = enVisor + (e.key === 'ArrowRight' ? 1 : -1);
+      abrirVisor(n); ir(n); e.preventDefault();
+    }
+  });
+  lienzo.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var r = lienzo.getBoundingClientRect();
+    aplicar(escala * Math.exp(-Math.max(-300, Math.min(300, e.deltaY)) * 0.0022), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  lienzo.addEventListener('dblclick', function (e) {
+    var r = lienzo.getBoundingClientRect();
+    aplicar(escala > 1.01 ? 1 : ANCHO_REAL / anchoAjustado(), e.clientX - r.left, e.clientY - r.top);
+  });
+  // arrastrar con el mouse para moverse por el plano (con el dedo lo hace el navegador)
+  var arrastre = null;
+  lienzo.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    arrastre = { x: e.clientX, y: e.clientY, l: lienzo.scrollLeft, t: lienzo.scrollTop };
+    lienzo.setPointerCapture(e.pointerId);
+    lienzo.classList.add('arrastrando');
+    e.preventDefault();
+  });
+  lienzo.addEventListener('pointermove', function (e) {
+    if (!arrastre) return;
+    lienzo.scrollLeft = arrastre.l - (e.clientX - arrastre.x);
+    lienzo.scrollTop = arrastre.t - (e.clientY - arrastre.y);
+  });
+  function soltar() { arrastre = null; lienzo.classList.remove('arrastrando'); }
+  lienzo.addEventListener('pointerup', soltar);
+  lienzo.addEventListener('pointercancel', soltar);
+  window.addEventListener('resize', function () { if (visor.open) aplicar(escala); });
 })();
