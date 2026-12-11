@@ -1,14 +1,14 @@
 /*
  * tema.css: estilo gráfico común de todas las páginas (portada, torneo, perfil y tablero).
- *   Mesa verde y oro: fondo de paño verde oscuro, marcos dorados, títulos Fraunces.
- *   Botones "pieza": ORO (acción principal) y MÁRMOL NEGRO con filo dorado (secundaria),
- *   con el mismo biselado que los adornos dorados de las piezas.
+ *   Estilo VICE / CYBERPUNK: escena de neón morada y negra, bordes y detalles en rosa neón y cian, títulos Fraunces.
+ *   Botones: ROSA NEÓN (acción principal) y NEGRO con filo cian (secundaria). "Iniciar torneo" es el único verde.
+ *   (Las variables --t-gold* y --gold* conservan el nombre del tema dorado original, pero ya son rosa y cian.)
  * Se carga después de los estilos propios de cada página para unificarlos.
  */
 @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Orbitron:wght@600;700;900&display=swap');
 
 /* Copia de DM SUMINISTROS (Mundo Gamer MG): el fondo es MORADO Y NEGRO con luces de neón, como el póster MG,
-   en lugar del paño verde del original. Los dorados (botones, marcos, títulos) se conservan. */
+   en lugar del paño verde del original, y los dorados del original pasan a rosa neón y cian (estilo Vice). */
 :root{
   --t-bg:#0d0718;
   --t-bg-2:#170d2b;
@@ -16,9 +16,9 @@
   --t-bg-deep:#05030c;
   --t-ink:#eee7d4;
   --t-ink-dim:#c4b8dc;
-  --t-gold:#c79a3e;
-  --t-gold-hi:#f0cf7a;
-  --t-gold-lo:#8a6f34;
+  --t-gold:#ff4fd0;      /* rosa neón: bordes y detalles principales */
+  --t-gold-hi:#9ff4ff;   /* cian claro: letras de los botones secundarios */
+  --t-gold-lo:#2a9cc0;   /* cian oscuro: filos y marcos exteriores */
   --t-line:rgba(214,190,255,.16);
   --t-title:'Fraunces',Georgia,serif;
   --t-text:'Inter',system-ui,sans-serif;
@@ -35,41 +35,76 @@
   --bg:#0d0718; --bg-deep:#05030c; --panel:#170d2b;
 }
 
-/* ---------- Botones "pieza" ---------- */
+/* ---------- Botones: rosa neón (principal) y negro con filo cian (secundario) ---------- */
 .t-oro,
 .pg-ajedrez .btn-jugar,
-.pg-torneo .btn-tablero:not(.btn-perfil):not(.btn-iniciar),
+.pg-torneo .btn-tablero:not(.btn-perfil):not(.btn-iniciar):not(.btn-finalizar),
 .pg-torneo button.primary,
 .pg-perfil .btn:not(.sec),
 .pg-tablero button.btn.primary{
-  background:linear-gradient(180deg,#f6dc93 0%,#e0b456 38%,#c08f33 72%,#9c6f22 100%);
-  color:#2a1a07;
-  border:1px solid #7d5412;
-  text-shadow:0 1px 0 rgba(255,238,180,.65);
+  background:linear-gradient(180deg,#ff8ae4 0%,#ff3ec8 42%,#c21fb4 75%,#7a1590 100%);
+  color:#fff;
+  border:1px solid #ffb3ee;
+  text-shadow:0 0 6px rgba(255,255,255,.55), 0 1px 1px rgba(80,0,60,.6);
   box-shadow:
-    inset 0 1px 0 rgba(255,246,214,.9),
-    inset 0 -2px 0 rgba(96,62,12,.45),
-    0 3px 0 #6e4b10,
+    inset 0 1px 0 rgba(255,220,250,.8),
+    inset 0 -2px 0 rgba(70,0,70,.45),
+    0 3px 0 #5a0f6e,
+    0 0 16px rgba(255,62,200,.5),
     0 10px 18px -8px rgba(0,0,0,.75);
 }
 .t-marmol,
 .pg-ajedrez .btn-registro,
 .pg-torneo .btn-perfil,
-.pg-torneo .btn-iniciar,
 .pg-torneo button.ghost,
 .pg-perfil .btn.sec,
 .pg-tablero button.btn:not(.primary),
 .pg-tablero .tablero-nav a:not(.nav-perfil){
-  background:linear-gradient(180deg,#45443f 0%,#26251f 45%,#15140f 100%);
+  background:linear-gradient(180deg,#1d1438 0%,#120b26 50%,#0a0618 100%);
   color:var(--t-gold-hi);
-  border:1px solid var(--t-gold);
-  text-shadow:0 1px 1px rgba(0,0,0,.7);
+  border:1px solid #27e8ff;
+  text-shadow:0 0 6px rgba(39,232,255,.8);
   box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.14),
-    inset 0 -2px 0 rgba(0,0,0,.5),
-    0 3px 0 #0a0a08,
+    inset 0 1px 0 rgba(255,255,255,.1),
+    inset 0 0 12px rgba(39,232,255,.16),
+    0 3px 0 #05030c,
+    0 0 12px rgba(39,232,255,.35),
     0 10px 18px -8px rgba(0,0,0,.75);
 }
+/* INICIAR TORNEO: el botón que más resalta, verde neón (el único verde de la página), en la cabecera delgada */
+.pg-torneo .btn-iniciar{
+  justify-content:center;
+  padding:0 18px;
+  border-radius:8px;
+  border:2px solid #c4ffe0;
+  background:linear-gradient(180deg,#8dffc4 0%,#2bff8a 45%,#00c96b 100%);
+  color:#03140b;
+  font:900 13px/1 'Orbitron',var(--t-text);letter-spacing:.12em;
+  text-shadow:0 1px 0 rgba(255,255,255,.5);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.75),
+    inset 0 -3px 0 rgba(0,80,40,.35),
+    0 0 0 3px rgba(43,255,138,.18),
+    0 0 22px rgba(43,255,138,.6),
+    0 10px 20px -8px rgba(0,0,0,.8);
+  animation:latido-iniciar 1.8s ease-in-out infinite;
+}
+@keyframes latido-iniciar{
+  50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.75), inset 0 -3px 0 rgba(0,80,40,.35),
+      0 0 0 5px rgba(43,255,138,.28), 0 0 34px rgba(43,255,138,.9), 0 10px 20px -8px rgba(0,0,0,.8);}
+}
+@media (prefers-reduced-motion:reduce){ .pg-torneo .btn-iniciar{animation:none;} }
+/* FINALIZAR TORNEO: ocupa el lugar de Iniciar con el torneo en marcha; oscuro con filo rojo neón */
+.pg-torneo .btn-finalizar{
+  border-radius:8px;
+  border:1px solid #ff3b6b;
+  background:linear-gradient(180deg,#2a0c1c 0%,#180713 55%,#0c0410 100%);
+  color:#ffb3c6;
+  font:800 12px/1 'Orbitron',var(--t-text);letter-spacing:.12em;
+  text-shadow:0 0 6px rgba(255,59,107,.85);
+  box-shadow:inset 0 0 10px rgba(255,59,107,.2), 0 0 12px rgba(255,59,107,.45), 0 8px 16px -8px rgba(0,0,0,.8);
+}
+.pg-torneo .btn-finalizar:hover{filter:brightness(1.15);}
 .t-oro:hover,.t-marmol:hover,
 .pg-ajedrez .btn-portada:hover,
 .pg-torneo .btn-tablero:hover,.pg-torneo button.primary:hover,.pg-torneo button.ghost:hover,
@@ -78,7 +113,7 @@
   filter:brightness(1.1);
 }
 
-/* ---------- Marcos dorados ---------- */
+/* ---------- Marcos de neón (rosa con filo cian) ---------- */
 .t-marco{
   border:2px solid var(--t-gold);
   box-shadow:
@@ -87,7 +122,7 @@
     0 28px 55px -20px rgba(0,0,0,.85);
 }
 
-/* ---------- Tablero interactivo: de la paleta marrón a morado, negro y oro ---------- */
+/* ---------- Tablero interactivo: de la paleta marrón a morado y negro, con rosa y cian ---------- */
 .pg-tablero{
   --bg:var(--t-bg);--panel:var(--t-bg-2);--panel-2:var(--t-bg-3);
   --line:var(--t-gold-lo);--gold:var(--t-gold);--gold-2:var(--t-gold-hi);
@@ -110,7 +145,21 @@
 .pg-torneo{background:url("../img/suelo-neon.svg") center bottom / 100% 38% no-repeat, var(--t-negro);background-attachment:fixed;}
 .pg-torneo::before{background:var(--t-luces);}
 .pg-torneo .roster{background:rgba(10,5,20,.85);}
-.pg-torneo .roster-list li{background:linear-gradient(180deg,rgba(52,26,88,.88),rgba(24,12,42,.88));}
+/* Clasificación con los tonos del podio: cada fila con el halo del color de su personaje detrás del escudo, y los
+   tres primeros (con el torneo en marcha) con el borde y el número en rosa, cian y morado */
+.pg-torneo .roster-list li{
+  --tono:rgba(176,77,255,.5);
+  background:
+    radial-gradient(55% 130% at 15% 100%, color-mix(in srgb, var(--c, #b04dff) 32%, transparent), transparent 70%),
+    linear-gradient(180deg,rgba(52,26,88,.92),rgba(16,8,30,.96));
+  border-color:var(--tono);
+}
+.pg-torneo .roster-list .rn{color:#fff;}
+.pg-torneo .roster-list li.puesto-1{--tono:#ff4fd0;}
+.pg-torneo .roster-list li.puesto-2{--tono:#33e6ff;}
+.pg-torneo .roster-list li.puesto-3{--tono:#b04dff;}
+.pg-torneo .roster-list li[class*="puesto-"]{box-shadow:0 0 14px -4px var(--tono), 0 0 0 1px rgba(0,0,0,.45) inset;}
+.pg-torneo .roster-list li[class*="puesto-"] .rnum{font:900 18px/1 'Orbitron','IBM Plex Mono',monospace;color:var(--tono);text-shadow:0 0 10px var(--tono);}
 .pg-torneo .rank-remove{background:rgba(10,5,20,.92);}
 .pg-torneo .results-card{background:rgba(14,7,28,.55);}
 .pg-torneo .plaque{background:linear-gradient(180deg,#2c1650,#170d2b);}
@@ -122,7 +171,7 @@
 .pg-torneo .knight.xl{--h:140px;}
 .pg-torneo .knight img{filter:drop-shadow(0 4px 5px rgba(0,0,0,.6)) drop-shadow(0 0 12px color-mix(in srgb, var(--c) 45%, transparent));}
 .pg-torneo .pair-duel .vs{font-size:17px;color:#efc6ff;text-shadow:0 0 6px rgba(176,77,255,.95), 0 0 14px rgba(176,77,255,.6);}
-.pg-torneo .roster-list .heraldica{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 6px rgba(176,77,255,.35));}
+.pg-torneo .roster-list .heraldica{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)) drop-shadow(0 0 7px color-mix(in srgb, var(--c, #b04dff) 55%, transparent));}
 .pg-perfil{background:var(--t-fondo);background-attachment:fixed;}
 .pg-perfil .navbar{background:rgba(10,5,20,.92);}
 .pg-perfil .campo input{background:#140b24;}

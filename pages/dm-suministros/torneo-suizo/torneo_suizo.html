@@ -16,10 +16,10 @@
   --parchment-dim:#dcd3ba;
   --square-a:#f4efe0;
   --square-b:#e3dcc4;
-  --gold:#c79a3e;
-  --gold-dim:#8a6f34;
+  --gold:#ff4fd0;
+  --gold-dim:#2a9cc0;
   --win:#4f7f61;
-  --draw:#9a8a4f;
+  --draw:#8b7dff;
   --loss:#a3564a;
   --line:rgba(238,231,212,0.14);
   --radius:10px;
@@ -47,8 +47,8 @@ body::before{
   position:fixed;
   inset:-10%;
   background:
-    radial-gradient(circle at 18% 12%, rgba(199,154,62,0.11), transparent 42%),
-    radial-gradient(circle at 84% 88%, rgba(199,154,62,0.08), transparent 46%),
+    radial-gradient(circle at 18% 12%, rgba(255,79,208,0.11), transparent 42%),
+    radial-gradient(circle at 84% 88%, rgba(255,79,208,0.08), transparent 46%),
     radial-gradient(circle at 50% 50%, rgba(79,127,97,0.07), transparent 60%);
   animation:ambient-drift 24s ease-in-out infinite alternate;
   pointer-events:none;
@@ -74,14 +74,6 @@ body::before{
   display:flex;
   justify-content:center;
   animation:panel-in 0.6s ease both;
-}
-.tower{
-  width:100%;
-  max-width:230px;
-  height:auto;
-  display:block;
-  filter:drop-shadow(0 14px 18px rgba(0,0,0,0.55));
-  animation:tower-float 7s ease-in-out infinite alternate;
 }
 .side-left{
   flex-direction:column;
@@ -115,12 +107,11 @@ body::before{
   color:#f3e6c4;
   animation:row-in .35s ease both;
 }
-.roster-list li.lider{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset;}
 .roster-list .rnum{min-width:1.6em;text-align:center;color:var(--gold);font:600 14px 'IBM Plex Mono',monospace;}
 .roster-list .heraldica{width:46px;height:56px;object-fit:contain;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
 .roster-list .rn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
   font:600 16px 'Fraunces',serif;text-shadow:0 1px 0 rgba(0,0,0,.85);}
-.roster-list .rp{font:600 15px 'IBM Plex Mono',monospace;color:#f5c96a;}
+.roster-list .rp{font:600 15px 'IBM Plex Mono',monospace;color:#9ff4ff;text-shadow:0 0 6px rgba(39,232,255,.7);}
 .roster-list li.retirado{opacity:.55;}
 .roster-list li.retirado .rn{text-decoration:line-through;}
 .rank-remove{
@@ -136,50 +127,46 @@ body::before{
 }
 .add-player input[type=text]{min-width:0;}
 .add-player button.primary{
-  background:linear-gradient(180deg,#e2b85a,#b88a2e);
+  background:linear-gradient(180deg,#ff6fdc,#c21fb4);
   border-color:var(--gold);
-  color:#231708;
+  color:#fff;
   font:600 12px 'Inter',sans-serif;
   letter-spacing:.12em;text-transform:uppercase;
   box-shadow:0 3px 8px -3px rgba(0,0,0,.6);
 }
-.add-player button.primary:hover{background:linear-gradient(180deg,#e2b85a,#b88a2e);filter:brightness(1.08);}
+.add-player button.primary:hover{background:linear-gradient(180deg,#ff6fdc,#c21fb4);filter:brightness(1.08);}
 .side-right{
   display:grid;
+  grid-template-columns:minmax(0,1fr);   /* la tarjeta de resultados ocupa todo el ancho del lateral */
   align-items:start;
-}
-.side-right > *{grid-area:1 / 1;}
-.side-decor{
-  display:flex;flex-direction:column;align-items:center;gap:18px;
-  opacity:.35;
-  pointer-events:none;
 }
 .results-col{display:flex;flex-direction:column;gap:10px;width:100%;}
 .results-card{
   position:relative;
   width:100%;
   box-sizing:border-box;
-  height:580px;
+  /* Media altura: la lista se desplaza por dentro y "Siguiente ronda" queda justo debajo, a la mitad del lateral */
+  height:290px;
   display:flex;flex-direction:column;
   background:rgba(14,26,18,.25);
   border:1px solid var(--gold-dim);
   border-radius:12px;
-  padding:12px;
+  padding:10px;
   box-shadow:0 12px 24px -10px rgba(0,0,0,.7);
 }
 .results-title{
   font-family:'Fraunces',serif;font-weight:600;font-size:16px;
-  margin:0 0 10px;display:flex;align-items:baseline;gap:8px;
+  margin:0 0 6px;display:flex;align-items:baseline;gap:8px;
 }
-.results-list{flex:1;min-height:0;overflow-y:auto;padding-top:10px;}
+.results-list{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding-top:8px;}
 .res-row{
-  padding:8px 0;
+  padding:5px 0;
   border-top:1px solid var(--line);
   animation:row-in .3s ease both;
 }
 .res-row:first-child{border-top:none;padding-top:0;}
 .res-head{display:flex;align-items:baseline;gap:6px;margin-bottom:6px;font-size:12px;min-width:0;}
-.res-mesa{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#f08a24;font-weight:600;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;}
+.res-mesa{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#33e6ff;font-weight:600;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;}
 .res-names{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
 .res-row{display:flex;align-items:center;gap:8px;}
 .res-mesa{width:58px;flex-shrink:0;}
@@ -189,11 +176,11 @@ button.res-pick,span.res-pick{
   cursor:pointer;transition:opacity .15s, filter .15s, transform .15s;
 }
 span.res-pick{cursor:default;}
-.res-pick img{width:42px;height:42px;border-radius:50%;display:block;object-fit:cover;}
+.res-pick img{width:32px;height:32px;border-radius:50%;display:block;object-fit:cover;}
 .res-pick.w img{box-shadow:0 0 0 2px #f2ead6;}
 .res-pick.b img{box-shadow:0 0 0 2px #1a1a1a, 0 0 0 3px var(--gold-dim);}
 button.res-pick:hover{transform:translateY(-2px);}
-.res-pick.win img{box-shadow:0 0 0 3px var(--gold), 0 0 12px 2px rgba(214,163,66,.85);}
+.res-pick.win img{box-shadow:0 0 0 3px var(--gold), 0 0 12px 2px rgba(255,79,208,.85);}
 .res-pick.win::after{
   content:"♛";position:absolute;top:-11px;left:50%;translate:-50% 0;
   color:var(--gold);font-size:14px;text-shadow:0 1px 2px rgba(0,0,0,.8);
@@ -201,7 +188,7 @@ button.res-pick:hover{transform:translateY(-2px);}
 .res-pick.lose{opacity:.35;filter:grayscale(.85);}
 .res-pick.draw img{box-shadow:0 0 0 3px var(--draw);}
 button.res-pick.vs{
-  width:30px;height:30px;flex-shrink:0;
+  width:26px;height:26px;flex-shrink:0;
   border:1px solid var(--gold-dim);background:rgba(0,0,0,.35);
   font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-dim);
 }
@@ -225,10 +212,6 @@ button.res-pick.vs.win::after{content:none;}
   border:3px solid #0b0b0b;
   box-shadow:0 0 0 1px var(--gold-dim), 0 12px 20px -8px rgba(0,0,0,0.7);
 }
-@keyframes tower-float{
-  from{transform:translateY(0);}
-  to{transform:translateY(-6px);}
-}
 
 @media (max-width:1100px){
   .stage{grid-template-columns:minmax(0,920px);}
@@ -236,10 +219,9 @@ button.res-pick.vs.win::after{content:none;}
   /* En pantallas estrechas se conservan la barra para agregar jugadores y la clasificación */
   .side-left{display:flex;position:static;}
   .side-left .roster-list{max-height:none;}
-  /* ...y la tarjeta de resultados, sin la decoración */
+  /* ...y la tarjeta de resultados */
   .side-right{display:grid;position:static;}
-  .side-right .side-decor{display:none;}
-  .results-card{height:auto;}
+  .results-card{height:auto;max-height:290px;}
 }
 @keyframes ambient-drift{
   from{transform:translate3d(-2%,-1%,0) scale(1);}
@@ -249,33 +231,27 @@ button.res-pick.vs.win::after{content:none;}
 .plaque{
   background:linear-gradient(180deg,#2a4433,#1e3327);
   border:1px solid var(--gold-dim);
-  border-radius:14px;
+  border-radius:12px;
   box-sizing:border-box;
-  min-height:100px;            /* crece con el contenido si el título y los botones pasan a otra línea */
-  padding:12px 22px;
+  padding:6px 12px;            /* del alto de los botones, con un poco de margen */
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:16px;
-  margin-bottom:22px;
+  flex-wrap:wrap;
+  gap:8px 10px;
+  margin-bottom:14px;
   position:relative;
   overflow:hidden;
   animation:panel-in 0.5s ease both;
 }
-.plaque-left{
-  display:flex;
-  align-items:center;
-  gap:18px;
-  min-width:0;
-  flex:1;
-}
-.plaque-left > div:last-child{min-width:0;}
+.plaque-espacio{flex:1;}
+/* Oculto a la vista, pero lo leen los lectores de pantalla */
+.solo-lector{position:absolute !important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0;}
 .board-emblem{
   position:relative;
-  width:108px;height:72px;
+  width:58px;height:32px;
   border-radius:4px;
-  border:4px solid #0b0b0b;
-  box-shadow:0 0 0 1px var(--gold-dim), 0 8px 18px -6px rgba(0,0,0,0.7), 0 0 14px -2px rgba(199,154,62,0.4);
+  border:2px solid #0b0b0b;
+  box-shadow:0 0 0 1px var(--gold-dim), 0 8px 18px -6px rgba(0,0,0,0.7), 0 0 14px -2px rgba(255,79,208,0.4);
   flex-shrink:0;
   overflow:hidden;
   background:#0e1a12;
@@ -290,7 +266,7 @@ button.res-pick.vs.win::after{content:none;}
   transition:transform 0.35s ease;
 }
 .board-emblem:hover img{transform:scale(1.16) rotate(-2deg);}
-.board-emblem:hover{box-shadow:0 0 0 1px var(--gold), 0 8px 18px -6px rgba(0,0,0,0.7), 0 0 20px 0 rgba(199,154,62,0.7);}
+.board-emblem:hover{box-shadow:0 0 0 1px var(--gold), 0 8px 18px -6px rgba(0,0,0,0.7), 0 0 20px 0 rgba(255,79,208,0.7);}
 .plaque h1{
   font-family:'Fraunces',serif;
   font-weight:600;
@@ -298,22 +274,20 @@ button.res-pick.vs.win::after{content:none;}
   margin:0;
   letter-spacing:0.3px;
 }
-.title-row{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;}
 .btn-tablero{
   display:inline-flex;align-items:center;
   padding:5px 14px;
   border-radius:6px;
   border:1px solid var(--gold);
-  background:linear-gradient(180deg,#e2b85a,#b88a2e);
-  color:#231708;
+  background:linear-gradient(180deg,#ff6fdc,#c21fb4);
+  color:#fff;
   font:600 12px 'Inter',sans-serif;
   letter-spacing:.12em;text-transform:uppercase;text-decoration:none;
   box-shadow:0 3px 8px -3px rgba(0,0,0,.6);
   transition:filter .15s, transform .15s;
 }
 button.btn-tablero{cursor:pointer;}
-.btn-pila{display:flex;flex-direction:column;gap:5px;}
-.btn-pila .btn-tablero{justify-content:center;padding:3px 12px;font-size:11px;}
+.plaque .btn-tablero{box-sizing:border-box;height:32px;padding:0 14px;justify-content:center;white-space:nowrap;}
 .btn-perfil{gap:6px;background:linear-gradient(180deg,#2a4a36,#1c3326);color:var(--ink);}
 .btn-perfil img{width:16px;height:16px;border-radius:50%;}
 .btn-iniciar{background:linear-gradient(180deg,#3f6b4f,#2a4a36);color:var(--ink);border-color:var(--gold);}
@@ -327,22 +301,21 @@ button.btn-tablero{cursor:pointer;}
 .round-badge{
   font-family:'Fraunces',serif;
   font-weight:700;
-  font-size:34px;
-  color:#6b4a12;
-  text-shadow:0 1px 0 rgba(255,236,170,0.75), 0 -1px 0 rgba(90,58,10,0.6);
+  font-size:17px;
+  color:#fff;
+  text-shadow:0 0 5px #ff4fd0, 0 0 12px rgba(255,79,208,.9);
   border-radius:50%;
-  width:70px;height:70px;
+  width:30px;height:30px;
   display:flex;align-items:center;justify-content:center;
-  /* moneda: cara dorada con relieve y canto estriado */
+  /* disco de neón (estilo Vice): centro oscuro con el número en rosa, aro cian y canto estriado rosa y cian */
   background:
-    radial-gradient(circle at 50% 50%, transparent 58%, rgba(120,80,15,0.55) 59%, transparent 62%),
-    radial-gradient(circle at 34% 28%, #fff1b8 0%, #f2cc62 22%, #d9a431 52%, #a8761c 82%, #7d5412 100%);
-  border:3px solid #b8871f;
+    radial-gradient(circle at 50% 50%, transparent 58%, rgba(39,232,255,.45) 59%, transparent 62%),
+    radial-gradient(circle at 34% 28%, #3a1d66 0%, #1c0e36 55%, #0a0518 100%);
+  border:2px solid #27e8ff;
   box-shadow:
-    0 0 0 2px #6e4b10,
-    inset 0 0 0 3px rgba(255,226,140,0.55),
-    inset 0 -4px 8px rgba(90,58,10,0.45),
-    0 6px 12px -4px rgba(0,0,0,0.7);
+    0 0 0 1px #0a0518,
+    inset 0 0 8px rgba(255,79,208,.45),
+    0 0 12px rgba(39,232,255,.55);
   flex-shrink:0;
   position:relative;
   isolation:isolate;
@@ -350,16 +323,16 @@ button.btn-tablero{cursor:pointer;}
 .round-badge::after{
   content:'';
   position:absolute;
-  inset:-5px;
+  inset:-3px;
   border-radius:50%;
-  background:repeating-conic-gradient(#b8871f 0 4deg, #7d5412 4deg 8deg);
+  background:repeating-conic-gradient(#ff4fd0 0 6deg, #1b8fae 6deg 12deg);
   -webkit-mask:radial-gradient(circle, transparent 69%, #000 70%);
   mask:radial-gradient(circle, transparent 69%, #000 70%);
   z-index:-1;
 }
-.round-badge .lbl{
-  position:absolute;
-}
+/* "RONDA" junto al número */
+.ronda-tag{display:flex;align-items:center;gap:8px;padding-left:2px;}
+.ronda-lbl{font:700 12px/1 'Orbitron','IBM Plex Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#9ff4ff;text-shadow:0 0 6px rgba(39,232,255,.8);}
 .round-badge.badge-pulse{
   animation:badge-pulse 0.9s cubic-bezier(.34,1.56,.64,1);
 }
@@ -369,6 +342,9 @@ button.btn-tablero{cursor:pointer;}
   100%{ transform:scale(1) rotateY(360deg); }
 }
 
+/* sin título y sin márgenes a los lados: el carrusel ocupa todo el ancho del panel */
+#round-panel{padding:10px 0 16px;}
+#round-panel .footnote{padding:0 24px;}
 section.panel{
   background:var(--board-panel);
   border:1px solid var(--line);
@@ -443,7 +419,7 @@ button::after{
   transition:left 0.5s ease;
   pointer-events:none;
 }
-button:hover{background:rgba(199,154,62,0.12);transform:translateY(-1px);}
+button:hover{background:rgba(255,79,208,0.12);transform:translateY(-1px);}
 button:hover::after{left:125%;}
 button:active{transform:translateY(0) scale(0.97);}
 button.primary{
@@ -543,8 +519,8 @@ ul.plist li:hover{background:rgba(238,231,212,0.03);}
 .avatar:hover{transform:scale(1.12);box-shadow:0 0 0 2px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.1), 0 0 14px -1px color-mix(in srgb, var(--c) 75%, transparent);}
 .avatar.crown-glow{animation:crown-pulse 2.4s ease-in-out infinite;}
 @keyframes crown-pulse{
-  0%,100%{box-shadow:0 0 0 2px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.1), 0 0 8px -2px rgba(199,154,62,0.5);}
-  50%{box-shadow:0 0 0 2px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.1), 0 0 16px 2px rgba(199,154,62,0.9);}
+  0%,100%{box-shadow:0 0 0 2px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.1), 0 0 8px -2px rgba(255,79,208,0.5);}
+  50%{box-shadow:0 0 0 2px rgba(0,0,0,0.35), inset 0 1px 2px rgba(255,255,255,0.1), 0 0 16px 2px rgba(255,79,208,0.9);}
 }
 
 table{width:100%;border-collapse:collapse;font-size:14px;}
@@ -564,41 +540,180 @@ table{width:100%;border-collapse:collapse;font-size:14px;}
 .pairings-table tr.sq-a{background:rgba(244,239,224,0.04);}
 .pairings-table tr.sq-b{background:rgba(227,220,196,0.02);}
 .pairings-table tr{transition:background 0.15s;animation:row-in 0.35s ease both;}
-.pairings-table tr:hover{background:rgba(199,154,62,0.07);}
+.pairings-table tr:hover{background:rgba(255,79,208,0.07);}
 
-/* ---- Emparejamientos: CARRUSEL DE MESAS ----
+/* ---- Emparejamientos: CARRUSEL CIRCULAR DE MESAS, EN PERSPECTIVA ----
+   Todas las mesas de la ronda están de pie sobre un anillo, en una pista redonda vista desde arriba y de lado: el
+   piso está inclinado (--inclinacion: 0° sería mirarlo justo desde arriba, 90° de canto), por eso el círculo se ve
+   ovalado. La mesa del frente es la grande y las del fondo se ven a la mitad de su tamaño (CAR_FONDO en el script).
+   Cada 5 segundos el anillo gira una posición (se detiene con el mouse encima o al usar las flechas). Bajo la mesa
+   del frente se lee la ronda y el número de mesas.
    Cada mesa es una tarjeta con los dos pilotos frente a frente (el de blancas reflejado para que mire al rival).
-   Se ven tres tarjetas: la del centro al frente y las de los lados giradas hacia atrás. Cada 5 segundos gira una
-   posición (se detiene con el mouse encima o al usar las flechas). Con el resultado, el ganador se ilumina en su
-   silueta y el perdedor queda gris. La posición de cada tarjeta (--off, --esc, --rot) la pone el script. */
-.carrusel{position:relative;}
+   Con el resultado, el ganador se ilumina en su silueta y el perdedor queda gris.
+   El script calcula el radio del anillo y el ancho de las tarjetas según el espacio y el número de mesas
+   (--cy, --piso, --pista, --ancho, --rotulo-y) y pone cada tarjeta en su lugar del anillo en cada cuadro del giro. */
+.carrusel{position:relative;--inclinacion:65deg;--lente:1100px;}
 .pair-empty{margin:0;}
 .car-escena{
-  display:grid;
-  perspective:900px;
-  padding:16px 0 10px;
-  overflow-x:clip;
+  position:relative;
+  height:420px;               /* el script la ajusta al tamaño del anillo */
+  margin-top:2px;
+  overflow:hidden;
 }
+/* La pista: un disco en el piso, inclinado en perspectiva (se ve ovalado) */
+.car-piso{
+  position:absolute;left:50%;top:var(--cy, 50%);
+  width:var(--piso, 360px);height:var(--piso, 360px);
+  margin:calc(var(--piso, 360px) / -2) 0 0 calc(var(--piso, 360px) / -2);
+  border-radius:50%;
+  transform:perspective(var(--lente)) rotateX(var(--inclinacion));
+  background:radial-gradient(circle, #1f0b38 0%, #14072a 55%, #0b0418 100%);
+  box-shadow:0 0 0 1px rgba(176,77,255,.45), 0 0 34px rgba(176,77,255,.28), inset 0 0 70px rgba(0,0,0,.75);
+  pointer-events:none;
+}
+/* Cuadrícula de neón del piso, que se apaga hacia el borde */
+.car-piso::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:
+    repeating-linear-gradient(0deg, rgba(176,77,255,.16) 0 1px, transparent 1px 32px),
+    repeating-linear-gradient(90deg, rgba(176,77,255,.16) 0 1px, transparent 1px 32px);
+  background-position:center;
+  -webkit-mask:radial-gradient(circle, #000 35%, transparent 70%);
+          mask:radial-gradient(circle, #000 35%, transparent 70%);
+}
+/* El camino de las mesas: un aro de luz y marcas que giran con el anillo */
+.car-pista{
+  position:absolute;left:50%;top:50%;
+  width:var(--pista, 240px);height:var(--pista, 240px);
+  margin:calc(var(--pista, 240px) / -2) 0 0 calc(var(--pista, 240px) / -2);
+  border-radius:50%;
+  border:2px solid rgba(214,170,255,.55);
+  box-shadow:0 0 12px rgba(176,77,255,.6), inset 0 0 12px rgba(176,77,255,.45);
+}
+.car-pista::before{
+  content:"";position:absolute;inset:-12px;border-radius:50%;
+  border:3px dashed rgba(176,77,255,.45);
+}
+/* Rótulo a los pies de la mesa del frente: la ronda y cuántas mesas hay */
+.car-rotulo{
+  position:absolute;left:50%;top:calc(var(--cy, 50%) + var(--rotulo-y, 0px));z-index:1;
+  transform:translate(-50%, -50%);
+  display:flex;align-items:baseline;gap:10px;
+  padding:3px 14px;border-radius:999px;
+  background:rgba(10,4,20,.82);border:1px solid rgba(176,77,255,.55);
+  box-shadow:0 0 14px rgba(176,77,255,.45);
+  white-space:nowrap;
+}
+.car-rotulo b{
+  font:700 11px 'IBM Plex Mono',monospace;letter-spacing:3px;text-transform:uppercase;
+  color:#efc6ff;text-shadow:0 0 8px rgba(176,77,255,.9);
+}
+.car-rotulo span{font:600 15px 'Fraunces',serif;color:#fff;text-shadow:0 0 10px rgba(176,77,255,.85);}
+/* Cada tarjeta se apoya por su borde de abajo en su punto del anillo */
 .mesa-item{
-  grid-area:1 / 1;justify-self:center;
-  width:clamp(150px, 42%, 280px);
+  position:absolute;left:50%;top:var(--cy, 50%);
+  width:var(--ancho, 160px);
   container-type:inline-size;
-  transform:translateX(calc(var(--off, 0) * 76%)) rotateY(var(--rot, 0deg)) scale(var(--esc, 1));
-  transition:transform .6s cubic-bezier(.2,.7,.2,1), opacity .45s ease, filter .45s ease, box-shadow .45s ease;
+  transform:translate(-50%, -100%);
+  transform-origin:50% 100%;
+  will-change:transform;
 }
-.carrusel .mesa-item{animation:none;}
-.mesa-item:not(.activa){filter:brightness(.72) saturate(.85);}
-.mesa-item.activa{
-  border-color:rgba(214,170,255,.75);
-  box-shadow:0 0 0 1px rgba(176,77,255,.55), 0 0 26px -2px rgba(176,77,255,.6), 0 18px 34px -18px rgba(0,0,0,.9);
+.carrusel .mesa-item,
+.carrusel .mesa-item:hover{
+  animation:none;
+  padding:0;gap:4px;
+  /* sin tarjeta: ni fondo ni borde; solo se ven los personajes, el "vs", MESA # y los nombres */
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
 }
-.mesa-item .pair-duel{gap:2px;}
-.carrusel .mesa-item .knight.xl{--h:62cqi;}
-.mesa-item .pair-player .pname{font-size:14px;}
-/* frente a frente: el piloto de blancas mira a la derecha */
-.mesa-item .pair-player.w .knight{transform:scaleX(-1);}
-/* GANADOR: su silueta se ilumina con la luz de su personaje (--c) y un núcleo blanco */
-.mesa-item .pair-player.gana .knight img{
+/* El número de la mesa va debajo del "vs" (MESA #), así que la insignia de la esquina no se muestra */
+.carrusel .mesa-item .pair-head{display:none;}
+.mesa-item .pair-head{position:absolute;top:-8px;left:-8px;z-index:3;}
+.mesa-item .pair-lbl{display:none;}
+.mesa-item .mesa-num{width:26px;height:26px;font-size:12px;box-shadow:0 0 0 2px #12061f, 0 0 10px rgba(39,232,255,.5);}
+
+.mesa-item .pair-player{gap:3px;}
+/* DUELISTA: el avatar (su animal), grande, y el piloto (campeón), más pequeño, de pie en el mismo piso y con los
+   hombros a la misma altura: el piloto mide el 88 % del alto del avatar, así su casco queda en la cabeza del
+   avatar y sus hombros en los del avatar. La mesa que llega al frente muestra primero al piloto y luego este se disuelve en el avatar
+   (clase .avatar-on, que pone el script), con un destello blanco leve entre los dos; las demás mesas muestran al
+   piloto. Frente a frente: el segundo jugador (negras, a la derecha) va siempre reflejado en espejo. */
+.duelista{
+  position:relative;flex:none;
+  width:125%;aspect-ratio:1086 / 1448;        /* del tamaño del avatar */
+}
+.pair-player.b .duelista{transform:scaleX(-1);}
+.duelista-avatar,
+.duelista-piloto{
+  position:absolute;
+  transform-origin:50% 22%;                   /* crece o se encoge desde los hombros */
+  transition:opacity .4s ease, transform .4s ease;   /* al girar, el piloto vuelve rápido */
+}
+.duelista-piloto{
+  left:0;right:0;bottom:0;width:100%;height:88%;object-fit:contain;object-position:50% 100%;
+  filter:drop-shadow(0 3px 4px rgba(0,0,0,.55)) drop-shadow(0 0 8px color-mix(in srgb, var(--c) 50%, transparent));
+}
+.duelista-avatar{
+  inset:0;width:100%;height:100%;object-fit:contain;
+  opacity:0;transform:scale(.94);
+  filter:drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 8px color-mix(in srgb, var(--c) 50%, transparent));
+  /* orillas suaves, como el contorno de los pilotos: los lados, arriba y abajo se desvanecen y no se ve el corte
+     recto de la imagen */
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 15%,#000 85%,transparent 100%),linear-gradient(180deg,transparent 0,#000 5%,#000 74%,transparent 100%);
+  -webkit-mask-composite:source-in;
+          mask-image:linear-gradient(90deg,transparent 0,#000 15%,#000 85%,transparent 100%),linear-gradient(180deg,transparent 0,#000 5%,#000 74%,transparent 100%);
+          mask-composite:intersect;
+}
+/* el piloto se disuelve en el avatar */
+.mesa-item.avatar-on .duelista-avatar{opacity:1;transform:none;transition-duration:.8s;}
+.mesa-item.avatar-on .duelista-piloto{opacity:0;transform:scale(1.04);transition-duration:.8s;}
+/* Sin fondo: los personajes flotan sobre la escena, un poco separados entre sí */
+.mesa-item .pair-duel{position:relative;gap:0 6.5cqi;}
+/* destello blanco leve entre los dos avatares cuando aparecen */
+.carrusel .mesa-item .pair-duel::before{
+  content:"";position:absolute;left:50%;top:30%;z-index:1;
+  width:46%;height:42%;
+  transform:translate(-50%,-50%) scale(.3);
+  background:radial-gradient(closest-side, rgba(255,255,255,.95), rgba(235,225,255,.45) 38%, transparent 100%);
+  mix-blend-mode:screen;opacity:0;pointer-events:none;
+}
+.carrusel .mesa-item.avatar-on .pair-duel::before{animation:destello 1.1s ease-out .15s;}
+@keyframes destello{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3);}
+  30%{opacity:.8;transform:translate(-50%,-50%) scale(1);}
+  100%{opacity:0;transform:translate(-50%,-50%) scale(1.5);}
+}
+@media (prefers-reduced-motion:reduce){ .carrusel .mesa-item.avatar-on .pair-duel::before{animation:none;} }
+.mesa-item .pair-duel .vs{position:relative;z-index:2;align-self:end;margin-bottom:calc(20cqi + 12px);}
+.carrusel .mesa-item .pair-duel .vs{color:#ff8ae4;text-shadow:0 0 6px rgba(255,79,208,.95), 0 0 14px rgba(255,79,208,.5);}
+.carrusel .mesa-item .pair-duel .vs::after{
+  content:attr(data-mesa);
+  position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);
+  padding:3px 6px;border-radius:999px;
+  background:rgba(10,5,20,.85);border:1px solid rgba(39,232,255,.65);
+  font:700 9px/1 'Orbitron','IBM Plex Mono',monospace;letter-spacing:.1em;white-space:nowrap;
+  color:#9ff4ff;text-shadow:0 0 6px rgba(39,232,255,.8);
+}
+.mesa-item .pair-player .pname{font-size:13px;line-height:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 6px rgba(0,0,0,.7);}
+.mesa-item .pair-player.b .pname{color:#ddd3ff;}
+.carrusel .mesa-item .bye-tag{color:#ff8ae4;border-color:#ff4fd0;background:rgba(10,5,20,.85);text-shadow:0 0 6px rgba(255,79,208,.8);}
+/* Tarjetas angostas (muchas mesas o pantalla de celular): insignia más chica, nombres más chicos y sin "vs" */
+@container (max-width:130px){
+  .mesa-item .pair-head{top:-7px;left:-7px;}
+  .mesa-item .mesa-num{width:22px;height:22px;font-size:11px;}
+  .mesa-item .pair-player .pname{font-size:11px;line-height:14px;}
+  .mesa-item .pair-duel{margin:0 -5px;}
+  .carrusel .mesa-item .pair-duel .vs{font-size:0;}     /* sin "vs" para dar espacio a los nombres */
+  .carrusel .mesa-item .pair-duel .vs.empate{font-size:13px;} /* ½ de tablas sí se ve */
+  /* sin "vs", MESA # ocupa su lugar, por encima de los nombres */
+  .carrusel .mesa-item .pair-duel .vs::after{font-size:8px;padding:2px 5px;top:auto;bottom:0;}
+  .carrusel .mesa-item .pair-duel .vs.empate::after{top:calc(100% + 3px);bottom:auto;}
+  .mesa-item .bye-tag{font-size:10px;}
+}
+/* GANADOR: la silueta de su piloto se ilumina con la luz de su personaje (--c) y un núcleo blanco, y su avatar
+   se aviva */
+.mesa-item .pair-player.gana .duelista-piloto{
   filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 5px var(--c)) drop-shadow(0 0 14px var(--c));
   animation:silueta 1.6s ease-in-out infinite alternate;
 }
@@ -606,12 +721,13 @@ table{width:100%;border-collapse:collapse;font-size:14px;}
   from{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 4px var(--c)) drop-shadow(0 0 10px var(--c));}
   to{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px var(--c)) drop-shadow(0 0 22px var(--c));}
 }
-.mesa-item .pair-player.gana .pname{color:#fff;text-shadow:0 0 8px var(--c, #fff);}
-/* PERDEDOR: gris y apagado */
-.mesa-item .pair-player.pierde .knight img{filter:grayscale(1) brightness(.55) contrast(.95);}
-.mesa-item .pair-player.pierde .pname{color:#77708a;}
-/* Tablas: los dos con un brillo blanco suave */
-.mesa-item .pair-player.tablas .knight img{filter:drop-shadow(0 0 6px rgba(255,255,255,.55));}
+.mesa-item .pair-player.gana .duelista-avatar{filter:saturate(1.3) drop-shadow(0 4px 6px rgba(0,0,0,.6)) drop-shadow(0 0 10px var(--c));}
+.mesa-item .pair-player.gana .pname{color:color-mix(in srgb, var(--c, #ff4fd0) 45%, #fff);text-shadow:0 1px 2px rgba(0,0,0,.95), 0 0 8px var(--c, #fff);}
+/* PERDEDOR: piloto y avatar grises y apagados */
+.mesa-item .pair-player.pierde .duelista img{filter:grayscale(1) brightness(.6) contrast(.95);}
+.mesa-item .pair-player.pierde .pname{color:#8f86a8;}
+/* Tablas: los dos pilotos con un brillo suave */
+.mesa-item .pair-player.tablas .duelista-piloto{filter:drop-shadow(0 0 6px rgba(120,90,200,.6));}
 /* Controles: flechas y un punto por mesa */
 .car-controles{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:4px;}
 .car-flecha{
@@ -631,8 +747,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;}
 .car-flecha:focus-visible,.car-punto:focus-visible{outline:2px solid #fff;outline-offset:2px;}
 .carrusel.quieto .car-controles{display:none;}
 @media (max-width:560px){
-  .mesa-item{width:60%;}
-  .mesa-item .pair-player .pname{font-size:13px;}
+  .car-rotulo span{font-size:13px;}
 }
 .pair-card{
   display:flex;flex-direction:column;gap:8px;
@@ -643,7 +758,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;}
   transition:background 0.15s, border-color 0.15s;
   animation:row-in 0.35s ease both;
 }
-.pair-card:hover{background:rgba(199,154,62,0.07);border-color:var(--gold-dim);}
+.pair-card:hover{background:rgba(255,79,208,0.07);border-color:var(--gold-dim);}
 .pair-card.bye{border-style:dashed;}
 .pair-head{display:flex;align-items:center;gap:10px;}
 .pair-lbl{font:500 11px 'IBM Plex Mono',monospace;letter-spacing:1px;text-transform:uppercase;color:var(--ink-dim);}
@@ -658,16 +773,16 @@ table{width:100%;border-collapse:collapse;font-size:14px;}
 .pair-player.b .pname{color:var(--ink-dim);}
 .knight.xl{--h:110px;}
 table.standings tr{animation:row-in 0.35s ease both;}
-table.standings tr:hover{background:rgba(199,154,62,0.05);}
+table.standings tr:hover{background:rgba(255,79,208,0.05);}
 .mesa-num{
   display:inline-flex;align-items:center;justify-content:center;
   width:30px;height:30px;
   border-radius:50%;
   font-family:'IBM Plex Mono',monospace;
-  color:#f08a24;
+  color:#33e6ff;
   font-weight:700;
   font-size:13px;
-  border:1.5px solid #b8621a;
+  border:1.5px solid #1b8fae;
   background:radial-gradient(circle at 35% 30%, #223a2b, var(--board-dark) 75%);
 }
 .vs{color:var(--ink-dim);font-size:12px;}
@@ -875,28 +990,23 @@ table.standings tr:last-child td{border-bottom:none;}
 
 <div class="wrap">
 
+  <!-- Cabecera delgada, del alto de los botones: foto de la portada, Tablero, Perfil, Iniciar / Finalizar torneo y la
+       ronda. El título y el aviso quedan solo para lectores de pantalla -->
   <div class="plaque">
-    <div class="plaque-left">
-      <div class="board-emblem">
-        <img src="img/esports/ajedrez/gran-comercial.webp" alt="Gran Comercial 450 años">
-      </div>
-      <div>
-        <div class="title-row">
-          <h1>Torneo C.C. 450 años</h1>
-          <div class="btn-pila">
-            <a class="btn-tablero" id="tablero-btn" href="tablero/index.html">Tablero</a>
-            <a class="btn-tablero btn-perfil" id="perfil-btn" href="perfil.html"><img src="img/perfil/indio-a-caballo.svg" alt="">Perfil</a>
-          </div>
-          <button class="btn-tablero btn-iniciar" id="start-btn" onclick="startTournament()">Iniciar torneo</button>
-        </div>
-        <div class="sub" id="plaque-sub">Configura los jugadores para comenzar</div>
-      </div>
+    <h1 class="solo-lector">Torneo C.C. 450 años</h1>
+    <div class="sub solo-lector" id="plaque-sub">Configura los jugadores para comenzar</div>
+    <div class="board-emblem">
+      <img src="img/portada/arena-mini.webp" alt="Arena de torneos del Mundo Gamer MG">
     </div>
-    <div class="round-badge" id="round-badge">0</div>
+    <a class="btn-tablero" id="tablero-btn" href="tablero/index.html">Tablero</a>
+    <a class="btn-tablero btn-perfil" id="perfil-btn" href="perfil.html"><img src="img/perfil/indio-a-caballo.svg" alt="">Perfil</a>
+    <span class="plaque-espacio"></span>
+    <button class="btn-tablero btn-iniciar" id="start-btn" onclick="startTournament()">Iniciar torneo</button>
+    <button class="btn-tablero btn-finalizar" id="fin-btn" onclick="resetTournament()" style="display:none;">Finalizar torneo</button>
+    <div class="ronda-tag"><span class="ronda-lbl">Ronda</span><div class="round-badge" id="round-badge">0</div></div>
   </div>
 
-  <section class="panel" id="round-panel" style="display:none;">
-    <h2><span class="eyebrow" id="round-eyebrow">Ronda actual</span> Emparejamientos</h2>
+  <section class="panel" id="round-panel" style="display:none;" aria-label="Emparejamientos de la ronda">
     <div class="carrusel" id="pairings-table" role="region" aria-roledescription="carrusel" aria-label="Mesas de la ronda"></div>
     <div class="footnote">Sistema suizo simplificado: empareja por grupos de puntaje, evita repetir rivales y reparte el bye entre quienes aún no lo han recibido, priorizando a los de menor puntaje.</div>
   </section>
@@ -916,17 +1026,12 @@ table.standings tr:last-child td{border-bottom:none;}
   </section>
 
   <div class="actions-bar">
-    <button class="ghost" id="reset-btn" onclick="resetTournament()">Reiniciar torneo</button>
     <button class="ghost" id="salir-btn" onclick="salir()">Salir</button>
   </div>
 
 </div>
 
 <aside class="side side-right" aria-label="Resultados de la ronda">
-  <div class="side-decor" aria-hidden="true">
-    <img class="tower" src="img/esports/ajedrez/torre.webp" alt="">
-    <img class="tower" src="img/esports/ajedrez/caballo-blanco.webp" alt="">
-  </div>
   <div class="results-col">
     <div class="results-card">
       <h3 class="results-title"><span class="eyebrow" id="results-round">Resultados</span> Mesas</h3>
@@ -949,6 +1054,8 @@ table.standings tr:last-child td{border-bottom:none;}
 // Escudo (ICONS) y piloto (KNIGHTS) de cada personaje, en el mismo orden
 const ICONS = PERSONAJES.map(p => ({ src: PJ_DIR + 'escudos/' + p.id + '.webp', name: p.nombre }));
 const KNIGHTS = PERSONAJES.map(p => PJ_DIR + 'pilotos/' + p.id + '.webp');
+// Avatar de cada personaje (su animal, sin fondo y diluyéndose hacia abajo), detrás del piloto en las mesas
+const AVATARES_MG = PERSONAJES.map(p => PJ_DIR + 'avatares/' + p.id + '.webp');
 
 // Mesas de img/mesas.jpg (1600 x 959 px): centro de cada mesa y su ancho aparente,
 // medidos sobre la imagen, y centro de su rótulo "MESA N" (lx, ly). El índice es el número de mesa.
@@ -1138,6 +1245,7 @@ function startTournament(){
   state.rounds.push({ number: 1, pairings });
   saveState();
   render();
+  document.getElementById('roster-list').scrollTop = 0;   // la clasificación arranca mostrando a los primeros
 }
 
 function playerName(id){
@@ -1192,8 +1300,9 @@ function renderRankBoard(){
     .sort((a,b) => a.p.withdrawn - b.p.withdrawn || b.score - a.score || a.p.id - b.p.id);
   list.innerHTML = rows.map(({p, score}, i) => {
     const icon = ICONS[avatarIndex(p.id)];
-    const cls = p.withdrawn ? 'retirado' : (state.started && i === 0 ? 'lider' : '');
-    return `<li class="${cls}" style="animation-delay:${i*35}ms">` +
+    // Con el torneo en marcha, los tres primeros llevan los tonos del podio (rosa, cian y morado)
+    const cls = p.withdrawn ? 'retirado' : (state.started && i < 3 ? 'puesto-' + (i + 1) : '');
+    return `<li class="${cls}" style="--c:${colorVarFor(p.id)};animation-delay:${i*35}ms">` +
       `<span class="rnum">${p.withdrawn ? '—' : i + 1}</span>` +
       `<img class="heraldica" src="${icon.src}" alt="${icon.name}" title="${icon.name}">` +
       `<span class="rn" title="${p.name}">${p.name}</span>` +
@@ -1212,9 +1321,14 @@ function setResult(roundIdx, table, result){
   render();
 }
 
-// ---- CARRUSEL DE MESAS: tres tarjetas a la vista; gira una posición cada 5 segundos ----
-const CAR_GIRO_MS = 5000;
-const Carrusel = { cur: 0, foco: null, ronda: null, timer: null, encima: false };
+// ---- CARRUSEL CIRCULAR DE MESAS: todas las mesas de pie en un anillo ovalado, en perspectiva ----
+// El anillo gira una posición cada 5 segundos y deja al frente la mesa activa (cur). pasos cuenta las posiciones
+// giradas sin volver a 0, para que el giro siga siempre su sentido; visto es la posición que se está mostrando
+// mientras gira; geo guarda el radio, la inclinación y la lente que calcula medirCarrusel.
+// CAR_FONDO: tamaño de las mesas del fondo frente a la del frente (0.5 = la mitad).
+const CAR_GIRO_MS = 5000, CAR_ANIM_MS = 700, CAR_FONDO = 0.5;
+const CAR_EXTRA = 0.45;  // la mesa del frente, un 45 % más grande, creciendo hacia abajo
+const Carrusel = { cur: 0, pasos: 0, visto: 0, foco: null, ronda: null, timer: null, encima: false, anim: 0, geo: null, ancho: 0 };
 const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 // Ganador, perdedor o tablas, para iluminar o apagar al piloto
@@ -1226,8 +1340,15 @@ function estadoJugador(pr, lado){
 
 function renderCarrusel(round){
   const caja = document.getElementById('pairings-table');
+  // Cada jugador: su avatar detrás y su piloto delante, a la mitad del alto del avatar (--c: la luz de su personaje)
+  const duelista = id => {
+    const idx = avatarIndex(id);
+    return `<span class="duelista" title="${ICONS[idx].name}">` +
+      `<img class="duelista-avatar" src="${AVATARES_MG[idx]}" alt="" draggable="false">` +
+      `<img class="duelista-piloto" src="${KNIGHTS[idx]}" alt="${ICONS[idx].name}" draggable="false"></span>`;
+  };
   const pairPlayer = (id, color, estado) =>
-    `<div class="pair-player ${color}${estado ? ' ' + estado : ''}">${knightHtml(id, 'xl')}<span class="pname">${playerName(id)}</span></div>`;
+    `<div class="pair-player ${color}${estado ? ' ' + estado : ''}" style="--c:${colorVarFor(id)}">${duelista(id)}<span class="pname">${playerName(id)}</span></div>`;
   const cartas = round.pairings.map(pr => {
     if(pr.bye){
       return `<article class="pair-card mesa-item bye" aria-label="Descansa: ${playerName(pr.p1)}">
@@ -1240,14 +1361,17 @@ function renderCarrusel(round){
       : pr.result === 'draw' ? 'tablas' : 'por jugar';
     return `<article class="pair-card mesa-item" aria-label="Mesa ${pr.table}: ${playerName(pr.p1)} contra ${playerName(pr.p2)}, ${res}">
         <div class="pair-head"><span class="mesa-num">${pr.table}</span><span class="pair-lbl">Mesa ${pr.table}</span></div>
-        <div class="pair-duel">${pairPlayer(pr.p1, 'w', estadoJugador(pr, 'white'))}<span class="vs">${pr.result === 'draw' ? '½' : 'vs'}</span>${pairPlayer(pr.p2, 'b', estadoJugador(pr, 'black'))}</div>
+        <div class="pair-duel">${pairPlayer(pr.p1, 'w', estadoJugador(pr, 'white'))}<span class="vs${pr.result === 'draw' ? ' empate' : ''}" data-mesa="MESA ${pr.table}">${pr.result === 'draw' ? '½' : 'vs'}</span>${pairPlayer(pr.p2, 'b', estadoJugador(pr, 'black'))}</div>
       </article>`;
   });
   const n = cartas.length;
+  const mesas = round.pairings.filter(pr => !pr.bye).length;
 
-  // Ronda nueva: empieza por la mesa 1
-  if(Carrusel.ronda !== round.number){ Carrusel.ronda = round.number; Carrusel.cur = 0; }
-  Carrusel.cur = ((Carrusel.cur % n) + n) % n;
+  // Ronda nueva: empieza por la mesa 1. Si se estaba girando, queda en la posición a la que iba.
+  if(Carrusel.ronda !== round.number){ Carrusel.ronda = round.number; Carrusel.pasos = 0; }
+  cancelAnimationFrame(Carrusel.anim);
+  Carrusel.visto = Carrusel.pasos;
+  Carrusel.cur = ((Carrusel.pasos % n) + n) % n;
   let destino = Carrusel.cur;
   if(Carrusel.foco != null){
     const j = round.pairings.findIndex(pr => pr.table === Carrusel.foco);
@@ -1257,66 +1381,160 @@ function renderCarrusel(round){
 
   caja.classList.toggle('quieto', n < 3);
   caja.innerHTML =
-    `<div class="car-escena">${cartas.join('')}</div>` +
+    `<div class="car-escena">` +
+      `<div class="car-piso" aria-hidden="true"><div class="car-pista"></div></div>` +
+      `<div class="car-rotulo"><b>Ronda ${round.number}</b><span>${mesas} ${mesas === 1 ? 'mesa' : 'mesas'}</span></div>` +
+      cartas.join('') +
+    `</div>` +
     `<div class="car-controles">` +
       `<button type="button" class="car-flecha" aria-label="Mesa anterior" onclick="moverCarrusel(-1)">&#9664;</button>` +
       `<div class="car-puntos">${round.pairings.map((pr, i) =>
         `<button type="button" class="car-punto" aria-label="${pr.bye ? 'Descansa' : 'Mesa ' + pr.table}" onclick="irACarrusel(${i})"></button>`).join('')}</div>` +
       `<button type="button" class="car-flecha" aria-label="Mesa siguiente" onclick="moverCarrusel(1)">&#9654;</button>` +
     `</div>`;
-  colocarCarrusel(0);
+  medirCarrusel();
+  dibujarCarrusel();
   if(destino !== Carrusel.cur) irACarrusel(destino);
   else reiniciarGiro();
 }
 
-// Pone una tarjeta en su lugar: 0 al frente, -1 y 1 a los lados girados, más allá oculta
-function ponerCarta(c, off, n){
-  const quieto = n < 3, a = Math.abs(off);
-  c.style.setProperty('--off', off);
-  c.style.setProperty('--rot', quieto ? '0deg' : (-24 * Math.max(-1, Math.min(1, off))) + 'deg');
-  c.style.setProperty('--esc', quieto || a < 0.5 ? 1 : 0.82);
-  c.style.opacity = !quieto && a > 1 ? 0 : 1;
-  c.style.zIndex = quieto ? 1 : 10 - Math.round(a) * 3;
-  c.classList.toggle('activa', quieto || a === 0);
-  c.setAttribute('aria-hidden', String(!quieto && a > 1));
+// Ángulo de cada mesa en el anillo (0 = al frente; positivo hacia la derecha). Con una o dos mesas el anillo no
+// gira: una sola queda al frente y dos quedan a los lados, a la misma distancia.
+function anguloMesa(i, n, visto){
+  if(n === 1) return 0;
+  if(n === 2) return (i ? 1 : -1) * Math.PI / 2;
+  const a = (i - visto) * 2 * Math.PI / n;
+  return Math.atan2(Math.sin(a), Math.cos(a));
 }
-function sinTransicion(c, fn){ c.style.transition = 'none'; fn(); void c.offsetWidth; c.style.transition = ''; }
 
-// paso: cuántas posiciones avanzó (0 = colocar sin animar)
-function colocarCarrusel(paso){
-  const cartas = [...document.querySelectorAll('#pairings-table .mesa-item')];
-  const n = cartas.length;
-  if(!n) return;
-  const h = Math.floor(n / 2);
-  cartas.forEach((c, i) => {
-    const off = n < 3 ? (i - (n - 1) / 2) * 1.3 : ((i - Carrusel.cur) % n + n + h) % n - h;
-    const prev = c.dataset.off === undefined ? null : Number(c.dataset.off);
-    c.dataset.off = off;
-    clearTimeout(c._t);
-    if(!paso || prev === null){ sinTransicion(c, () => ponerCarta(c, off, n)); return; }
-    if(off !== prev - paso){
-      // Da la vuelta por detrás: sale por un lado y entra por el otro
-      const lado = Math.sign(paso);
-      const entrar = () => {
-        sinTransicion(c, () => ponerCarta(c, off + lado, n));
-        requestAnimationFrame(() => ponerCarta(c, off, n));
-      };
-      if(Math.abs(prev) <= 1){ ponerCarta(c, prev - lado, n); c._t = setTimeout(entrar, 420); }
-      else entrar();
-      return;
+// Dónde se ve un punto del anillo desde la cámara: x, y en px desde el centro de la pista (ahí se apoya la tarjeta)
+// y su tamaño: 1 al frente y CAR_FONDO (la mitad) al fondo; se achica rápido al salir del frente, para que la del
+// frente resalte. Con una o dos mesas, todas del mismo tamaño.
+function proyectarMesa(a, g){
+  const fondo = g.R * Math.cos(a);                       // + hacia la cámara, - hacia el fondo
+  const lente = g.P / (g.P - fondo * Math.sin(g.t));
+  const frente = (1 + Math.cos(a)) / 2;                  // 1 al frente, 0 al fondo
+  // e: lo que crece de más la del frente (CAR_EXTRA); al girar pasa suave a la siguiente, a un paso de distancia
+  const d = g.n < 3 ? 1 : Math.abs(a) / (2 * Math.PI / g.n);
+  return {
+    x: g.R * Math.sin(a) * lente,
+    y: fondo * Math.cos(g.t) * lente,
+    s: g.n < 3 ? 1 : CAR_FONDO + (1 - CAR_FONDO) * frente * frente,
+    e: d < 1 ? CAR_EXTRA * (0.5 + 0.5 * Math.cos(Math.PI * d)) : 0
+  };
+}
+
+// Radio del anillo y ancho de las tarjetas: la del frente lo más grande posible sin taparse demasiado con sus
+// vecinas, y el anillo tan ancho como el panel. Luego, el alto de la escena para que quepa todo.
+function medirCarrusel(){
+  const caja = document.getElementById('pairings-table');
+  const escena = caja.querySelector('.car-escena');
+  const cartas = escena ? [...escena.querySelectorAll('.mesa-item')] : [];
+  const n = cartas.length, W = escena ? escena.clientWidth : 0;
+  if(!n || !W){ Carrusel.geo = null; return; }
+  Carrusel.ancho = W;
+  const css = getComputedStyle(caja);
+  const t = (parseFloat(css.getPropertyValue('--inclinacion')) || 65) * Math.PI / 180;   // inclinación del piso
+  const P = parseFloat(css.getPropertyValue('--lente')) || 1100;
+  // Alto de una tarjeta con ese ancho (los pilotos crecen con el ancho; el número y los nombres no)
+  const alto = w => { escena.style.setProperty('--ancho', w + 'px'); return Math.max(...cartas.map(c => c.offsetHeight)); };
+  const muestras = n < 3 ? [...Array(n)].map((_, i) => anguloMesa(i, n, 0))
+    : [...Array(72)].map((_, i) => i * Math.PI / 36);    // todo el anillo, también entre una mesa y otra al girar
+  // Hasta dónde llegan las tarjetas a los lados
+  const lados = (R, w) => Math.max(...muestras.map(a => { const p = proyectarMesa(a, { R, t, P, n }); return Math.abs(p.x) + w * p.s / 2; }));
+  // ¿Se ve lo suficiente de cada mesa? Si una de adelante tapa a otra de atrás, de la de atrás debe asomar por
+  // encima al menos el 35 % (el número de la mesa y los avatares)
+  const seVen = (R, w, h) => {
+    const g = { R, t, P, n };
+    const ps = [...Array(n)].map((_, i) => proyectarMesa(anguloMesa(i, n, 0), g));
+    for(const a of ps) for(const b of ps){
+      if(a.y <= b.y) continue;                                    // a debe estar más adelante que b
+      const cruce = w * (a.s + b.s) / 2 - Math.abs(a.x - b.x);    // cuánto se montan a lo ancho
+      if(cruce <= 0.2 * w * b.s) continue;
+      if((a.y - h * a.s) - (b.y - h * b.s) < 0.35 * h * b.s) return false;
     }
-    ponerCarta(c, off, n);
+    return true;
+  };
+  const wMax = Math.floor(Math.min(380, W * (n === 2 ? 0.46 : 0.44))), wMin = Math.min(84, wMax);
+  const radio = w => {
+    if(n === 1) return 0.5 * w;
+    if(n === 2) return 0.5 * w + 16;
+    let R = W / 2;
+    while(R > 20 && lados(R, w) > W / 2 - 6) R -= 3;
+    return R;
+  };
+  let geo = null;
+  for(let w = wMax; w >= wMin && !geo; w -= 4){
+    const R = radio(w);
+    if(n < 3 || seVen(R, w, alto(w))) geo = { w, R };
+  }
+  if(!geo) geo = { w: wMin, R: radio(wMin) };   // muchísimas mesas: se montan un poco más
+
+  const { w, R } = geo;
+  const h = alto(w);
+  const g = { R, t, P, n, h };
+  const piso = 2 * R + Math.max(0.6 * w, 110);
+  const borde = Y => Y * Math.cos(t) * P / (P - Y * Math.sin(t));      // un punto del piso en la línea del centro
+  const frente = proyectarMesa(0, g);
+  const arriba = Math.max(-borde(-piso / 2), ...muestras.map(a => { const p = proyectarMesa(a, g); return h * p.s - p.y; }));
+  const rotuloY = frente.y + h * frente.s * frente.e + 22;             // a los pies de la mesa del frente
+  const abajo = Math.max(borde(piso / 2), rotuloY + 16);
+  const cy = 10 + arriba;
+  escena.style.height = Math.ceil(cy + abajo + 8) + 'px';
+  escena.style.setProperty('--cy', cy.toFixed(1) + 'px');
+  escena.style.setProperty('--piso', piso.toFixed(1) + 'px');
+  escena.style.setProperty('--pista', (2 * R).toFixed(1) + 'px');
+  escena.style.setProperty('--rotulo-y', rotuloY.toFixed(1) + 'px');
+  Carrusel.geo = g;
+}
+
+// Pone cada tarjeta en su lugar del anillo según Carrusel.visto (se llama en cada cuadro del giro)
+function dibujarCarrusel(){
+  const caja = document.getElementById('pairings-table');
+  const cartas = caja.querySelectorAll('.car-escena .mesa-item');
+  const n = cartas.length, g = Carrusel.geo;
+  if(!n || !g) return;
+  const quieto = n < 3;
+  const pista = caja.querySelector('.car-pista');
+  if(pista) pista.style.transform = quieto ? '' : `rotate(${(-Carrusel.visto * 360 / n).toFixed(2)}deg)`;
+  const alFrente = ((Math.round(Carrusel.visto) % n) + n) % n;
+  cartas.forEach((c, i) => {
+    const a = anguloMesa(i, n, Carrusel.visto);
+    const p = proyectarMesa(a, g);
+    // La del frente crece hacia abajo: su borde de arriba queda donde estaba y el de abajo baja
+    const baja = g.h * p.s * p.e;
+    c.style.transform = `translate(-50%, -100%) translate(${p.x.toFixed(1)}px, ${(p.y + baja).toFixed(1)}px) scale(${(p.s * (1 + p.e)).toFixed(3)})`;
+    c.style.zIndex = String(Math.round(1000 + p.y));
+    c.classList.toggle('activa', quieto || i === alFrente);
   });
-  document.querySelectorAll('#pairings-table .car-punto').forEach((b, i) =>
-    b.setAttribute('aria-current', String(i === Carrusel.cur)));
+  caja.querySelectorAll('.car-punto').forEach((b, i) => b.setAttribute('aria-current', String(i === alFrente)));
+}
+
+// Gira el anillo hasta la posición "hasta" (en pasos), frenando al llegar
+function animarCarrusel(hasta){
+  cancelAnimationFrame(Carrusel.anim);
+  clearTimeout(Carrusel.timer);
+  quitarAvatares();                                   // mientras gira, cada mesa muestra a su piloto
+  const desde = Carrusel.visto;
+  if(reducirMovimiento.matches || desde === hasta){ Carrusel.visto = hasta; dibujarCarrusel(); reiniciarGiro(); return; }
+  const inicio = performance.now();
+  const dura = CAR_ANIM_MS * Math.min(1.8, Math.sqrt(Math.abs(hasta - desde)));   // más mesas que pasar, algo más lento
+  const cuadro = ahora => {
+    const k = Math.min(1, (ahora - inicio) / dura);
+    Carrusel.visto = desde + (hasta - desde) * (1 - Math.pow(1 - k, 3));
+    dibujarCarrusel();
+    if(k < 1) Carrusel.anim = requestAnimationFrame(cuadro);
+    else reiniciarGiro();                             // llegó: empieza el ciclo de la mesa del frente
+  };
+  Carrusel.anim = requestAnimationFrame(cuadro);
 }
 
 function moverCarrusel(paso, auto){
   const n = document.querySelectorAll('#pairings-table .mesa-item').length;
   if(n < 3) return;
-  Carrusel.cur = ((Carrusel.cur + paso) % n + n) % n;
-  colocarCarrusel(paso);
-  if(!auto) reiniciarGiro();
+  Carrusel.pasos += paso;
+  Carrusel.cur = ((Carrusel.pasos % n) + n) % n;
+  animarCarrusel(Carrusel.pasos);                     // al llegar, animarCarrusel reinicia el ciclo
 }
 
 function irACarrusel(i){
@@ -1325,21 +1543,44 @@ function irACarrusel(i){
   let paso = i - Carrusel.cur;
   if(paso > n / 2) paso -= n;
   if(paso < -n / 2) paso += n;
-  if(paso){ Carrusel.cur = i; colocarCarrusel(paso); }
-  reiniciarGiro();
+  if(paso){ Carrusel.pasos += paso; Carrusel.cur = i; animarCarrusel(Carrusel.pasos); }
+  else reiniciarGiro();
 }
 
-// Gira solo; se detiene con el mouse encima, con el teclado dentro, con la pestaña oculta o si el sistema pide
-// reducir el movimiento (entonces se usan las flechas)
+// Si cambia el ancho (ventana, celular girado) o terminan de cargar las letras, se vuelve a medir el anillo
+new ResizeObserver(() => {
+  const escena = document.querySelector('#pairings-table .car-escena');
+  if(!escena || escena.clientWidth === Carrusel.ancho) return;
+  medirCarrusel();
+  dibujarCarrusel();
+}).observe(document.getElementById('pairings-table'));
+if(document.fonts) document.fonts.ready.then(() => { medirCarrusel(); dibujarCarrusel(); });
+
+// Ciclo de la mesa que queda al frente: su piloto 2 s, luego se disuelve en el avatar, el avatar dura 2 s y 1 s
+// después el carrusel gira a la siguiente mesa. No gira con el mouse encima, con el teclado dentro, con la pestaña
+// oculta o si el sistema pide reducir el movimiento (entonces se usan las flechas).
+const CAR_PILOTO_MS = 2000, CAR_DISUELVE_MS = 800, CAR_AVATAR_MS = 2000, CAR_ESPERA_MS = 1000;
+function quitarAvatares(){
+  document.querySelectorAll('#pairings-table .mesa-item.avatar-on').forEach(c => c.classList.remove('avatar-on'));
+}
 function reiniciarGiro(){
-  clearInterval(Carrusel.timer);
-  Carrusel.timer = setInterval(() => {
-    const caja = document.getElementById('pairings-table');
-    const foco = document.activeElement;
-    const teclado = caja.contains(foco) && foco.matches(':focus-visible');
-    if(Carrusel.encima || teclado || document.hidden || reducirMovimiento.matches) return;
-    moverCarrusel(1, true);
-  }, CAR_GIRO_MS);
+  clearTimeout(Carrusel.timer);
+  quitarAvatares();
+  Carrusel.timer = setTimeout(() => {
+    document.querySelectorAll('#pairings-table .car-escena .mesa-item.activa').forEach(c => c.classList.add('avatar-on'));
+    Carrusel.timer = setTimeout(girarSiPuede, CAR_DISUELVE_MS + CAR_AVATAR_MS + CAR_ESPERA_MS);
+  }, CAR_PILOTO_MS);
+}
+function girarSiPuede(){
+  const caja = document.getElementById('pairings-table');
+  if(caja.querySelectorAll('.mesa-item').length < 3) return;          // una o dos mesas: no gira, queda el avatar
+  const foco = document.activeElement;
+  const teclado = caja.contains(foco) && foco.matches(':focus-visible');
+  if(Carrusel.encima || teclado || document.hidden || reducirMovimiento.matches){
+    Carrusel.timer = setTimeout(girarSiPuede, 1000);                  // en pausa: vuelve a probar en 1 s
+    return;
+  }
+  moverCarrusel(1, true);
 }
 document.getElementById('pairings-table').addEventListener('pointerenter', e => { if(e.pointerType === 'mouse') Carrusel.encima = true; });
 document.getElementById('pairings-table').addEventListener('pointerleave', () => { Carrusel.encima = false; });
@@ -1533,14 +1774,14 @@ function renderResults(round, roundIdx){
   nextBtn.hidden = round.pairings.some(pr => !pr.bye && !pr.result);
 }
 
-// Volver a la portada de ingreso (el torneo queda guardado)
+// Volver a la portada de Mundo Gamer (el torneo queda guardado); al torneo se entra por su cinta de Torneos
 function salir(){
-  setTimeout(() => { location.href = 'ajedrez.html'; }, 220);   // vuelve a la sección Ajedrez
+  setTimeout(() => { location.href = 'index.html'; }, 220);
 }
-['reset-btn', 'salir-btn', 'tablero-btn', 'perfil-btn'].forEach(id => Sonidos.enlazar(document.getElementById(id)));
+['fin-btn', 'salir-btn', 'tablero-btn', 'perfil-btn'].forEach(id => Sonidos.enlazar(document.getElementById(id)));
 
 function resetTournament(){
-  if(!confirm('¿Seguro que quieres reiniciar el torneo? Se perderá todo el progreso.')) return;
+  if(!confirm('¿Seguro que quieres finalizar el torneo? Se borrarán los jugadores y los resultados.')) return;
   state = { players: [], rounds: [], started: false, nextId: 1 };
   lastRoundShown = 0;
   saveState();
@@ -1553,6 +1794,7 @@ function render(){
   renderRankBoard();
 
   document.getElementById('start-btn').style.display = state.started ? 'none' : '';
+  document.getElementById('fin-btn').style.display = state.started ? '' : 'none';   // ocupa el lugar de Iniciar
   document.getElementById('add-player').style.display = state.started ? 'none' : 'flex';
   document.getElementById('round-panel').style.display = 'block';
   document.getElementById('standings-panel').style.display = state.started ? 'block' : 'none';
@@ -1560,7 +1802,6 @@ function render(){
 
   if(!state.started){
     renderResults(null);
-    document.getElementById('round-eyebrow').textContent = 'Ronda actual';
     document.getElementById('pairings-table').classList.add('quieto');
     document.getElementById('pairings-table').innerHTML =
       '<p class="empty pair-empty">Los emparejamientos aparecerán al iniciar el torneo.</p>';
@@ -1580,7 +1821,6 @@ function render(){
     badgeEl.classList.add('badge-pulse');
   }
   document.getElementById('plaque-sub').textContent = state.players.filter(p=>!p.withdrawn).length + ' jugadores activos';
-  document.getElementById('round-eyebrow').textContent = 'Ronda ' + round.number;
 
   renderCarrusel(round);
   renderResults(round, currentRoundIdx);

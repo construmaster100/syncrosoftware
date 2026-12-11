@@ -29,7 +29,7 @@
   btn.type = 'button';
   btn.className = 'musica-btn';
   btn.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:5000;width:42px;height:42px;border-radius:50%;' +
-    'border:1px solid #c79a3e;background:rgba(20,36,25,.85);color:#eee7d4;font-size:18px;line-height:1;cursor:pointer;' +
+    'border:1px solid #ff4fd0;background:rgba(14,7,28,.85);color:#eee7d4;font-size:18px;line-height:1;cursor:pointer;' +
     'display:grid;place-items:center;box-shadow:0 6px 14px -4px rgba(0,0,0,.7);padding:0';
   const pintar = () => {
     btn.textContent = mudo ? '🔇' : '🔊';

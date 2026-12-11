@@ -140,21 +140,52 @@ server.js, package.json    los usa GoDaddy; no hay que tocarlos
   La imagen de una tarjeta se pone cambiando su `<span class="sin-img">` por un `<img>`.
   Sección de cada juego: selección de personaje (los 12 pilotos MG; la elección se guarda en el navegador, una por
   juego) y su ambientación, que va en `img/esports/<juego>/`. Ajedrez (`ajedrez.html`) lleva la de la portada anterior
-  (caballo y torre blancos, piezas negras, tablero, estandartes y trofeos) y JUGAR entra al torneo; FIFA, Mortal Kombat
-  y Blur tienen por ahora la escena de neón con el color del juego.
+  (caballo y torre blancos, piezas negras, tablero, estandartes y trofeos) y JUGAR abre el tablero; FIFA, Mortal Kombat
+  y Blur tienen por ahora la escena de neón con el color del juego. Los juegos no llevan al torneo: al torneo suizo se
+  entra solo por la tarjeta AJEDREZ de la cinta TORNEOS, y su botón Salir vuelve a la portada de Mundo Gamer.
+  La aplicación va dentro de la pestaña Mundo Gamer de DM SUMINISTROS (`pages/mundo-gamer.html`), con la barra y el
+  menú de DM alrededor; `mundo-gamer.html?app=torneo_suizo.html` la abre directamente en esa página. El marco de la
+  aplicación crece con su contenido, así que la página se desplaza entera con una sola barra (el marco no tiene barra
+  propia). La página no lleva sección "Cómo funciona".
   El torneo es la copia de `pages/dm-suministros/torneo-suizo/`, igual a la original: torneo (jugadores,
   emparejamientos suizos, resultados, posiciones y rondas anteriores), perfil y tablero contra Kraken. Las mesas de la
-  ronda son un carrusel: tres tarjetas a la vista que giran cada 5 segundos, con los dos pilotos frente a frente; al
-  elegir el ganador en Mesas, esa mesa pasa al frente, el ganador se ilumina en su silueta y el perdedor queda gris.
+  ronda son un carrusel circular en perspectiva: todas las mesas de pie sobre un anillo, en una pista redonda con el
+  piso inclinado 65° (`--inclinacion` en `.carrusel`), que por eso se ve ovalada. La mesa del frente es la grande y las
+  del fondo se ven a la mitad de su tamaño (`CAR_FONDO` en el script); a sus pies se leen la ronda y el número de mesas.
+  El anillo gira una mesa cada 5 segundos y deja al frente la mesa activa, con los dos pilotos frente a frente; el
+  tamaño de las tarjetas y el del anillo se ajustan solos al ancho y al número de mesas, de modo que de cada mesa se
+  vea al menos su parte de arriba. Al elegir el ganador en Mesas, esa mesa pasa al frente, el ganador se ilumina en su
+  silueta y el perdedor queda gris.
   El torneo (también cada resultado) se guarda en el navegador de quien lo usa. A diferencia del original (paño verde),
   el fondo es morado y negro con luces de neón y piso de cuadrícula (`torneo-suizo/img/suelo-neon.svg`), como el
-  póster del Mundo Gamer MG; los colores están al principio de `torneo-suizo/css/tema.css`.
+  póster del Mundo Gamer MG, y los dorados del original (botones, bordes, marcos, la moneda de la ronda) son rosa neón
+  y cian, estilo Vice / cyberpunk; los colores están al principio de `torneo-suizo/css/tema.css`. "Iniciar torneo" es
+  el único botón verde neón. La cabecera es una franja delgada, del alto de los botones: una foto de la portada
+  (`torneo-suizo/img/portada/arena-mini.webp`), Tablero, Perfil, Iniciar torneo (que con el torneo en marcha cambia
+  por Finalizar torneo, rojo neón, que borra jugadores y resultados) y RONDA junto a su número; el título queda solo
+  para lectores de pantalla. El panel del carrusel no lleva título, para darle más espacio. El lateral derecho (Mesas) mide la mitad del alto, con la lista
+  desplazable por dentro, y "Siguiente ronda" queda justo debajo. La clasificación del lateral izquierdo lleva el
+  escudo de cada jugador antes del nombre, con un halo del color de su personaje; con el torneo en marcha los tres
+  primeros van con borde y número en rosa, cian y morado neón.
   Personajes: en lugar de los 18 caballeros, cada jugador recibe al azar uno de los 12 pilotos del Mundo Gamer MG
   que no tenga nadie más (con más de 12 jugadores se repite el menos usado): su piloto sobre la plataforma en las
   mesas y su escudo en la clasificación, los resultados y las posiciones. Las imágenes originales van en
   `torneo-suizo/img/personajes/PJ/` (fondo blanco, una por personaje, con el nombre del escudo: `leon.png`) y
   `torneo-suizo/tools/recortar_personajes.py` recorta de cada una el piloto (`PJ/pilotos/`) y el escudo
-  (`PJ/escudos/`) en WebP livianos. Un personaje nuevo se agrega al final de la lista de `js/torneo-suizo/personajes.js`. La canción de la portada original no
+  (`PJ/escudos/`) en WebP livianos. Un personaje nuevo se agrega al final de la lista de `js/torneo-suizo/personajes.js`.
+  Avatares: los guerreros de `PJ/avatar/` (fondo blanco) se unen con su piloto (el mismo animal y color) con
+  `torneo-suizo/tools/avatar_piloto.py`: el avatar a tamaño normal, sin fondo, se desvanece en degradé hacia abajo y
+  delante va el piloto a 1/4 del alto; quedan en `PJ/avatar-piloto/<id>.png` (completo) y `.webp` (liviano), y el
+  avatar solo en `PJ/avatares/<id>.webp` (casi entero: solo se desvanece al pie). Solo `PJ/avatares/` va en el
+  repositorio: `PJ/avatar/` y `PJ/avatar-piloto/` pesan unos 76 MB y ninguna página las usa, así que se quedan en
+  el equipo (con los originales en `PJ/avatar/` se vuelven a sacar todas). Las mesas del carrusel no tienen
+  tarjeta (ni fondo ni borde): los personajes flotan sobre la escena, un poco separados. El avatar va grande, con
+  las orillas suavizadas, y el piloto más pequeño (88 % del alto del avatar), de pie en el mismo piso, con el casco
+  en la cabeza del avatar y los hombros a la misma altura. La mesa que llega al frente muestra al piloto 2 s, este se
+  disuelve en el avatar con un destello blanco leve entre los dos, el avatar dura 2 s y 1 s después el carrusel gira
+  a la siguiente mesa; las demás mesas muestran al piloto. El segundo jugador va siempre en espejo para que los dos
+  se enfrenten. Debajo del "vs" va MESA #. La mesa del frente es un 45 % más grande y crece hacia abajo, y el
+  carrusel ocupa todo el ancho de su panel. La canción de la portada original no
   se copió (es de un juego comercial): para poner música propia va en `torneo-suizo/music/tema.mp3`, y en internet
   además hay que agregar el tipo `.mp3` en server.js.
 

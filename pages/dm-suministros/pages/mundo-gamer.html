@@ -87,41 +87,22 @@
   </div>
 </section>
 
-<!-- APLICACIÓN MUNDO GAMER: después de la galería. Para cambiar la página con la que abre, cambie el src del iframe. -->
+<!-- APLICACIÓN MUNDO GAMER: después de la galería. Para cambiar la página con la que abre, cambie el src del iframe.
+     mundo-gamer.html?app=torneo_suizo.html abre directamente esa página de la aplicación (de torneo-suizo/), dentro
+     del marco, con la barra y el menú de DM SUMINISTROS alrededor. -->
 <section class="st-section" id="sec-torneo" aria-label="Mundo Gamer">
   <div class="ts-marco">
     <iframe id="ts-app" name="torneo" src="../torneo-suizo/index.html" title="Mundo Gamer" allow="fullscreen; autoplay" allowfullscreen></iframe>
+    <script>
+      (function () {
+        const app = new URLSearchParams(location.search).get('app');
+        if (app && /^[\w-]+(\/[\w-]+)?\.html$/.test(app)) document.getElementById('ts-app').src = '../torneo-suizo/' + app;
+      })();
+    </script>
   </div>
   <div class="ts-acciones">
     <button type="button" id="ts-completa">⛶ Pantalla completa</button>
     <a href="../torneo-suizo/index.html" target="_blank" rel="noopener">Abrir en otra pestaña ↗</a>
-  </div>
-</section>
-
-<!-- CÓMO FUNCIONA: una tarjeta por paso -->
-<section class="st-section" id="sec-como-funciona">
-  <div class="st-head"><h2>Cómo funciona</h2></div>
-  <div class="dm-grid">
-    <article class="dm-card" style="--c:#a60eec"><h3><span class="ico"></span>1. Portada</h3>
-      <p>Tres cintas que avanzan solas cada 5 segundos (se detienen con el mouse encima y tienen flechas): Consolas
-      disponibles, Juegos disponibles y Torneos.</p></article>
-    <article class="dm-card" style="--c:#20a67a"><h3><span class="ico"></span>2. Elige tu personaje</h3>
-      <p>Cada juego de Juegos disponibles abre su sección: se elige uno de los 12 pilotos del Mundo Gamer MG y la
-      elección queda guardada en este navegador, una por juego.</p></article>
-    <article class="dm-card" style="--c:#c79a3e"><h3><span class="ico"></span>3. Torneo de ajedrez</h3>
-      <p>En Torneos, Ajedrez (o JUGAR en la sección Ajedrez) abre el torneo suizo. Se escribe el nombre de cada jugador
-      y se toca Agregar; cada uno recibe al azar un personaje que no tiene nadie más. Iniciar torneo arma la ronda 1:
-      se enfrentan jugadores de puntaje parecido, sin repetir rivales, y si son impares uno descansa (bye, +1).</p></article>
-    <article class="dm-card" style="--c:#da291c"><h3><span class="ico"></span>4. Mesas y resultados</h3>
-      <p>Las mesas giran en un carrusel, con los dos pilotos frente a frente. En Mesas se toca al ganador, o VS si hubo
-      tablas: el ganador se ilumina y el perdedor queda gris. Victoria 1 punto, tablas ½ y derrota 0. Con todas las
-      mesas registradas aparece Siguiente ronda.</p></article>
-    <article class="dm-card" style="--c:#8a6f34"><h3><span class="ico"></span>5. Posiciones</h3>
-      <p>La clasificación se actualiza sola. Se puede marcar a un jugador como retirado y revisar las rondas anteriores.
-      El torneo queda guardado en este navegador; Reiniciar torneo lo borra.</p></article>
-    <article class="dm-card" style="--c:#2a78d6"><h3><span class="ico"></span>6. Tablero</h3>
-      <p>Tablero isométrico para jugar contra Kraken (nivel 0 a 20), entre dos personas o ver a Kraken contra Kraken,
-      con pistas, deshacer, análisis y posición FEN.</p></article>
   </div>
 </section>
 
@@ -161,6 +142,35 @@
 (function () {
   var marco = document.getElementById('ts-app');
   var enlaces = [].slice.call(document.querySelectorAll('#ts-menu a[target="torneo"]'));
+
+  // UNA SOLA PÁGINA: el recuadro de la aplicación crece con lo que muestra, sin barra de desplazamiento propia; la
+  // página entera se desplaza. Al cambiar de página dentro del recuadro vuelve a la altura de la pantalla y se mide
+  // de nuevo; si el recuadro quedó arriba, fuera de la vista, la página sube hasta su comienzo.
+  var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 0;
+  var primera = true;
+  function ajustarAlto() {
+    var doc;
+    try { doc = marco.contentDocument; } catch (e) { return; }
+    if (!doc || !doc.body || document.fullscreenElement) return;
+    var alto = Math.min(20000, Math.max(doc.documentElement.scrollHeight, doc.body.scrollHeight));
+    if (Math.abs(alto - marco.offsetHeight) > 1) marco.style.height = alto + 'px';
+  }
+  marco.addEventListener('load', function () {
+    marco.style.height = '';
+    ajustarAlto();
+    try {
+      var vigia = new marco.contentWindow.ResizeObserver(ajustarAlto);
+      var doc = marco.contentDocument;
+      vigia.observe(doc.body);
+      [].forEach.call(doc.body.children, function (el) { vigia.observe(el); });
+    } catch (e) { /* al abrir con doble clic el navegador puede no dejar leer el recuadro: queda con su altura fija */ }
+    var arriba = marco.getBoundingClientRect().top;
+    if (arriba < navH || (primera && location.search.indexOf('app=') >= 0)) {
+      window.scrollTo(0, window.scrollY + arriba - navH);
+    }
+    primera = false;
+  });
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) ajustarAlto(); });
 
   // Pantalla completa: solo el recuadro de Mundo Gamer
   var completa = document.getElementById('ts-completa');
