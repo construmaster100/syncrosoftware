@@ -169,8 +169,24 @@ body::before{
 .res-mesa{font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:#33e6ff;font-weight:600;white-space:nowrap;letter-spacing:.06em;text-transform:uppercase;}
 .res-names{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);}
 .res-row{display:flex;align-items:center;gap:8px;}
-.res-mesa{width:58px;flex-shrink:0;}
-.res-duel{flex:1;display:flex;align-items:center;justify-content:center;gap:10px;}
+.res-mesa{width:34px;flex-shrink:0;text-align:center;line-height:1.15;}
+.res-mesa b{display:block;font-size:15px;}            /* "MESA" y debajo el número, para que quepan M y T */
+.res-row.bye .res-mesa{width:auto;}
+.results-list{scrollbar-width:thin;scrollbar-color:rgba(176,77,255,.7) transparent;}
+.res-duel{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;}
+/* Cada lado: escudo y debajo los botones M (mate, 2 pts) y T (tiempo, 1 pt) */
+.res-lado{display:flex;flex-direction:column;align-items:center;gap:4px;}
+.res-via{display:flex;gap:3px;}
+.via-btn{
+  width:22px;height:20px;padding:0;border-radius:5px;cursor:pointer;line-height:1;
+  border:1px solid rgba(51,230,255,.45);background:rgba(10,5,20,.7);color:#bfefff;
+  font:700 10.5px 'IBM Plex Mono',monospace;transition:background .15s, border-color .15s, box-shadow .15s;
+}
+.via-btn:hover{border-color:#33e6ff;color:#fff;}
+.via-btn.on{background:#ff4fd0;border-color:#ff4fd0;color:#1a0716;box-shadow:0 0 8px rgba(255,79,208,.8);}
+.via-btn:focus-visible{outline:2px solid #33e6ff;outline-offset:1px;}
+.res-regla{margin:0 0 2px;font:500 11px system-ui,sans-serif;color:var(--ink-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.res-regla b{color:#ff8ae4;font-family:'IBM Plex Mono',monospace;}
 button.res-pick,span.res-pick{
   position:relative;padding:0;border:none;background:none;border-radius:50%;
   cursor:pointer;transition:opacity .15s, filter .15s, transform .15s;
@@ -190,7 +206,7 @@ button.res-pick:hover{transform:translateY(-2px);}
 button.res-pick.vs{
   width:26px;height:26px;flex-shrink:0;
   border:1px solid var(--gold-dim);background:rgba(0,0,0,.35);
-  font:600 10px 'IBM Plex Mono',monospace;color:var(--ink-dim);
+  font:700 15px system-ui,sans-serif;color:var(--ink-dim);
 }
 button.res-pick.vs.win{background:var(--draw);border-color:var(--draw);color:#1a1608;}
 button.res-pick.vs.win::after{content:none;}
@@ -1008,7 +1024,7 @@ table.standings tr:last-child td{border-bottom:none;}
 
   <section class="panel" id="round-panel" style="display:none;" aria-label="Emparejamientos de la ronda">
     <div class="carrusel" id="pairings-table" role="region" aria-roledescription="carrusel" aria-label="Mesas de la ronda"></div>
-    <div class="footnote">Sistema suizo simplificado: empareja por grupos de puntaje, evita repetir rivales y reparte el bye entre quienes aún no lo han recibido, priorizando a los de menor puntaje.</div>
+    <div class="footnote">Sistema suizo simplificado: empareja por grupos de puntaje, evita repetir rivales y reparte el bye entre quienes aún no lo han recibido, priorizando a los de menor puntaje. Puntos: victoria por mate (M) 2, victoria por tiempo (T) 1, tablas ½ y descanso 1.</div>
   </section>
 
   <section class="panel" id="standings-panel" style="display:none;">
@@ -1035,6 +1051,7 @@ table.standings tr:last-child td{border-bottom:none;}
   <div class="results-col">
     <div class="results-card">
       <h3 class="results-title"><span class="eyebrow" id="results-round">Resultados</span> Mesas</h3>
+      <p class="res-regla"><b>M</b> mate +2 · <b>T</b> tiempo +1 · <b>½</b> tablas</p>
       <div class="results-list" id="results-list"></div>
     </div>
     <button class="primary next-round" id="next-round-btn" onclick="submitRound()" hidden>Siguiente ronda</button>
@@ -1149,21 +1166,33 @@ function removePlayer(id){
   render();
 }
 
+// Puntos: victoria por mate (M) 2, victoria por tiempo (T) 1, tablas ½, descanso (bye) 1.
+// Una victoria guardada antes de esta regla (sin M ni T) cuenta 1, como entonces.
+const PUNTOS_VIA = { M: 2, T: 1 };
+const NOMBRE_VIA = { M: 'mate', T: 'tiempo' };
+function puntosVictoria(pr){ return PUNTOS_VIA[pr.via] || 1; }
+
 function scoreOf(player){
   let s = 0;
   for(const r of state.rounds){
     for(const pr of r.pairings){
       if(pr.bye && pr.p1 === player.id){ s += 1; continue; }
       if(pr.p1 === player.id){
-        if(pr.result === 'white') s += 1;
+        if(pr.result === 'white') s += puntosVictoria(pr);
         else if(pr.result === 'draw') s += 0.5;
       } else if(pr.p2 === player.id){
-        if(pr.result === 'black') s += 1;
+        if(pr.result === 'black') s += puntosVictoria(pr);
         else if(pr.result === 'draw') s += 0.5;
       }
     }
   }
   return s;
+}
+
+// "gana Ana por mate (+2)"; sin M ni T (resultado anterior a la regla), solo "gana Ana"
+function textoVictoria(pr){
+  const quien = playerName(pr.result === 'white' ? pr.p1 : pr.p2);
+  return NOMBRE_VIA[pr.via] ? `gana ${quien} por ${NOMBRE_VIA[pr.via]} (+${PUNTOS_VIA[pr.via]})` : 'gana ' + quien;
 }
 
 function havePlayed(id1, id2){
@@ -1312,10 +1341,15 @@ function renderRankBoard(){
   }).join('');
 }
 
-function setResult(roundIdx, table, result){
+// result: 'white', 'black' o 'draw'; via: 'M' (mate) o 'T' (tiempo) en las victorias.
+// Tocar otra vez el mismo botón borra el resultado.
+function setResult(roundIdx, table, result, via){
   const round = state.rounds[roundIdx];
   const pr = round.pairings.find(p => p.table === table);
-  pr.result = pr.result === result ? null : result;
+  via = result === 'draw' ? null : (via || null);
+  const igual = pr.result === result && (pr.via || null) === via;
+  pr.result = igual ? null : result;
+  pr.via = igual ? null : via;
   Carrusel.foco = table;   // el carrusel trae esta mesa al frente para ver al ganador
   saveState();             // el resultado queda guardado aunque se salga antes de la siguiente ronda
   render();
@@ -1356,8 +1390,7 @@ function renderCarrusel(round){
         <div class="pair-duel">${pairPlayer(pr.p1, 'w')}<span class="bye-tag">BYE +1</span></div>
       </article>`;
     }
-    const res = pr.result === 'white' ? 'gana ' + playerName(pr.p1)
-      : pr.result === 'black' ? 'gana ' + playerName(pr.p2)
+    const res = pr.result === 'white' || pr.result === 'black' ? textoVictoria(pr)
       : pr.result === 'draw' ? 'tablas' : 'por jugar';
     return `<article class="pair-card mesa-item" aria-label="Mesa ${pr.table}: ${playerName(pr.p1)} contra ${playerName(pr.p2)}, ${res}">
         <div class="pair-head"><span class="mesa-num">${pr.table}</span><span class="pair-lbl">Mesa ${pr.table}</span></div>
@@ -1755,20 +1788,28 @@ function renderResults(round, roundIdx){
       return `<div class="res-row bye" ${delay}><span class="res-mesa">Descansa</span>` +
         `<div class="res-duel"><span class="res-pick w" title="${playerName(pr.p1)} descansa"><img src="${ICONS[avatarIndex(pr.p1)].src}" alt="${playerName(pr.p1)}"></span><span class="bye-tag">+1</span></div></div>`;
     }
-    const w = playerName(pr.p1), b = playerName(pr.p2);
-    const pick = (value, id, side, label) => {
+    // Cada jugador: su escudo y debajo M (gana por mate, 2 puntos) y T (gana por tiempo, 1 punto); en medio, ½ tablas
+    const lado = (value, id, side, color) => {
       let cls = '';
       if(pr.result === value) cls = ' win';
-      else if(pr.result === 'draw' && id != null) cls = ' draw';
-      else if(pr.result && id != null) cls = ' lose';
-      const face = id != null ? `<img src="${ICONS[avatarIndex(id)].src}" alt="">` : 'VS';
-      return `<button class="res-pick ${side}${cls}" title="${label}" aria-label="${label}" aria-pressed="${pr.result === value}" onclick="setResult(${roundIdx},${pr.table},'${value}')">${face}</button>`;
+      else if(pr.result === 'draw') cls = ' draw';
+      else if(pr.result) cls = ' lose';
+      const nombre = playerName(id);
+      const via = v => {
+        const on = pr.result === value && pr.via === v;
+        const label = `Gana ${nombre} (${color}) por ${NOMBRE_VIA[v]}: ${PUNTOS_VIA[v]} ${PUNTOS_VIA[v] === 1 ? 'punto' : 'puntos'}`;
+        return `<button type="button" class="via-btn${on ? ' on' : ''}" title="${label}" aria-label="${label}" aria-pressed="${on}" onclick="setResult(${roundIdx},${pr.table},'${value}','${v}')">${v}</button>`;
+      };
+      return `<div class="res-lado">` +
+        `<span class="res-pick ${side}${cls}" title="${nombre} (${color})"><img src="${ICONS[avatarIndex(id)].src}" alt="${nombre}"></span>` +
+        `<span class="res-via">${via('M')}${via('T')}</span></div>`;
     };
-    return `<div class="res-row" ${delay}><span class="res-mesa">Mesa ${pr.table}</span>` +
-      `<div class="res-duel" role="group" aria-label="Mesa ${pr.table}: elige al ganador">` +
-      pick('white', pr.p1, 'w', `Gana ${w} (blancas)`) +
-      pick('draw', null, 'vs', 'Tablas') +
-      pick('black', pr.p2, 'b', `Gana ${b} (negras)`) +
+    const tablas = pr.result === 'draw';
+    return `<div class="res-row" ${delay}><span class="res-mesa">Mesa<b>${pr.table}</b></span>` +
+      `<div class="res-duel" role="group" aria-label="Mesa ${pr.table}: elige al ganador y cómo ganó">` +
+      lado('white', pr.p1, 'w', 'blancas') +
+      `<button type="button" class="res-pick vs${tablas ? ' win' : ''}" title="Tablas: ½ punto cada uno" aria-label="Tablas: medio punto cada uno" aria-pressed="${tablas}" onclick="setResult(${roundIdx},${pr.table},'draw')">½</button>` +
+      lado('black', pr.p2, 'b', 'negras') +
       `</div></div>`;
   }).join('');
   nextBtn.hidden = round.pairings.some(pr => !pr.bye && !pr.result);
@@ -1845,8 +1886,10 @@ function render(){
         hHtml += `<div class="history-row"><span>${nameWithAvatar(pr.p1, 'sm')}</span><b>Bye</b></div>`;
       } else {
         let resTxt = 'Tablas';
-        if(pr.result === 'white') resTxt = playerName(pr.p1) + ' gana';
-        else if(pr.result === 'black') resTxt = playerName(pr.p2) + ' gana';
+        if(pr.result === 'white' || pr.result === 'black'){
+          resTxt = playerName(pr.result === 'white' ? pr.p1 : pr.p2) + ' gana' +
+            (NOMBRE_VIA[pr.via] ? ` por ${NOMBRE_VIA[pr.via]} (+${PUNTOS_VIA[pr.via]})` : '');
+        }
         hHtml += `<div class="history-row"><span>${nameWithAvatar(pr.p1, 'sm')} <span class="vs">vs</span> ${nameWithAvatar(pr.p2, 'sm')}</span><b>${resTxt}</b></div>`;
       }
     });

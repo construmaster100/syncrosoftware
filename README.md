@@ -156,6 +156,10 @@ server.js, package.json    los usa GoDaddy; no hay que tocarlos
   tamaño de las tarjetas y el del anillo se ajustan solos al ancho y al número de mesas, de modo que de cada mesa se
   vea al menos su parte de arriba. Al elegir el ganador en Mesas, esa mesa pasa al frente, el ganador se ilumina en su
   silueta y el perdedor queda gris.
+  Puntos de esta copia: victoria por mate (M) 2, victoria por tiempo (T) 1, tablas ½ y descanso 1. En Mesas, debajo
+  del escudo de cada jugador están los botones M y T para marcar cómo ganó, y en medio ½ para tablas; tocar otra vez
+  el mismo botón borra el resultado. Una victoria registrada antes de esta regla (sin M ni T) cuenta 1. El historial
+  de rondas dice cómo se ganó cada mesa.
   El torneo (también cada resultado) se guarda en el navegador de quien lo usa. A diferencia del original (paño verde),
   el fondo es morado y negro con luces de neón y piso de cuadrícula (`torneo-suizo/img/suelo-neon.svg`), como el
   póster del Mundo Gamer MG, y los dorados del original (botones, bordes, marcos, la moneda de la ronda) son rosa neón
