@@ -135,6 +135,36 @@ body::before{
   box-shadow:0 3px 8px -3px rgba(0,0,0,.6);
 }
 .add-player button.primary:hover{background:linear-gradient(180deg,#ff6fdc,#c21fb4);filter:brightness(1.08);}
+/* Selector de personaje al inscribir: los 12 escudos MG. El elegido brilla con su color (--c); los que ya tiene
+   otro jugador quedan apagados mientras haya alguno libre. Sin elegir ninguno, el jugador recibe uno libre al azar. */
+.pj-picker{
+  background:rgba(12,20,15,.82);
+  border:1px solid var(--gold-dim);
+  border-radius:10px;
+  padding:8px 10px 10px;
+}
+.pj-picker-head{
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+  font:600 12px 'Inter',sans-serif;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--gold);padding:0 2px 8px;
+}
+.pj-picker-head .pj-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:var(--ink);font-weight:500;letter-spacing:.04em;text-transform:none;}
+.pj-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;}
+.pj-opt{
+  --c:#a64dff;
+  --fondo-pj:radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c) 26%, #10180f), #080c09 75%);
+  aspect-ratio:1;padding:3px;border-radius:8px;
+  border:1.5px solid color-mix(in srgb, var(--c) 35%, transparent);
+  background:var(--fondo-pj);
+}
+.pj-opt img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
+.pj-opt:hover{background:var(--fondo-pj);border-color:var(--c);box-shadow:0 0 10px color-mix(in srgb, var(--c) 65%, transparent);}
+.pj-opt:focus-visible{outline:2px solid #fff;outline-offset:2px;}
+.pj-opt[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 2px var(--c), 0 0 14px var(--c);}
+.pj-opt.ocupado{opacity:.28;filter:grayscale(1);cursor:not-allowed;}
+.pj-opt.ocupado:hover{transform:none;box-shadow:none;border-color:color-mix(in srgb, var(--c) 35%, transparent);}
 .side-right{
   display:grid;
   grid-template-columns:minmax(0,1fr);   /* la tarjeta de resultados ocupa todo el ancho del lateral */
@@ -235,6 +265,7 @@ button.res-pick.vs.win::after{content:none;}
   /* En pantallas estrechas se conservan la barra para agregar jugadores y la clasificación */
   .side-left{display:flex;position:static;}
   .side-left .roster-list{max-height:none;}
+  .pj-grid{grid-template-columns:repeat(12,minmax(0,1fr));}
   /* ...y la tarjeta de resultados */
   .side-right{display:grid;position:static;}
   .results-card{height:auto;max-height:290px;}
@@ -998,6 +1029,11 @@ table.standings tr:last-child td{border-bottom:none;}
     <input type="text" id="player-input" placeholder="Nombre" aria-label="Nombre del jugador" />
     <button class="primary" onclick="addPlayer()">Agregar</button>
   </div>
+  <!-- Personaje del jugador que se va a agregar: lo arma renderPicker() -->
+  <div class="pj-picker" id="pj-picker" role="group" aria-labelledby="pj-picker-titulo">
+    <div class="pj-picker-head"><span id="pj-picker-titulo">Personaje</span><span class="pj-nombre" id="pj-picker-nombre">Al azar</span></div>
+    <div class="pj-grid" id="pj-grid"></div>
+  </div>
   <div class="roster">
     <div class="roster-head">Clasificación <span id="roster-count">0</span></div>
     <ol class="roster-list" id="roster-list"></ol>
@@ -1141,18 +1177,54 @@ function freeAvatar(exceptId){
   return ICONS.map((_, i) => i).sort((a, b) => count(a) - count(b))[0];
 }
 
+// SELECCIÓN DE PERSONAJE al inscribir: se toca un escudo antes de Agregar. Los que ya tiene otro jugador quedan
+// apagados mientras haya alguno libre (con más de 12 jugadores se puede repetir). Tocar otra vez el elegido lo
+// suelta. Si no se elige ninguno, el jugador recibe uno libre al azar (freeAvatar).
+let pjElegido = null;
+const escAttr = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function renderPicker(){
+  const usados = state.players.map(p => p.avatar);
+  const hayLibre = ICONS.some((_, i) => !usados.includes(i));
+  if(pjElegido != null && hayLibre && usados.includes(pjElegido)) pjElegido = null;
+  document.getElementById('pj-grid').innerHTML = PERSONAJES.map((pj, i) => {
+    const dueno = state.players.find(p => p.avatar === i);
+    const ocupado = hayLibre && !!dueno;
+    const titulo = pj.nombre + (dueno ? ' · lo tiene ' + dueno.name : '');
+    return `<button type="button" class="pj-opt${ocupado ? ' ocupado' : ''}" aria-pressed="${pjElegido === i}"` +
+      (ocupado ? ' aria-disabled="true"' : '') +
+      ` style="--c:${pj.color}" title="${escAttr(titulo)}" aria-label="${escAttr(titulo)}" onclick="elegirPersonaje(${i})">` +
+      `<img src="${ICONS[i].src}" alt="" draggable="false"></button>`;
+  }).join('');
+  document.getElementById('pj-picker-nombre').textContent = pjElegido != null ? PERSONAJES[pjElegido].nombre : 'Al azar';
+}
+
+function elegirPersonaje(i){
+  if(document.querySelectorAll('#pj-grid .pj-opt')[i].classList.contains('ocupado')) return;
+  pjElegido = pjElegido === i ? null : i;
+  if(window.Sonidos) Sonidos.click();
+  renderPicker();
+  document.querySelectorAll('#pj-grid .pj-opt')[i].focus();
+}
+
+// Nombres con personaje fijo: se comparan sin mayúsculas, espacios ni tildes ("Fernando Torres" = "fernandotorres").
+const PJ_FIJO = { 'fernandotorres': 'cabra' };
+const claveNombre = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, '').toLowerCase();
+
 function addPlayer(){
   const input = document.getElementById('player-input');
   const name = input.value.trim();
   if(!name) return;
+  const fijo = PERSONAJES.findIndex(pj => pj.id === PJ_FIJO[claveNombre(name)]);
   state.players.push({
     id: state.nextId++,
     name: name,
     withdrawn: false,
     hadBye: false,
     colors: [],
-    avatar: freeAvatar()
+    avatar: fijo >= 0 ? fijo : pjElegido != null ? pjElegido : freeAvatar()
   });
+  pjElegido = null;
   input.value='';
   saveState();
   render();
@@ -1837,6 +1909,8 @@ function render(){
   document.getElementById('start-btn').style.display = state.started ? 'none' : '';
   document.getElementById('fin-btn').style.display = state.started ? '' : 'none';   // ocupa el lugar de Iniciar
   document.getElementById('add-player').style.display = state.started ? 'none' : 'flex';
+  document.getElementById('pj-picker').style.display = state.started ? 'none' : '';
+  if(!state.started) renderPicker();
   document.getElementById('round-panel').style.display = 'block';
   document.getElementById('standings-panel').style.display = state.started ? 'block' : 'none';
   document.getElementById('history-panel').style.display = state.rounds.length > 1 ? 'block' : 'none';
